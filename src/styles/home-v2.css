@@ -1,4 +1,4 @@
-.home-v2-shell { --home-v2-canvas: clamp(1250px, 80vw, 1800px); }
+.home-v2-shell { --home-v2-canvas: var(--header-canvas, 1250px); }
 .home-v2 {
   --home-v2-wide: var(--home-v2-canvas, 1250px);
   --home-v2-reading: 900px;
@@ -45,9 +45,6 @@
     inset: -72px auto auto 54%;
     width: 66%;
     aspect-ratio: 1122 / 1402;
-  }
-  .home-v2-shell .hc-header[data-home-v2="true"] {
-    width: min(var(--home-v2-canvas), calc(100% - 96px));
   }
   .home-v2-shell .home-v2-hero__portrait {
     inset-inline-start: calc(50% + min(4%, 50px));

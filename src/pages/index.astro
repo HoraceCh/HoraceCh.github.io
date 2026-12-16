@@ -1,6 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Hero from '../components/home/EditorialHero.astro';
+import PlotterHero from '../components/home/PlotterHero.astro';
 import News from '../components/home/RecentNews.astro';
 import Works from '../components/home/SelectedWorks.astro';
 import Honors from '../components/home/HonorsIndex.astro';
@@ -28,17 +28,8 @@ const media = {
 };
 ---
 <Layout homeV2 title="Horace Chan" description="Robotics Engineering undergraduate documenting robotics projects, embodied AI learning, and AI-assisted research workflows.">
-  <link slot="head" rel="preload" as="image" type="image/avif" fetchpriority="high"
-    imagesrcset="/images/home/owner-approved-portrait-delivery-480.avif 480w, /images/home/owner-approved-portrait-delivery-600.avif 600w, /images/home/owner-approved-portrait-delivery-768.avif 768w"
-    imagesizes="(max-width: 620px) 330px, 825px" />
-  <Hero portrait={{
-    src: "/images/home/owner-approved-portrait-delivery-768.webp",
-    width: 768, height: 960,
-    alt: "Horace Chan, owner-approved color ink portrait.",
-    srcset: "/images/home/owner-approved-portrait-delivery-480.webp 480w, /images/home/owner-approved-portrait-delivery-768.webp 768w",
-    avifSrcset: "/images/home/owner-approved-portrait-delivery-480.avif 480w, /images/home/owner-approved-portrait-delivery-600.avif 600w, /images/home/owner-approved-portrait-delivery-768.avif 768w",
-    sizes: "(max-width: 620px) 330px, 825px"
-  }} />
+  <link slot="head" rel="preload" href="/fonts/plotter/instrument-sans.woff2" as="font" type="font/woff2" crossorigin />
+  <PlotterHero />
   <News entries={content.news} />
   <Works model={model} ids={content.workIds} media={media} />
   <Honors entries={content.honors} />

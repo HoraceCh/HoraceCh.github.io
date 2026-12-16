@@ -1,0 +1,40 @@
+---
+import Plotter from './Plotter.astro';
+import '../../styles/plotter.css';
+---
+<section class="plotter" aria-labelledby="home-v2-title" data-plotter>
+  <div class="home-v2-frame plotter-stage">
+    <div class="home-v2-hero__copy">
+      <button class="plotter-entry" aria-controls="plotter-study" aria-haspopup="dialog" type="button" data-study hidden>
+        Plotter / Kinematic Study
+        <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.35">
+          <circle cx="10" cy="10" r="8.25" /><path d="M6 10h8m-4-4v8"/>
+        </svg>
+      </button>
+      <span class="plotter-entry" data-still>Plotter / Kinematic Study</span>
+      <h1 id="home-v2-title">Horace <span>Chan<span class="plotter-ink">.</span></span></h1>
+      <p>Robotics, in motion. Explore my engineering work and the notes behind it.</p>
+      <div class="home-v2-hero__actions">
+        <a class="home-v2-action home-v2-action--primary" href="/projects/">Explore projects <span aria-hidden="true">↗</span></a>
+        <a class="home-v2-action" href="/notes/">Read notes</a>
+      </div>
+      <div class="plotter-cue">
+        <span>↓ Scroll to draw</span>
+        <a href="#recent-news">Skip drawing</a>
+      </div>
+    </div>
+    <Plotter />
+  </div>
+  <script is:inline>
+    // Reserve the scroll runway before Recent News can paint, even on a slow module load.
+    (() => {
+      const root = document.currentScript.parentElement;
+      const frame = root.querySelector('.plotter-stage');
+      const header = document.querySelector('.header-frame');
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches &&
+          frame.offsetHeight + header.offsetHeight <= document.documentElement.clientHeight + 1) {
+        root.setAttribute('data-scroll', '');
+      }
+    })();
+  </script>
+</section>

@@ -1,0 +1,72 @@
+---
+import { projectHref, type EffectiveProject } from '../../utils/projectPublication';
+
+interface Props {
+  previous?: EffectiveProject;
+  next?: EffectiveProject;
+}
+
+const { previous, next } = Astro.props;
+const links = [
+  { project: previous, rel: 'prev', label: 'Previous project' },
+  { project: next, rel: 'next', label: 'Next project' },
+];
+---
+
+{(previous || next) && (
+  <nav class="project-neighbors" aria-label="Adjacent projects" data-pagefind-ignore="all">
+    {links.map(({ project, rel, label }) => project && (
+      <a href={projectHref(project)} rel={rel}>
+        <span>
+          {rel === 'prev' && <span aria-hidden="true">← </span>}
+          {label}
+          {rel === 'next' && <span aria-hidden="true"> →</span>}
+        </span>
+        <strong>{project.entry.data.title}</strong>
+        <small>{project.entry.data.maturity.replace(/-/g, ' ')}</small>
+      </a>
+    ))}
+  </nav>
+)}
+
+<style>
+  .project-neighbors {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 1.25rem;
+    margin-top: clamp(2rem, 5vw, 4rem);
+    border-top: 1px solid var(--line);
+    padding-top: 1rem;
+  }
+  .project-neighbors a {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: .45rem;
+    padding-block: .75rem;
+    overflow-wrap: anywhere;
+    text-decoration: none;
+  }
+  .project-neighbors a[rel="next"] {
+    grid-column: 2;
+    text-align: right;
+    justify-items: end;
+  }
+  .project-neighbors a > span {
+    font: 400 .75rem/1.4 var(--portfolio-mono);
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: var(--plot-body);
+  }
+  .project-neighbors strong {
+    font: 700 clamp(1.05rem,1.6vw,1.35rem)/1.35 "Portfolio Inter", var(--zh-sans);
+    letter-spacing: -.015em;
+  }
+  .project-neighbors a:is(:hover,:focus-visible) strong { text-decoration: underline; }
+  .project-neighbors small { font: .9rem/1.45 var(--portfolio-copy); color: var(--plot-body); }
+  @media (max-width: 560px) {
+    .project-neighbors { grid-template-columns: minmax(0,1fr); gap: .75rem; }
+    .project-neighbors a[rel="next"] { grid-column: 1; }
+  }
+  @media print { .project-neighbors { display: none; } }
+</style>

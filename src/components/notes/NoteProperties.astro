@@ -1,5 +1,4 @@
 ---
-import StatusBadge from '../StatusBadge.astro';
 import TagList from '../TagList.astro';
 
 interface PropertyItem {
@@ -19,19 +18,14 @@ interface Props {
   prerequisites: LinkItem[];
   relatedNotes: LinkItem[];
   tags: string[];
-  status: string;
 }
 
-const { properties, concepts, prerequisites, relatedNotes, tags, status } = Astro.props;
+const { properties, concepts, prerequisites, relatedNotes, tags } = Astro.props;
 const visibleProperties = properties.filter((item) => item.value !== undefined && item.value !== null && item.value !== '');
 ---
 
 <aside class="note-context note-properties-card" aria-label="Note context">
   <div class="note-context-section note-context-section-properties">
-    <div class="note-context-heading">
-      <h2>Properties</h2>
-      <StatusBadge status={status} />
-    </div>
     <dl class="metadata-list note-properties">
       {
         visibleProperties.map((item) => (
@@ -45,9 +39,11 @@ const visibleProperties = properties.filter((item) => item.value !== undefined &
   </div>
 
   {concepts.length > 0 && (
-    <div class="note-context-section note-properties-chip-section">
+    <div class="note-context-section">
       <h3>Concepts</h3>
-      <TagList tags={concepts} />
+      <ul class="note-property-concepts" role="list" aria-label="Concepts">
+        {concepts.map((concept) => <li>{concept}</li>)}
+      </ul>
     </div>
   )}
 
@@ -69,8 +65,10 @@ const visibleProperties = properties.filter((item) => item.value !== undefined &
     </div>
   )}
 
-  <div class="note-context-section note-properties-chip-section">
-    <h3>Tags</h3>
-    <TagList tags={tags} linkBase="/notes/tags" />
-  </div>
+  {tags.length > 0 && (
+    <div class="note-context-section note-property-tags">
+      <h3>Tags</h3>
+      <TagList tags={tags} linkBase="/notes/tags" />
+    </div>
+  )}
 </aside>

@@ -7,55 +7,95 @@ import ProjectFigure from '../../components/projects/ProjectFigure.astro';
 import ProjectEvidence from '../../components/projects/ProjectEvidence.astro';
 import { getProjectMedia } from '../../data/projectMedia';
 import { loadProjectPublicationModel } from '../../utils/projectPublication';
+import { buildProjectSections } from '../../utils/projectSections';
+import ProjectSequence from '../../components/projects/ProjectSequence.astro';
 
 export async function getStaticPaths() {
   const projectModel = await loadProjectPublicationModel();
-  return projectModel.routable.map((project) => ({
-    params: { slug: project.slug },
-    props: { project: project.entry },
-  }));
+  const ordered = buildProjectSections(projectModel.listed).flatMap((section) => section.projects);
+  return projectModel.routable.map((project) => {
+    const index = ordered.indexOf(project);
+    const previous = index > 0 ? ordered[index - 1] : undefined;
+    const next = index >= 0 ? ordered[index + 1] : undefined;
+    return {
+      params: { slug: project.slug },
+      props: { project: project.entry, previous, next },
+    };
+  });
 }
 
-const { project } = Astro.props;
+const { project, previous, next } = Astro.props;
 const { Content } = await render(project);
 const formatLabel = (value: string) => value.replace(/-/g, ' ');
 const maturityLabel = formatLabel(project.data.maturity);
 const showMaturity = maturityLabel.toLowerCase() !== formatLabel(project.data.status).toLowerCase();
 const projectTools = project.data.tools.length > 0 ? project.data.tools : project.data.stack;
 const media = getProjectMedia(project.data.id);
+const plate = project.data.id === 'robomaster-2026-engineering-robot' ? 'hardware'
+  : project.data.id === 'ai-retrieval-tool' ? 'software' : undefined;
 ---
 
 <Layout title={project.data.title} description={project.data.description}>
-  <article class="article project-detail" data-pagefind-body>
+  <article class="article project-detail" data-pagefind-body data-story={media && plate === 'hardware' ? 'engineering' : media && plate}>
     <p class="back-link" data-pagefind-ignore><a href="/projects/">Back to Projects</a></p>
-    <h1 class="type-project-entity-title">{project.data.title}</h1>
-    <div class="card-meta article-meta project-detail-state" data-pagefind-ignore>
-      <StatusBadge status={project.data.status} />
-      <span>{project.data.category}</span>
-      {showMaturity && <span>{maturityLabel}</span>}
-    </div>
-    <p class="lead">{project.data.description}</p>
-    {
-      (project.data.links.github || project.data.links.demo || project.data.links.notes) && (
-        <div class="link-row" data-pagefind-ignore>
-          {project.data.links.github && (
-            <a href={project.data.links.github} target="_blank" rel="noopener noreferrer">GitHub</a>
-          )}
-          {project.data.links.demo && (
-            <a href={project.data.links.demo} target="_blank" rel="noopener noreferrer">Demo</a>
-          )}
-          {project.data.links.notes && <a href={project.data.links.notes}>Related Notes</a>}
+    <div class="project-intro">
+      <div class="project-intro-copy">
+        <h1 class="type-project-entity-title">{project.data.title}</h1>
+        <div class="card-meta article-meta project-detail-state" data-pagefind-ignore>
+          <StatusBadge status={project.data.status} />
+          <span>{project.data.category}</span>
+          {showMaturity && <span>{maturityLabel}</span>}
         </div>
-      )
-    }
-    <div class="card-meta article-meta project-detail-context" data-pagefind-ignore>
-      {project.data.role && <span>{project.data.role}</span>}
-      {project.data.timeframe && <span>{project.data.timeframe}</span>}
-      {projectTools.length > 0 && <span>Tools: {projectTools.join(', ')}</span>}
+        <p class="lead">{project.data.description}</p>
+        {
+          (project.data.links.github || project.data.links.demo || project.data.links.notes) && (
+            <div class="link-row" data-pagefind-ignore>
+              {project.data.links.github && (
+                <a href={project.data.links.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+              )}
+              {project.data.links.demo && (
+                <a href={project.data.links.demo} target="_blank" rel="noopener noreferrer">Demo</a>
+              )}
+              {project.data.links.notes && <a href={project.data.links.notes}>Related Notes</a>}
+            </div>
+          )
+        }
+        <div class="card-meta article-meta project-detail-context" data-pagefind-ignore>
+          {project.data.role && <span>{project.data.role}</span>}
+          {project.data.timeframe && <span>{project.data.timeframe}</span>}
+          {projectTools.length > 0 && <span>Tools: {projectTools.join(', ')}</span>}
+        </div>
+        <ProjectDetailTags tags={project.data.tags} />
+      </div>
+      {media && plate && <ProjectFigure media={media} plate={plate} />}
     </div>
-    <ProjectDetailTags tags={project.data.tags} />
     <Content />
-    {media && <ProjectFigure media={media} />}
+    {media && !plate && <ProjectFigure media={media} />}
     <ProjectEvidence evidence={project.data.evidence} />
   </article>
+  <ProjectSequence previous={previous} next={next} />
+
+  <script>
+    document.querySelectorAll<HTMLElement>('.project-figure').forEach(figure => {
+      const button = figure.querySelector<HTMLButtonElement>('[data-view-image]');
+      const image = figure.querySelector('img');
+      const link = figure.querySelector('a');
+      if (!button || !image || !link) return;
+      button.hidden = false;
+      button.onclick = async () => {
+        if (button.hasAttribute('aria-busy')) return;
+        button.setAttribute('aria-busy', 'true');
+        try {
+          const { openProjectImage } = await import('../../scripts/projectViewer');
+          await openProjectImage(button, image);
+        } catch {
+          button.hidden = true;
+          link.focus();
+          figure.querySelector<HTMLElement>('[data-image-fallback]')!.hidden = false;
+        } finally {
+          button.removeAttribute('aria-busy');
+        }
+      };
+    });
+  </script>
 </Layout>

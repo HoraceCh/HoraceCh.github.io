@@ -22,6 +22,7 @@ class Target {
 
 const harness = ({ innerWidth = 1707, clientWidth = 1692, gutter = '', computedGutter = 'auto', overflow = '' } = {}) => {
   const document = new Target();
+  document.querySelector = () => null;
   document.body = { style: { overflow } };
   document.documentElement = { clientWidth, style: { scrollbarGutter: gutter } };
   class Element extends Target {
@@ -54,7 +55,7 @@ const harness = ({ innerWidth = 1707, clientWidth = 1692, gutter = '', computedG
   });
   module.exports.installSearchDialog(dialog, false);
   const open = () => document.emit('click', { target: trigger, button: 0, preventDefault() {} });
-  return { document, dialog, input, trigger, open };
+  return { document, dialog, input, trigger, open, window };
 };
 
 test('Search reserves classic scrollbar space only during the scroll lock and restores styles and trigger focus', () => {
@@ -87,4 +88,41 @@ test('Search preserves a preexisting stable gutter rule while open and on close'
   assert.equal(h.document.documentElement.style.scrollbarGutter, 'stable both-edges');
   h.dialog.close();
   assert.equal(h.document.documentElement.style.scrollbarGutter, 'stable both-edges');
+});
+
+test('Search shortcuts leave other overlays alone and do not replace the original focus target', () => {
+  const h = harness();
+  const shortcut = (modifier) => {
+    let prevented = false;
+    h.document.emit('keydown', { key: 'k', [modifier]: true, preventDefault() { prevented = true; } });
+    assert.equal(prevented, true);
+  };
+  h.trigger.focus();
+  for (const overlay of ['dialog[open]', '.pswp', '[data-view-image][aria-busy="true"]']) {
+    h.document.querySelector = selector => selector.split(', ').includes(overlay) ? {} : null;
+    for (const modifier of ['ctrlKey', 'metaKey']) {
+      shortcut(modifier);
+      assert.equal(h.dialog.open, false, overlay);
+      assert.equal(h.document.activeElement, h.trigger);
+    }
+  }
+  h.document.querySelector = () => null;
+  shortcut('ctrlKey');
+  shortcut('metaKey');
+  assert.equal(h.document.activeElement, h.input);
+  h.dialog.close();
+  assert.equal(h.document.activeElement, h.trigger);
+  assert.equal(h.document.body.style.overflow, '');
+});
+
+test('leaving a page releases Search before the native back/forward cache can freeze it', () => {
+  const h = harness({ overflow: 'auto' });
+  h.open();
+  h.window.emit('pagehide', { persisted: true });
+  assert.equal(h.dialog.open, false);
+  assert.equal(h.document.body.style.overflow, 'auto');
+  assert.equal(h.document.documentElement.style.scrollbarGutter, '');
+  h.open();
+  assert.equal(h.dialog.open, true);
+  assert.equal(h.document.body.style.overflow, 'hidden');
 });

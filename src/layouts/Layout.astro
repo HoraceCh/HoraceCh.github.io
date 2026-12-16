@@ -1,8 +1,10 @@
 ---
+import plotterIcon from '../assets/plotter/mark.svg?url&no-inline';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import SearchDialog from '../components/SearchDialog.astro';
 import '../styles/global.css';
+import '../styles/portfolio-type.css';
 
 interface Props {
   homeV2?: boolean;
@@ -27,11 +29,17 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style is:inline>
+      /* Opt in before page-specific preloads or stylesheets can delay the decision. */
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition { navigation: auto; }
+      }
+    </style>
     <meta
       name="theme-color"
       content="#f5f5f5"
       data-theme-color-light="#f5f5f5"
-      data-theme-color-dark="#08090a"
+      data-theme-color-dark="#14171b"
     />
     <script is:inline>
       (() => {
@@ -63,6 +71,7 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
     <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" media="(prefers-color-scheme: light)" />
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon-dark.png" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href={plotterIcon} />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={pageTitle} />
@@ -73,9 +82,9 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
-    <!-- Contain Header margins before the rest of Home is parsed. -->
+    <!-- The Header uses the viewport even before enhancement; reading width is independent. -->
+    <Header homeV2={homeV2} />
     <div class:list={["site-shell", { "home-v2-shell": homeV2 }]} style={homeV2 ? 'display: flow-root' : undefined}>
-      <Header homeV2={homeV2} />
       <main class:list={["site-main", { "home-v2": homeV2 }]} id="main-content">
         <slot />
       </main>

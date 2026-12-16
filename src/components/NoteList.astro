@@ -1,4 +1,5 @@
 ---
+import IndexJumps from './IndexJumps.astro';
 import NoteCard from './NoteCard.astro';
 import TagList from './TagList.astro';
 import { noteHref, type EffectiveNote } from '../utils/notePublication';
@@ -27,20 +28,27 @@ const formatDate = (date: Date) => new Intl.DateTimeFormat('en', {
 {
   notes.length > 0 ? (
     variant === 'archive' ? (
-      <div class="archive-note-list" aria-label="Notes">
-        {archiveGroups.map((group, index) => (
-          <section class="archive-note-group" aria-labelledby={`archive-category-${index}`}>
-            <h3 id={`archive-category-${index}`}>{group.category}</h3>
-            {group.notes.map((note) => (
-              <article class="archive-note-row">
-                <h4><a href={noteHref(note)} data-astro-prefetch={prefetch ? 'hover' : undefined}>{note.data.title}</a></h4>
-                <p class="archive-note-meta"><span>{note.data.status}</span><span>{formatDate(note.data.date)} / {note.data.type}</span></p>
-                <TagList tags={note.data.tags} linkBase="/notes/tags" />
-              </article>
-            ))}
-          </section>
-        ))}
-      </div>
+      <>
+        <div class="archive-categories">
+          <IndexJumps label="Jump to category" links={archiveGroups.map((group, index) => ({
+            label: group.category, count: group.notes.length, href: `#archive-category-${index}`,
+          }))} />
+        </div>
+        <div class="archive-note-list" aria-label="Notes">
+          {archiveGroups.map((group, index) => (
+            <section class="archive-note-group" aria-labelledby={`archive-category-${index}`}>
+              <h3 id={`archive-category-${index}`}>{group.category}</h3>
+              {group.notes.map((note) => (
+                <article class="archive-note-row">
+                  <h4><a href={noteHref(note)} data-astro-prefetch={prefetch ? 'hover' : undefined}>{note.data.title}</a></h4>
+                  <p class="archive-note-meta"><span>{note.data.status}</span><span>{formatDate(note.data.date)} / {note.data.type}</span></p>
+                  <TagList tags={note.data.tags} linkBase="/notes/tags" />
+                </article>
+              ))}
+            </section>
+          ))}
+        </div>
+      </>
     ) : (
       <div class="card-grid all-notes-grid" aria-label="Notes">
         {notes.map((note) => (

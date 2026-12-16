@@ -48,19 +48,38 @@
       toggle.setAttribute('title', label);
     };
 
+    let unsavedTheme = null;
     const applyCurrentTheme = () => {
-      applyTheme(effectiveTheme(readStoredTheme()));
+      applyTheme(effectiveTheme(unsavedTheme || readStoredTheme()));
     };
 
     applyCurrentTheme();
 
     toggle.addEventListener('click', () => {
-      const currentTheme = effectiveTheme(readStoredTheme());
+      // Storage can be denied or read-only: toggle the visible state, not a stale value.
+      const currentTheme = toggle.dataset.themeEffective;
       const nextTheme = currentTheme === 'dark' ? 'light' : 'dark';
       try {
         window.localStorage.setItem(storageKey, nextTheme);
-      } catch (error) {}
+        unsavedTheme = null;
+      } catch {
+        unsavedTheme = nextTheme;
+      }
       applyTheme(nextTheme);
+    });
+
+    // Frozen pages miss storage events. Re-read the origin's current preference
+    // rather than trusting the order of cross-tab notifications.
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted) applyCurrentTheme();
+    });
+    window.addEventListener('storage', (event) => {
+      if (event.key !== storageKey && event.key !== null) return;
+      try {
+        if (event.storageArea !== window.localStorage) return;
+      } catch { return; }
+      unsavedTheme = null;
+      applyCurrentTheme();
     });
 
     const onSystemThemeChange = () => {

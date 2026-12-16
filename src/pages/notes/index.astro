@@ -1,6 +1,8 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import NoteModuleTree from '../../components/NoteModuleTree.astro';
+import IndexJumps from '../../components/IndexJumps.astro';
+import ReadingEntrances from '../../components/notes/ReadingEntrances.astro';
+import '../../styles/notes-discovery.css';
 import SectionHeading from '../../components/SectionHeading.astro';
 import {
   buildNoteModuleTree,
@@ -20,6 +22,17 @@ const moduleNodes = flattenNoteModuleTree(noteModules);
 const ordinaryNotes = publicBrowseNotes.filter(isOrdinaryNote);
 const recentNotes = ordinaryNotes.slice(0, 5);
 const visibleModules = moduleNodes.filter((module) => module.segments.length > 1);
+const noteDate = new Intl.DateTimeFormat('en', { month: 'short', year: 'numeric' });
+// A small editorial selection, never an alternative publication list. Match only
+// ordinary, discoverable Notes supplied by the landing page. No empty slots.
+const readingEntries = [
+  { slug: 'free-body-diagrams', label: 'Statics', cue: 'Replace the supports with forces.', motif: 'beam' },
+  { slug: 'vla-information-flow', label: 'Embodied AI', cue: 'Trace an observation to an action.', motif: 'path' },
+  { slug: 'c-pointers', label: 'Programming', cue: 'Follow a pointer to its value.', motif: 'pointer' },
+].flatMap((entry) => {
+  const note = ordinaryNotes.find((candidate) => candidate.slug === entry.slug);
+  return note ? [{ ...entry, note }] : [];
+});
 const browsePaths = [
   { label: 'Categories', href: '/notes/explore/#categories', detail: 'Subject areas' },
   { label: 'Learning paths', href: '/notes/explore/#learning-paths', detail: 'Ordered study routes' },
@@ -30,104 +43,105 @@ const browsePaths = [
 ---
 
 <Layout title="Notes" description="Public learning notes organized by collections, modules, topics, and recent updates.">
-  <section class="notes-hero">
-    <p class="eyebrow">Notes</p>
-    <h1 class="type-index-heading" id="start-here-title">Learning Notes</h1>
-    <p class="lead">
-      Public notes from my learning and project work, organized as a knowledge map instead of a date-only blog archive.
-    </p>
-    <p>Some entries are working notes and may be incomplete.</p>
-  </section>
+  <div class="notes-discovery">
+    <section class="notes-hero">
+      <h1 class="type-index-heading" id="start-here-title">Learning Notes</h1>
+      <p class="lead">From mechanics to machine learning. Some notes are still in progress.</p>
+      <IndexJumps label="Find notes" links={[
+        ...(readingEntries.length ? [{ label: 'Start reading', href: '#start-reading' }] : []),
+        { label: 'Modules', href: '#modules', count: visibleModules.length },
+        { label: 'Recent', href: '#recent-notes' },
+        { label: 'Archive', href: '/notes/archive/', count: ordinaryNotes.length },
+      ]} />
+    </section>
 
-  <section class="section notes-module-overview" id="collections">
-    <SectionHeading
-      eyebrow="Primary Structure"
-      title="Collections"
-      description="Broad subject areas provide the first level of the public knowledge map."
-    />
-    <NoteModuleTree
-      nodes={noteModules}
-      emptyMessage="No public collections are available yet."
-      showChildren={false}
-    />
-    <p class="module-overview-link"><a href="/notes/collections/">Browse all collections</a></p>
-  </section>
+    <div class="notes-shelves">
+      <section class="section notes-module-overview" id="collections">
+        <h2>Collections</h2>
+        {noteModules.length > 0 ? (
+          <ol class="collection-ledger">
+            {noteModules.map((item) => (
+              <li>
+                <a class="collection-ledger-link" href={item.href}>
+                  <strong>{item.title}</strong>
+                  <span>{item.ordinaryNoteCount} note{item.ordinaryNoteCount !== 1 ? 's' : ''}</span>
+                  {item.latestDate && <time datetime={item.latestDate.toISOString()}>{noteDate.format(item.latestDate)}</time>}
+                </a>
+                {item.indexNote && <a class="collection-index-link" href={noteHref(item.indexNote)} aria-label={`Index note for ${item.title}`}>Index</a>}
+              </li>
+            ))}
+          </ol>
+        ) : <p class="empty-state">No public collections are available yet.</p>}
+        <a class="collection-map-link" href="/notes/collections/">Browse all collections <span aria-hidden="true">→</span></a>
+      </section>
 
-  <section class="section notes-module-directory" id="modules">
-    <SectionHeading
-      eyebrow="Second Level"
-      title="Modules"
-      description="Focused branches within collections, shown as paths rather than a second wall of cards."
-    />
-    {
-      visibleModules.length > 0 ? (
-        <ol class="module-directory-list" aria-label="Note modules">
-          {visibleModules.map((module) => (
-            <li>
-              <a href={module.href}>
-                <span>
-                  <small>{module.segments.slice(0, -1).join(' / ')}</small>
-                  <strong>{module.title}</strong>
-                </span>
-                <span class="module-directory-count">
-                  {module.ordinaryNoteCount} note{module.ordinaryNoteCount === 1 ? '' : 's'}
-                </span>
+      <ReadingEntrances entries={readingEntries} />
+    </div>
+
+    <section class="section notes-module-directory" id="modules">
+      <SectionHeading title="Modules" />
+      {
+        visibleModules.length > 0 ? (
+          <ol class="module-directory-list" aria-label="Note modules">
+            {visibleModules.map((module) => (
+              <li>
+                <a href={module.href}>
+                  <span>
+                    <small>{module.segments.slice(0, -1).join(' / ')}</small>
+                    <strong>{module.title}</strong>
+                  </span>
+                  <span class="module-directory-count">
+                    {module.ordinaryNoteCount} note{module.ordinaryNoteCount === 1 ? '' : 's'}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p class="empty-state">No public modules are available yet.</p>
+        )
+      }
+    </section>
+
+    <section class="section recent-notes" id="recent-notes">
+      <SectionHeading title="Recent Notes" />
+      {
+        recentNotes.length > 0 ? (
+          <div class="compact-note-list" aria-label="Recently updated individual notes">
+            {recentNotes.map((note) => (
+              <a class="compact-note" href={noteHref(note)} data-astro-prefetch="hover">
+                <span>{note.data.title}</span>
+                <small>{note.data.category} / {note.data.status}</small>
               </a>
-            </li>
-          ))}
-        </ol>
-      ) : (
-        <p class="empty-state">No public modules are available yet.</p>
-      )
-    }
-  </section>
+            ))}
+          </div>
+        ) : (
+          <p class="empty-state">No recent individual notes yet.</p>
+        )
+      }
+    </section>
 
-  <section class="section recent-notes" id="recent-notes">
-    <SectionHeading
-      eyebrow="Updates"
-      title="Recent Notes"
-      description="Recently updated individual notes. This is an update feed, not the main structure of the notes system."
-    />
-    {
-      recentNotes.length > 0 ? (
-        <div class="compact-note-list" aria-label="Recently updated individual notes">
-          {recentNotes.map((note) => (
-            <a class="compact-note" href={noteHref(note)} data-astro-prefetch="hover">
-              <span>{note.data.title}</span>
-              <small>{note.data.category} / {note.data.status}</small>
-            </a>
+    <section class="section browse-section">
+      <SectionHeading title="Browse by topic or format" />
+      <nav aria-label="Secondary notes browse paths">
+        <ul class="notes-browse-links">
+          {browsePaths.map((path) => (
+            <li><a href={path.href}><span>{path.label}</span><small>{path.detail}</small></a></li>
           ))}
+        </ul>
+      </nav>
+      <div class="notes-search-entry" role="group" aria-labelledby="notes-search-title">
+        <div>
+          <strong id="notes-search-title">Search Notes</strong>
+          <p id="notes-search-description">Search the full text of notes and projects.</p>
         </div>
-      ) : (
-        <p class="empty-state">No recent individual notes yet.</p>
-      )
-    }
-  </section>
-
-  <section class="section browse-section">
-    <SectionHeading
-      eyebrow="Browse"
-      title="Key Browse Paths"
-      description="Taxonomy remains available as a secondary way to narrow the same public notes."
-    />
-    <nav aria-label="Secondary notes browse paths">
-      <ul class="notes-browse-links">
-        {browsePaths.map((path) => (
-          <li><a href={path.href}><span>{path.label}</span><small>{path.detail}</small></a></li>
-        ))}
-      </ul>
-    </nav>
-    <div class="notes-search-entry" role="group" aria-labelledby="notes-search-title">
-      <div>
-        <strong id="notes-search-title">Search Notes</strong>
-        <p id="notes-search-description">Search public notes and projects without leaving the site shell.</p>
+        <a href="/search/" data-search-trigger aria-describedby="notes-search-description">Open Search</a>
       </div>
-      <a href="/search/" data-search-trigger aria-describedby="notes-search-description">Open Search</a>
-    </div>
-    <p class="notes-explore-entry"><a href="/notes/explore/">Explore all browse paths</a></p>
-    <div class="notes-archive-entry">
-      <p><strong>Need the complete list?</strong> The archive keeps every public individual note in one static index.</p>
-      <a href="/notes/archive/">Open the notes archive</a>
-    </div>
-  </section>
+      <p class="notes-explore-entry"><a href="/notes/explore/">Explore all browse paths</a></p>
+      <div class="notes-archive-entry">
+        <p><strong>Need the complete list?</strong> The archive keeps every public individual note in one static index.</p>
+        <a href="/notes/archive/">Open the notes archive</a>
+      </div>
+    </section>
+  </div>
 </Layout>

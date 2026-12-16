@@ -1,17 +1,33 @@
 /* Scoped HC-121 R2 enhanced-v2 successor; global palette and Home remain unchanged. */
-.header-frame { min-height: 90px; }
-.hc-header { --header-bg:#f9faf7; --header-edge:rgba(126,151,138,.58); --header-shadow:0 11px 29px rgba(20,41,30,.15),0 26px 54px rgba(27,47,37,.08); --header-glass:linear-gradient(125deg,rgba(255,255,255,.94),rgba(237,247,243,.82) 48%,rgba(253,255,254,.91)); --header-highlight:rgba(255,255,255,.99); --header-ink:#171a18; color:var(--header-ink); width:min(1250px,calc(100% - 96px)); margin:12px auto; z-index:70; }
+body { --header-canvas: clamp(1250px, 80vw, 1800px); }
+.header-frame { display: flow-root; min-height: 90px; }
+.hc-header { --header-bg:#f9faf7; --header-edge:rgba(126,151,138,.58); --header-shadow:0 11px 29px rgba(20,41,30,.15),0 26px 54px rgba(27,47,37,.08); --header-glass:linear-gradient(125deg,rgba(255,255,255,.94),rgba(237,247,243,.82) 48%,rgba(253,255,254,.91)); --header-highlight:rgba(255,255,255,.99); --header-ink:#171a18; color:var(--header-ink); width:min(var(--header-canvas,1250px),calc(100% - 96px)); margin:12px auto; z-index:70; }
 .dark .hc-header { --header-bg:#141b17; --header-edge:rgba(185,205,194,.34); --header-shadow:0 11px 32px rgba(0,0,0,.38),0 26px 54px rgba(0,0,0,.2); --header-glass:linear-gradient(125deg,rgba(37,47,42,.94),rgba(19,30,25,.85) 48%,rgba(28,39,33,.93)); --header-highlight:rgba(221,240,228,.25); --header-ink:#f1f3f0; }
 .hc-header__bar { position:relative; display:flex; align-items:center; gap:24px; min-height:65px; padding:0 20px; border:1px solid var(--header-edge); border-radius:17px; background:var(--header-bg); box-shadow:var(--header-shadow),inset 0 1px var(--header-highlight); }
 .hc-header__bar::before { content:''; position:absolute; inset:0; border-radius:inherit; border-top:1px solid var(--header-highlight); pointer-events:none; }
 .hc-header__brand { display:grid; place-items:center; min-width:44px; min-height:44px; flex-shrink:0; }
-.hc-header__brand img { display:block; width:32px; height:32px; }
-.hc-header .hc-header__mark-dark,.dark .hc-header .hc-header__mark-light { display:none; }
-.dark .hc-header .hc-header__mark-dark { display:block; }
+.hc-header__brand svg { display:block; }
 .hc-header__desktop { display:flex; align-items:center; gap:12px; margin-left:auto; padding-inline:12px; }
 .hc-header a { color:inherit; text-decoration:none; border-radius:9px; }
 .hc-header__desktop a { display:inline-flex; align-items:center; min-height:44px; padding-inline:8px; font-size:12px; font-weight:550; }
-.hc-header [aria-current="page"] { text-decoration:underline; text-underline-offset:.35em; text-decoration-color:var(--accent); }
+.hc-header__nav-label { position:relative; }
+.hc-header :is(.hc-header__desktop,.hc-header__panel) a[href="/resume/"] { font-weight:450; }
+/* A thin full-label track identifies the current section without changing layout. */
+.hc-header :is(a[aria-current="page"], summary[data-current-section]) .hc-header__nav-label::after {
+ content:''; position:absolute; inset-inline:0; inset-block-end:-.32em;
+ block-size:2px; border-radius:1px; pointer-events:none;
+ background:
+  linear-gradient(currentColor,currentColor) left center / var(--reading-progress,100%) 100% no-repeat,
+  color-mix(in srgb,currentColor 45%,transparent);
+}
+@media (forced-colors:active) {
+ .hc-header :is(a[aria-current="page"], summary[data-current-section]) .hc-header__nav-label::after {
+  background:
+    linear-gradient(LinkText,LinkText) left center / var(--reading-progress,100%) 100% no-repeat,
+    GrayText;
+  forced-color-adjust:none;
+ }
+}
 .hc-header__actions { display:flex; align-items:center; gap:5px; padding-left:14px; border-left:1px solid var(--header-edge); }
 .hc-header__search,.hc-header .theme-toggle,.hc-header summary { display:flex; align-items:center; justify-content:center; min-width:44px; min-height:44px; border:0; border-radius:9px; background:transparent; color:inherit; cursor:pointer; }
 .hc-header a:hover,.hc-header summary:hover,.hc-header .theme-toggle:hover { background:color-mix(in srgb,var(--header-ink) 7%,transparent); }
@@ -21,7 +37,7 @@
 .hc-header summary::-webkit-details-marker { display:none; }
 .hc-header__panel { padding:0; border:1px solid var(--header-edge); border-radius:14px; background:var(--header-bg); box-shadow:var(--header-shadow); }
 .hc-header__panel a { min-height:46px; padding:12px 14px; display:flex; align-items:center; justify-content:space-between; gap:12px; font-size:12px; font-weight:550; border-radius:9px; }
-.hc-header__panel a span { color:var(--accent); }
+.hc-header__panel a > span[aria-hidden="true"] { color:var(--accent); }
 .hc-header__regions { border-top:1px solid var(--header-edge); margin-top:6px; padding-top:6px; }
 .hc-header:is([data-enhanced],[data-scripted]) { position:fixed; top:env(safe-area-inset-top,0px); left:50%; transform:translateX(-50%); }
 .header-frame:has([data-home-v2]:is([data-enhanced],[data-scripted])) { min-height:0; }
@@ -60,12 +76,6 @@ body:has([data-header]) .skip-link { position:fixed; z-index:90; }
  .hc-header[data-clear] .hc-header__actions { background:rgba(249,250,247,.94); border-radius:9px; }
  .dark .hc-header[data-clear] .hc-header__actions { background:rgba(20,27,23,.94); }
  .header-frame:has([data-home-v2]:is([data-enhanced],[data-scripted])) { min-height:calc(78px + env(safe-area-inset-top,0px)); }
-}
-
-/* Home v2 desktop backing stays left of the restored portrait. */
-@media (min-width:851px) {
- .hc-header[data-home-v2="true"] .hc-header__desktop { margin-left:0; padding-inline:0; }
- .hc-header[data-home-v2="true"] .hc-header__bar { width:max-content; max-width:100%; gap:12px; }
 }
 
 /* Owner-selected Glass Surface adaptation and G2 decorative planes, 2026-10-25. */
@@ -122,8 +132,15 @@ body:has([data-header]) .skip-link { position:fixed; z-index:90; }
 
 @media (forced-colors:active) { .hc-header[data-enhanced] .hc-header__panel-scroll { scrollbar-width:auto; scrollbar-color:auto; } }
 
+/* Fit all four 44px targets on the same row as long as they fit.
+   An unenhanced open details still wraps to reveal its native link list. */
+@media (270px <= width <= 300px) {
+ .hc-header__bar { gap:4px; padding-inline:9px; }
+ .hc-header summary { gap:5px; padding-inline:4px; }
+ .hc-header summary svg { width:14px; height:14px; flex:none; }
+}
 /* Extreme-narrow stress layouts retain complete controls and fixed navigation. */
-@media (max-width:300px) {
+@media (width < 270px) {
  .hc-header__bar { flex-wrap:wrap; }
  .hc-header__actions { flex-wrap:wrap; max-width:100%; }
  .header-frame,
@@ -134,4 +151,24 @@ body:has([data-header]) .skip-link { position:fixed; z-index:90; }
  body:has([data-header]) .note-prose :is(h2,h3)[id] { scroll-margin-top:calc(182px + env(safe-area-inset-top,0px)); }
  .hc-header .hc-header__panel-scroll a { scroll-margin-block:8px; }
  body:has([data-header]) .skip-link { left:8px; max-width:calc(100% - 16px); }
+}
+
+/* Native cross-document capture may precede the SVG mask script. Use the
+   same tint, radius and visual mass in that one pre-enhancement snapshot. */
+@media (prefers-reduced-motion:no-preference) and (prefers-reduced-transparency:no-preference) and (forced-colors:none) {
+ @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  :root:active-view-transition .hc-header:not([data-glass-ready],[data-glass-solid],[data-clear]) .hc-header__bar {
+   background:var(--header-frost);
+   border-color:transparent;
+   border-radius:28px;
+   box-shadow:0 4px 16px rgba(17,17,26,.05),0 8px 24px rgba(17,17,26,.05),0 16px 56px rgba(17,17,26,.05),
+     inset 0 0 2px 1px var(--header-glass-rim),inset 0 0 10px 4px var(--glass-inner);
+   -webkit-backdrop-filter:blur(18px) saturate(100%) var(--glass-tonal);
+   backdrop-filter:blur(18px) saturate(100%) var(--glass-tonal);
+  }
+  :root:active-view-transition .hc-header:not([data-glass-ready],[data-glass-solid],[data-clear]) .hc-header__bar::before { opacity:0; }
+  @media (max-width:700px) {
+   :root:active-view-transition .hc-header:not([data-glass-ready],[data-glass-solid],[data-clear]) .hc-header__bar { border-radius:22px; }
+  }
+ }
 }

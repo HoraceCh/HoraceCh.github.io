@@ -46,6 +46,7 @@ export function installSearchDialog(dialog: HTMLDialogElement, openOnLoad: boole
   let trigger: HTMLElement | null = null;
   let request = 0;
   let composing = false;
+  let scrollLocked = false;
   let restoreOverflow = '';
   let restoreScrollbarGutter = '';
   const root = document.documentElement;
@@ -69,11 +70,20 @@ export function installSearchDialog(dialog: HTMLDialogElement, openOnLoad: boole
     status.hidden = !value;
     if (!value) showMessage('Find a project or a note', 'Try VLA, 信息检索, or a title.');
   };
+  const releaseScroll = () => {
+    if (!scrollLocked) return;
+    document.body.style.overflow = restoreOverflow;
+    root.style.scrollbarGutter = restoreScrollbarGutter;
+    scrollLocked = false;
+  };
   const close = () => dialog.close();
   const open = (nextTrigger: HTMLElement | null) => {
-    if (!dialog.open || openOnLoad) trigger = nextTrigger;
-    if (dialog.open && openOnLoad) dialog.close();
-    if (!dialog.open) dialog.showModal();
+    if (!dialog.open) {
+      // Search cannot take focus from Study, PhotoSwipe, or a loading viewer.
+      if (document.querySelector('dialog[open], .pswp, [data-view-image][aria-busy="true"]')) return;
+      trigger = nextTrigger;
+      dialog.showModal();
+    }
     input.focus();
   };
 
@@ -95,12 +105,26 @@ export function installSearchDialog(dialog: HTMLDialogElement, openOnLoad: boole
   });
   closeButton.addEventListener('click', close);
   dialog.addEventListener('close', () => {
-    document.body.style.overflow = restoreOverflow;
-    root.style.scrollbarGutter = restoreScrollbarGutter;
-    trigger?.focus();
+    if (dialog.open) return; // Reopened before the queued close event.
+    releaseScroll();
+    trigger?.focus({ preventScroll: true });
+  });
+  // Native same-tab navigation should not snapshot an open dialog or keep a
+  // frozen page scroll-locked. Modified/new-tab activations leave search open.
+  dialog.addEventListener('click', event => {
+    const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null;
+    if (!link || link.target || link.hasAttribute('download') || event.button !== 0 ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.defaultPrevented) return;
+    releaseScroll();
+    close();
+  });
+  window.addEventListener('pagehide', () => {
+    releaseScroll();
+    if (dialog.open) close();
   });
   dialog.addEventListener('toggle', () => {
-    if (dialog.open) {
+    if (dialog.open && !scrollLocked) {
+      scrollLocked = true;
       restoreOverflow = document.body.style.overflow;
       restoreScrollbarGutter = root.style.scrollbarGutter;
       if (window.innerWidth > root.clientWidth && getComputedStyle(root).scrollbarGutter === 'auto') {

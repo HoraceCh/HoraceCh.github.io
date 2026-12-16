@@ -1,0 +1,53 @@
+---
+import { getImage } from 'astro:assets';
+import base from '../../assets/plotter/base.webp';
+import shoulder from '../../assets/plotter/shoulder.webp';
+import elbow from '../../assets/plotter/elbow.webp';
+import { curves, pose, trajectory } from '../../utils/plotter';
+// Keep the four-times master files; only the two-times WebP renditions reach the page.
+const [baseImage, shoulderImage, elbowImage] = await Promise.all(
+  [base, shoulder, elbow].map(src => getImage({ src, width: src.width / 2, format: 'webp', quality: 90 })),
+);
+const start = pose(0, 1);
+const fallback = trajectory(0, 540).path;
+---
+<figure class="plotter-figure">
+  <svg class="plotter-art" viewBox="0 0 680 500" role="img" aria-label="A two-link plotter tracing a mathematical curve. An illustration, not a physical test.">
+    <defs>
+      <pattern id="plot-grid" width="17" height="17" patternUnits="userSpaceOnUse" x="8" y="15">
+        <circle cx=".95" cy=".95" r=".9" fill="currentColor" opacity=".27"/>
+      </pattern>
+      <radialGradient id="plot-fade"><stop offset=".48" stop-color="white" /><stop offset="1" stop-color="white" stop-opacity="0" /></radialGradient>
+      <mask id="plot-field"><rect width="680" height="500" fill="url(#plot-fade)" /></mask>
+    </defs>
+    <rect width="680" height="500" fill="url(#plot-grid)" mask="url(#plot-field)" />
+    <g transform="translate(246 270)" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" class="plotter-ink">
+      <path data-ghost opacity=".2" stroke-width="1.35" />
+      <path data-trace d={fallback} stroke-width="1.65" pathLength="1000" />
+      <circle data-pen cx={start.x} cy={start.y} r="3.7" fill="currentColor" />
+    </g>
+    <image href={baseImage.src} x="465" y="295" width="130" height="130" />
+    <image href={shoulderImage.src} data-shoulder x="-48" y="-48" width="365" height="96" transform={start.first} />
+    <image href={elbowImage.src} data-elbow x="-40" y="-40" width="300" height="80" transform={start.second} />
+  </svg>
+</figure>
+
+<dialog class="plotter-study" id="plotter-study" aria-labelledby="plotter-heading">
+  <form method="dialog"><h2 id="plotter-heading">Kinematic study</h2><button aria-label="Close study" autofocus>×</button></form>
+  <div class="plotter-study__body">
+    <p>Move the pen and watch the two joints turn. This is a geometric model, not a robot measurement.</p>
+    <div class="plotter-preview" aria-hidden="true"></div>
+    <div class="plotter-picks" role="group" aria-label="Choose a curve">
+      {curves.map((name, index) => <button data-pattern={index} type="button">{name}</button>)}
+    </div>
+    <label>Pen position <input type="range" min="0" max="1000" value="1000" /></label>
+    <div class="plotter-readout"><span>Shoulder <span data-first></span></span><span>Elbow <span data-second></span></span></div>
+    <button class="plotter-export" type="button">Save drawing as SVG ↓</button>
+  </div>
+</dialog>
+
+<script>
+  import { mountPlotter } from '../../scripts/plotter';
+  const stage = document.querySelector<HTMLElement>('[data-plotter]');
+  if (stage) mountPlotter(stage);
+</script>

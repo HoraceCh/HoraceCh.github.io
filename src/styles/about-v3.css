@@ -35,3 +35,48 @@
   .about-page a { color: LinkText; }
   .about-page a:focus-visible { outline-color: Highlight; }
 }
+
+/* The personal ink portrait moves with its native AVIF/WebP picture, not the Home shell. */
+.about-portrait .home-v2-hero {
+  min-block-size: auto;
+  margin-bottom: 42px;
+  clip-path: none;
+  overflow: clip;
+  border-bottom: 1px solid var(--line);
+}
+.about-portrait .home-v2-hero .home-v2-hero__inner {
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 48%);
+  gap: clamp(18px, 3vw, 40px);
+  padding-block: 8px 36px;
+}
+.about-portrait .home-v2-hero .home-v2-hero__portrait {
+  position: relative;
+  inset: auto;
+  grid-area: 1 / 2;
+  justify-self: end;
+  width: min(100%, 512px);
+  aspect-ratio: 4/5;
+}
+.about-portrait .home-v2-hero__portrait picture,
+.about-portrait .home-v2-hero__portrait img { display: block; }
+.about-portrait .about-identity {
+  font: 800 clamp(4rem, 9vw, 7.5rem)/.94 system-ui, sans-serif;
+  letter-spacing: -.075em;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.about-portrait .about-identity span { display: block; }
+.about-portrait .home-v2-hero__copy { grid-area: 1 / 1; }
+@media (min-width: 701px) and (max-width: 850px) {
+  .about-portrait .home-v2-action { padding-inline: 14px; gap: 8px; }
+}
+.about-portrait .home-v2-hero__eyebrow { display: none; }
+@media (max-width: 700px) {
+  .about-portrait .home-v2-hero .home-v2-hero__inner { display: block; padding-block: 0 36px; }
+  .about-portrait .home-v2-hero .home-v2-hero__portrait {
+    margin-inline: auto;
+    width: min(90%, 310px, 34svh);
+  }
+  .about-portrait .home-v2-hero__copy { margin-top: 16px; }
+}

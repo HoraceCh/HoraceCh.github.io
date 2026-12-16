@@ -1,0 +1,84 @@
+/* The project index is an editorial sequence. Let the two real plates
+   take a row each; don't stretch their text-only neighbours to photo height. */
+.projects-index .projects-intro { max-width: none; margin-bottom: 1.35rem; }
+.projects-index .projects-intro h1 { letter-spacing: -.035em; margin-bottom: .6rem; }
+.projects-index .section-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .6rem 1.5rem;
+  flex-wrap: wrap;
+}
+.projects-index .section-heading h2 {
+  margin: 0;
+  font-size: clamp(1.4rem, 2.5vw, 1.75rem);
+  letter-spacing: -.035em;
+}
+.projects-index .section-heading p {
+  margin: 0;
+  max-inline-size: 52ch;
+  color: var(--plot-body);
+  font-size: .94rem;
+  line-height: 1.5;
+}
+.projects-index .section-heading h2:target { text-decoration: underline; text-underline-offset: .22em; }
+.projects-index .card-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; }
+.projects-index .project-card:is(:only-child,:has(.project-card-media)),
+.projects-index .project-card:has(.project-card-media) + .project-card:last-child {
+  grid-column: 1/-1;
+}
+.projects-index .project-card h3 {
+  font-size: clamp(1.15rem, 2vw, 1.38rem);
+  line-height: 1.26;
+  letter-spacing: -.022em;
+}
+.projects-index .project-card h3 a { text-decoration: none; }
+.projects-index .project-card h3 a:is(:hover,:focus-visible) { text-decoration: underline; }
+.projects-index .project-card h3 a::after {
+  content: " →" / "";
+  font-weight: 400;
+}
+.projects-index .project-card p {
+  max-width: 72ch;
+  margin-bottom: .4rem;
+  line-height: 1.55;
+}
+.projects-index .project-card .card-links a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+}
+.projects-index .project-card .tag-list { margin-top: .35rem; gap: .25rem 1rem; }
+.projects-index .project-card .tag-list li {
+  padding: 0;
+  min-height: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  font: 400 .77rem/1.55 var(--portfolio-mono);
+  color: var(--plot-body);
+}
+.projects-index .project-card .card-meta { color: var(--plot-body); }
+.projects-index .project-card-media-preview { margin: .75rem 0 0; }
+.projects-index .project-card-media-preview[data-format="portrait"] {
+  inline-size: min(100%, 212px);
+  aspect-ratio: 1200 / 1311;
+}
+@container (min-width: 42rem) {
+  .projects-index .project-card-media-layout {
+    grid-template-columns: minmax(0,1fr) minmax(13rem, 33%);
+    align-items: center;
+  }
+  .projects-index .project-card-media-preview { margin: 0; justify-self: center; }
+  .projects-index .project-card-media-copy { align-self: end; }
+  .projects-index .project-card-media-bottom { align-self: start; }
+  .projects-index .project-card-media-layout:has([data-format="portrait"]) {
+    grid-template-columns: minmax(0,1fr) 15rem;
+  }
+}
+@media (max-width: 780px) {
+  .projects-index .card-grid { grid-template-columns: minmax(0,1fr); }
+  .projects-index .section { padding: 1.5rem 0; }
+  .projects-index .project-card { padding: 1.15rem; }
+  .projects-index .project-card-media-preview { justify-self: center; }
+}

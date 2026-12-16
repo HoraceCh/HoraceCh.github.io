@@ -1,0 +1,120 @@
+---
+import type { ReadingOrder } from '../../utils/noteReadingOrder';
+
+interface Props {
+  order?: ReadingOrder;
+  placement: 'rail' | 'compact' | 'footer';
+}
+
+const { order, placement } = Astro.props;
+const previous = order?.entries[order.current - 1];
+const next = order?.entries[order.current + 1];
+const first = order && placement === 'compact'
+  ? Math.min(Math.max(0, order.current - 1), Math.max(0, order.entries.length - 3))
+  : 0;
+const entries = order && placement === 'compact' ? order.entries.slice(first, first + 3) : order?.entries ?? [];
+const ordinal = (value: number) => String(value).padStart(2, '0');
+---
+
+{order && (placement === 'footer' ? (
+  <nav class="note-neighbors" aria-label={`Adjacent notes in ${order.title}`} lang="en" data-pagefind-ignore>
+    {previous && (
+      <a href={previous.href} rel="prev">
+        <span><span aria-hidden="true">← </span>Previous</span>
+        <strong lang={previous.lang}>{previous.title}</strong>
+      </a>
+    )}
+    {next && (
+      <a href={next.href} rel="next">
+        <span>Next<span aria-hidden="true"> →</span></span>
+        <strong lang={next.lang}>{next.title}</strong>
+      </a>
+    )}
+  </nav>
+) : (
+  <details class={`note-order note-order--${placement}`} lang="en" data-pagefind-ignore>
+    <summary>
+      <span class="note-order-identity">
+        <span>{order.kind}</span>
+        <strong>{order.title}</strong>
+      </span>
+      <span class="note-order-count">{ordinal(order.current + 1)} / {ordinal(order.entries.length)}</span>
+      <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <path d="m3 6 5 5 5-5" />
+      </svg>
+    </summary>
+    <nav aria-label={`Notes in ${order.title}`}>
+      <ol class="note-order-list">
+        {entries.map((entry, index) => (
+          <li>
+            <span aria-hidden="true">{ordinal(first + index + 1)}</span>
+            {first + index === order.current
+              ? <strong aria-current="page" lang={entry.lang}>{entry.title}</strong>
+              : <a href={entry.href} lang={entry.lang}>{entry.title}</a>}
+          </li>
+        ))}
+      </ol>
+      <a class="note-order-all" href={order.href}>View {order.kind.toLowerCase()}<span aria-hidden="true"> →</span></a>
+    </nav>
+  </details>
+))}
+
+<script>
+  const compact = document.querySelector<HTMLDetailsElement>('.note-order--compact');
+  const rail = document.querySelector<HTMLDetailsElement>('.note-order--rail');
+  const historyKey = 'noteModuleReturnHref';
+  if (compact) {
+    compact.addEventListener('click', (event) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null;
+      if (!link || link.target || link.hasAttribute('download') || link.origin !== location.origin) return;
+      // Store only on the source history entry. Native links still do all routing.
+      try { history.replaceState({ ...history.state, [historyKey]: link.getAttribute('href') }, ''); } catch { /* native navigation remains usable */ }
+    });
+    compact.addEventListener('toggle', () => {
+      if (compact.open) {
+        if (history.state?.[historyKey] || !compact.getClientRects().length) return;
+        const summary = compact.querySelector('summary')?.getBoundingClientRect();
+        const current = compact.querySelector('[aria-current="page"]')?.getBoundingClientRect();
+        if (!summary || !current) return;
+        const viewport = window.visualViewport;
+        const top = Math.max(
+          document.querySelector('[data-header]')?.getBoundingClientRect().bottom ?? 0,
+          viewport?.offsetTop ?? 0,
+        );
+        const bottom = viewport ? viewport.offsetTop + viewport.height : window.innerHeight;
+        // At the bottom of a short screen, a native opening can reveal no list
+        // items at all. Move only as far as needed to reveal the current row,
+        // without allowing the focused summary to disappear behind the header.
+        const reveal = Math.min(current.bottom - bottom + 8, summary.top - top - 8);
+        if (reveal > 0) window.scrollBy({ top: reveal, behavior: 'instant' });
+        return;
+      }
+      if (!history.state?.[historyKey]) return;
+      const next = { ...history.state };
+      delete next[historyKey];
+      try { history.replaceState(next, ''); } catch { /* ignore unavailable state */ }
+    });
+    addEventListener('pageshow', () => {
+      const href = history.state?.[historyKey];
+      if (typeof href !== 'string') return;
+      const details = compact.getClientRects().length ? compact : rail;
+      if (!details?.getClientRects().length) return;
+      const link = [...details.querySelectorAll('a[href]')].find(item => item.getAttribute('href') === href);
+      if (!(link instanceof HTMLAnchorElement)) return;
+      details.open = true;
+      // Allow native history scroll restoration, then only reveal a clipped link.
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        link.focus({ preventScroll: true });
+        const row = link.getBoundingClientRect();
+        const headerBottom = document.querySelector('[data-header]')?.getBoundingClientRect().bottom ?? 0;
+        const scroller = details.closest('.note-sidepane-inner')?.getBoundingClientRect();
+        const top = Math.max(headerBottom, scroller?.top ?? 0);
+        const bottom = Math.min(innerHeight, scroller?.bottom ?? innerHeight);
+        if (row.top < top + 4 || row.bottom > bottom - 4) {
+          link.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+        }
+      }));
+    });
+  }
+</script>

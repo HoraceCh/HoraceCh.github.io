@@ -1,9 +1,27 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import Hero from '../components/home/EditorialHero.astro';
+import '../styles/home-v2.css';
 import '../styles/about-v3.css';
+
+// Both the preload and the picture must omit the damaged 600w rendition.
+const portraitAvif = "/images/home/owner-approved-portrait-delivery-480.avif 480w, /images/home/owner-approved-portrait-delivery-768.avif 768w";
+const portraitSizes = "(max-width: 700px) 310px, (max-width: 1080px) 48vw, 512px";
 ---
 
 <Layout title="About" description="HAO CHEN (Horace Chan): Robotics Engineering background, engineering contributions, and current learning in robotics and embodied AI.">
+  <link slot="head" rel="preload" as="image" type="image/avif" fetchpriority="high"
+    imagesrcset={portraitAvif} imagesizes={portraitSizes} />
+  <div class="home-v2 about-portrait">
+    <Hero about portrait={{
+      src: "/images/home/owner-approved-portrait-delivery-768.webp",
+      width: 768, height: 960,
+      alt: "Horace Chan, owner-approved color ink portrait.",
+      srcset: "/images/home/owner-approved-portrait-delivery-480.webp 480w, /images/home/owner-approved-portrait-delivery-768.webp 768w",
+      avifSrcset: portraitAvif,
+      sizes: portraitSizes
+    }} />
+  </div>
   <article class="identity-page about-page">
     <p class="kicker">About</p>
     <h1>Engineering background, research direction.</h1>

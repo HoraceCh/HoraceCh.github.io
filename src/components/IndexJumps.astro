@@ -1,0 +1,52 @@
+---
+interface Props {
+  label: string;
+  links: { label: string; href: string; count?: number }[];
+}
+const { label, links } = Astro.props;
+---
+
+{links.length > 0 && (
+  <nav class="index-jumps" aria-label={label}>
+    {links.map((link) => (
+      <a href={link.href}>
+        <span>{link.label}</span>
+        {link.count !== undefined && <small>{link.count}</small>}
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path d={link.href.startsWith('#') ? 'M8 2V14M3 9l5 5 5-5' : 'M2 8H14M9 3l5 5-5 5'} />
+        </svg>
+      </a>
+    ))}
+  </nav>
+)}
+
+<style>
+  .index-jumps {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 1.25rem;
+    margin: 0;
+  }
+  .index-jumps a {
+    display: inline-flex;
+    align-items: center;
+    gap: .4em;
+    min-block-size: 44px;
+    max-inline-size: 100%;
+    font: 600 .91rem/1.4 var(--portfolio-copy);
+    color: var(--text);
+    text-decoration: none;
+  }
+  .index-jumps span { overflow-wrap: anywhere; }
+  .index-jumps small { font: 400 .76rem var(--portfolio-mono); color: var(--plot-body); }
+  .index-jumps svg { flex: none; color: var(--plot-body); }
+  .index-jumps a:is(:hover,:focus-visible) span { text-decoration: underline; text-underline-offset: 4px; }
+  @media (max-width: 500px) {
+    .index-jumps { column-gap: 1rem; }
+    .index-jumps:has(> a:nth-child(4):last-child) {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

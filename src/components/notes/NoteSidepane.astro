@@ -11,6 +11,7 @@ interface OutlineItem {
 interface Props {
   outline: OutlineItem[];
   backlinks?: NoteBacklink[];
+  status: string;
 }
 
 type BacklinkGroup = {
@@ -21,7 +22,7 @@ type BacklinkGroup = {
   snippets: string[];
 };
 
-const { outline, backlinks = [] } = Astro.props;
+const { outline, backlinks = [], status } = Astro.props;
 
 const cleanSnippet = (context?: string) => {
   if (!context) {
@@ -67,8 +68,14 @@ const backlinkCount = backlinks.length;
 
 <aside class="note-sidepane" aria-label="Note navigation" data-pagefind-ignore>
   <div class="note-sidepane-inner">
+    <slot name="order" />
     <details class="note-sidepane-section note-sidepane-properties">
-      <summary>Properties</summary>
+      <summary>
+        <span class="note-sidepane-summary-label">
+          <span>Properties</span>
+          <span class="note-property-status"><span class="note-property-status-accessible">Status: </span>{status}</span>
+        </span>
+      </summary>
       <slot name="properties" />
     </details>
 

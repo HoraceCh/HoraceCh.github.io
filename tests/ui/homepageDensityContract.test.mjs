@@ -5,15 +5,15 @@ import test from 'node:test';
 test('current Home keeps one identity, native actions and naturally flowing lower sections', async () => {
   const [html, hero, css] = await Promise.all([
     readFile('dist/index.html', 'utf8'),
-    readFile('src/components/home/EditorialHero.astro', 'utf8'),
+    readFile('src/components/home/PlotterHero.astro', 'utf8'),
     readFile('src/styles/home-v2.css', 'utf8'),
   ]);
   assert.equal((html.match(/<h1[\s>]/g) ?? []).length, 1);
   assert.equal((html.match(/class="home-v2-hero__copy"/g) ?? []).length, 1);
   assert.doesNotMatch(html, /identity-plate|Profile snapshot|focus-strip|home-approach|home-hub/);
-  assert.match(hero, /Mechanical engineering, robotic systems, intelligent control/);
-  assert.match(hero, /href="#selected-works">Explore my work/);
-  assert.match(hero, /href="\/about\/">About me/);
+  assert.match(hero, /Robotics, in motion/);
+  assert.match(hero, /href="\/projects\/">Explore projects/);
+  assert.match(hero, /href="\/notes\/">Read notes/);
   let previous = -1;
   for (const id of ['home-v2-title', 'recent-news', 'selected-works', 'honors']) {
     const current = html.indexOf('id="' + id + '"');

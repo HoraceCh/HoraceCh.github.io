@@ -26,7 +26,7 @@ test('HC-27 orders sidepane Properties, Outline, and Backlinks without a duplica
   assert.ok(route.indexOf('<NoteSidepane') < route.indexOf('slot="properties"'));
   assert.ok(sidepane.indexOf('note-sidepane-properties') < sidepane.indexOf('note-outline-section'));
   assert.ok(sidepane.indexOf('note-outline-section') < sidepane.indexOf('note-backlinks-section'));
-  assert.match(sidepane, /<details class="note-sidepane-section note-sidepane-properties">\s*<summary>Properties<\/summary>/);
+  assert.match(sidepane, /<details class="note-sidepane-section note-sidepane-properties">\s*<summary>[\s\S]*?<span>Properties<\/span>[\s\S]*?class="note-property-status"/);
   assert.match(css, /\.note-reading-layout\s*\{[\s\S]*grid-template-areas:\s*"content sidepane";/);
   assert.match(css, /\.note-sidepane-properties \.note-context\s*\{[\s\S]*border:\s*0;[\s\S]*background:\s*transparent;/);
   assert.match(css, /\.note-mobile-outline\s*\{\s*display:\s*none;/);

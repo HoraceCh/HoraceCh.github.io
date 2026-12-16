@@ -3,6 +3,10 @@ import 'katex/dist/katex.min.css';
 import '../../styles/math.css';
 import { render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
+import '../../styles/note-reading.css';
+import NoteReadingOrder from '../../components/notes/NoteReadingOrder.astro';
+import { buildReadingOrders, type ReadingOrder } from '../../utils/noteReadingOrder';
+import SupportComparison from '../../components/notes/SupportComparison.astro';
 import NoteOutline from '../../components/notes/NoteOutline.astro';
 import NoteProperties from '../../components/notes/NoteProperties.astro';
 import NoteSidepane from '../../components/notes/NoteSidepane.astro';
@@ -14,6 +18,7 @@ import { loadNotePublicationModel, noteHref, type EffectiveNote, type NotePublic
 
 export async function getStaticPaths() {
   const model = await loadNotePublicationModel();
+  const readingOrders = buildReadingOrders(model);
   const knownTargets = new Map(model.all.map((item) => [item.slug, { slug: item.slug, title: item.data.title }]));
   const routableTargets = new Map(model.routable.map((item) => [item.slug, { slug: item.slug, title: item.data.title }]));
   const backlinks = buildNoteBacklinksIndex({
@@ -28,11 +33,16 @@ export async function getStaticPaths() {
 
   return model.routable.map((note) => ({
     params: { slug: note.slug },
-    props: { note, routableBySlug: model.routableBySlug, backlinksBySlug: backlinks.backlinksBySlug },
+    props: { note, readingOrder: readingOrders.get(note.slug), routableBySlug: model.routableBySlug, backlinksBySlug: backlinks.backlinksBySlug },
   }));
 }
 
-const { note, routableBySlug, backlinksBySlug } = Astro.props as { note: EffectiveNote; routableBySlug: NotePublicationModel['routableBySlug']; backlinksBySlug: BacklinksIndex };
+const { note, readingOrder, routableBySlug, backlinksBySlug } = Astro.props as {
+  note: EffectiveNote;
+  readingOrder?: ReadingOrder;
+  routableBySlug: NotePublicationModel['routableBySlug'];
+  backlinksBySlug: BacklinksIndex;
+};
 const incomingBacklinks = backlinksBySlug[note.slug] ?? [];
 const { Content, headings } = await render(note.source);
 const outlineItems = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
@@ -127,6 +137,7 @@ const relatedLinks = relatedNotes.map((item) => ({
       }
     </div>
 
+    <NoteReadingOrder order={readingOrder} placement="compact" />
     {outlineItems.length >= 2 ? (
       <details class="note-mobile-outline" data-mobile-note-outline data-pagefind-ignore>
         <summary>On this page</summary>
@@ -135,11 +146,16 @@ const relatedLinks = relatedNotes.map((item) => ({
     ) : null}
 
     <div class="note-reading-layout">
-      <div class="note-prose" data-note-prose>
-        <Content />
+      <div class="note-reading-body">
+        <div class="note-prose" data-note-prose>
+          <Content />
+          {note.slug === 'free-body-diagrams' && <SupportComparison />}
+        </div>
+        <NoteReadingOrder order={readingOrder} placement="footer" />
       </div>
 
-      <NoteSidepane outline={outlineItems} backlinks={incomingBacklinks}>
+      <NoteSidepane outline={outlineItems} backlinks={incomingBacklinks} status={note.data.status}>
+        <NoteReadingOrder slot="order" order={readingOrder} placement="rail" />
         <NoteProperties
           slot="properties"
           properties={propertyItems}
@@ -147,7 +163,6 @@ const relatedLinks = relatedNotes.map((item) => ({
           prerequisites={prerequisiteLinks}
           relatedNotes={relatedLinks}
           tags={note.data.tags}
-          status={note.data.status}
         />
       </NoteSidepane>
     </div>

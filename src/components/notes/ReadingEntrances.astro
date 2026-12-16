@@ -1,0 +1,73 @@
+---
+import { noteHref, type EffectiveNote } from '../../utils/notePublication';
+
+interface Props {
+  entries: { label: string; cue: string; motif: string; note: EffectiveNote }[];
+}
+const { entries } = Astro.props;
+---
+
+{entries.length > 0 && (
+  <section class="reading-entrances" aria-labelledby="reading-entrances-title" id="start-reading">
+    <h2 id="reading-entrances-title">Start reading</h2>
+    {entries.map(({ note, label, cue, motif }) => (
+      <a href={noteHref(note)}>
+        <svg width="76" height="64" viewBox="0 0 76 64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+          {motif === 'beam' ? (
+            <>
+              <path d="M5 32H71M13 32l-7 12h14zm50 0-7 12h14zM5 47h16m34 2h16M38 8v18m-5-6 5 6 5-6" />
+              <path d="M13 16v11m50-11v11" stroke-dasharray="1 4" />
+              <circle cx="38" cy="32" r="3.4" fill="#fa4b21" stroke="none" />
+            </>
+          ) : motif === 'path' ? (
+            <>
+              <path d="M9 46C15 8 58 3 67 39" stroke-dasharray="2 4" />
+              <path d="M9 46 31 18 58 42l9-3M61 36l6 3-3 6"/>
+              <circle cx="9" cy="46" r="4" fill="var(--bg)" />
+              <circle cx="31" cy="18" r="4" fill="var(--bg)" />
+              <circle cx="58" cy="42" r="3.4" fill="#fa4b21" stroke="none" />
+            </>
+          ) : (
+            <>
+              <rect x="3" y="10" width="24" height="18" rx="2" />
+              <rect x="49" y="37" width="24" height="18" rx="2" />
+              <path d="M27 19h6q5 0 5 5v17q0 5 5 5h6m-5-5 5 5-5 5M11 19h8m-4-4v8" />
+              <circle cx="61" cy="46" r="3.4" fill="#fa4b21" stroke="none" />
+            </>
+          )}
+        </svg>
+        <span>
+          <small>{label}</small>
+          <strong lang={note.data.language}>{note.data.title}</strong>
+          <span>{cue}</span>
+        </span>
+      </a>
+    ))}
+  </section>
+)}
+
+<style>
+  .reading-entrances a {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr);
+    align-items: center;
+    column-gap: clamp(16px, 1.7vw, 28px);
+    border-top: 1px solid var(--line);
+    padding-block: 1.1rem;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .reading-entrances svg { color: var(--plot-body); }
+  .reading-entrances a > span { display: grid; row-gap: .3rem; }
+  .reading-entrances small {
+    font: 400 .75rem/1.4 var(--portfolio-mono);
+    color: var(--plot-body);
+  }
+  .reading-entrances strong { font: 650 1.08rem/1.46 var(--portfolio-display); }
+  .reading-entrances span span { font: .94rem/1.45 var(--portfolio-copy); color: var(--plot-body); }
+  .reading-entrances a:is(:hover,:focus-visible) strong { text-decoration: underline; text-underline-offset: 4px; }
+  @media (max-width: 390px) {
+    .reading-entrances a { grid-template-columns: 56px minmax(0,1fr); }
+    .reading-entrances svg { width: 56px; }
+  }
+</style>

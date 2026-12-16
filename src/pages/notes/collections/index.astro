@@ -1,4 +1,5 @@
 ---
+import '../../../styles/module-browse.css';
 import Layout from '../../../layouts/Layout.astro';
 import NoteModuleTree from '../../../components/NoteModuleTree.astro';
 import SectionHeading from '../../../components/SectionHeading.astro';
@@ -20,23 +21,14 @@ const ordinaryNoteCount = publicBrowseNotes.filter(isOrdinaryNote).length;
         <li><span aria-current="page">Collections</span></li>
       </ol>
     </nav>
-    <p class="eyebrow">Notes / Collections</p>
     <h1>Collections</h1>
     <p class="lead">
-      Broad areas that organize the public notes into modules and supporting ordinary notes.
-    </p>
-    <p>
-      {noteModules.length} collection{noteModules.length === 1 ? '' : 's'} currently organize {ordinaryNoteCount}{' '}
-      ordinary note{ordinaryNoteCount === 1 ? '' : 's'}.
+      {noteModules.length} collection{noteModules.length === 1 ? '' : 's'} · {ordinaryNoteCount} individual note{ordinaryNoteCount === 1 ? '' : 's'}
     </p>
   </section>
 
-  <section class="section">
-    <SectionHeading
-      eyebrow="Hierarchy"
-      title="Collection Map"
-      description="Each collection links to a browse page and, when available, to its readable index note."
-    />
+  <section class="section module-atlas">
+    <SectionHeading title="Collection map" />
     <NoteModuleTree nodes={noteModules} />
   </section>
 </Layout>

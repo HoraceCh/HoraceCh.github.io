@@ -1,0 +1,186 @@
+/* Delivered local faces from the accepted prototype. See /fonts/plotter/OFL.txt. */
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("/fonts/plotter/instrument-sans.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+/* Match local bold fallback widths to the display face to avoid a mobile rewrap. */
+@font-face {
+  font-family: "Instrument Fallback";
+  src: local("Arial Bold"), local("Liberation Sans Bold");
+  font-weight: 640 660;
+  size-adjust: 99.5%;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/fonts/plotter/plex-mono.woff2") format("woff2");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Portfolio Inter";
+  src: url("/fonts/plotter/inter-bold.ttf") format("truetype");
+  font-display: swap;
+  font-weight: 700;
+}
+@font-face {
+  font-family: "DM Sans";
+  src: url("/fonts/plotter/dm-sans.ttf") format("truetype");
+  font-display: swap;
+}
+@font-face {
+  font-family: Lora;
+  src: url("/fonts/plotter/lora.ttf") format("truetype");
+  font-display: swap;
+}
+@font-face {
+  font-family: Lora;
+  src: url("/fonts/plotter/lora-italic.ttf") format("truetype");
+  font-style: italic;
+  font-display: swap;
+}
+
+:root {
+  --zh-sans: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+  --portfolio-display: "Instrument Sans", "Instrument Fallback", var(--zh-sans);
+  --portfolio-mono: "IBM Plex Mono", var(--mono);
+  --portfolio-copy: "DM Sans", var(--zh-sans);
+  --plot-body: #353a40;
+}
+:root.dark { --plot-body: #d6dde4; }
+body { background-color: var(--bg); }
+.projects-index :is(h1,h2,h3) {
+  font-family: "Portfolio Inter", Inter, var(--zh-sans);
+}
+.projects-index .project-card > p, .projects-index .project-card-media-copy > p,
+.project-detail .lead, .about-page .biography p, .about-page .intro {
+  font-family: var(--portfolio-copy);
+  color: var(--plot-body);
+}
+.project-detail[data-story="engineering"] > :is(h1,h2,h3,p:not(.lead,.back-link),ul:not(.tag-list),ol) {
+  font-family: Lora, Georgia, var(--zh-sans);
+}
+.project-detail[data-story="engineering"] > :is(p:not(.lead,.back-link),ul:not(.tag-list),ol) {
+  color: var(--plot-body);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+}
+.note-prose > p:not(:has(:is(img, picture, figure, table, pre, .note-code-block))) {
+  max-inline-size: 38em;
+  margin-block: .95em;
+}
+.note-article:lang(zh) .note-prose :is(p,li) {
+  font-size: clamp(1rem, .94rem + .17vw, 1.0625rem);
+  line-height: 1.73;
+}
+.note-article .note-prose :is(p,li) { color: var(--plot-body); }
+.note-article .note-prose :is(figcaption, td, th) { font-family: var(--portfolio-copy); }
+.note-prose :is(.note-code-block, :not(.note-code-block) > pre) {
+  box-shadow: 0 12px 23px -15px #26354270, 0 2px 5px #10171718, inset 0 1px #fff;
+}
+:root.dark .note-prose :is(.note-code-block, :not(.note-code-block) > pre) {
+  box-shadow: 0 11px 22px -13px #000a, inset 0 1px #ffffff19;
+}
+
+/* Keep the index hierarchy, with its prose in the approved description face. */
+.projects-index :is(.projects-intro, .section-heading) > p:not(.eyebrow),
+.projects-index :is(.eyebrow, .card-meta, .card-links) { font-family: var(--portfolio-copy); }
+
+.note-article:lang(en) .note-prose > p:not(:has(:is(img, picture, figure, table, pre, .note-code-block))) {
+  font-size: 1.0625rem;
+  line-height: 1.7;
+}
+
+.project-detail[data-story] { max-width: none; }
+.project-detail[data-story] > :not(.project-intro) { max-width: 760px; }
+.project-detail[data-story] .project-intro {
+  display: grid;
+  align-items: center;
+  gap: clamp(24px, 4vw, 48px);
+  grid-template-columns: minmax(0, 1fr);
+  padding-block: 12px 32px;
+  border-bottom: 1px solid var(--line);
+}
+.project-intro-copy { min-width: 0; }
+/* Long technique names must reflow at larger text sizes; media keep their ratio. */
+.project-detail li { overflow-wrap: anywhere; }
+.project-detail[data-story] .lead { font-size: 1.0625rem; line-height: 1.65; }
+.project-detail[data-story="engineering"] h1.type-project-entity-title {
+  font: 500 clamp(2.125rem, 4.7vw, 3.75rem)/1.07 Lora, Georgia, var(--zh-sans);
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+.project-detail[data-story="software"] h1.type-project-entity-title {
+  font: 700 clamp(2rem, 3.7vw, 3rem)/1.12 "Portfolio Inter", Inter, var(--zh-sans);
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+@media (min-width: 881px) {
+  .project-detail[data-story="engineering"] .project-intro {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+  .project-detail[data-story="engineering"] .project-figure { grid-column: 1; grid-row: 1; }
+  .project-detail[data-story="software"] .project-intro {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 38%);
+  }
+}
+
+/* Extend the Plotter signature by role, never as a global font reset.
+   Keep the Note document and the two illustrated project templates independent. */
+@media screen {
+  .home-v2 .home-v2-section .home-v2-section__heading,
+  .about-portrait .home-v2-hero .about-identity,
+  .identity-page > h1,
+  .notes-hero > h1,
+  .site-main > .article:not(.note-article, .project-detail) > h1 {
+    font-family: var(--portfolio-display);
+    font-weight: 660;
+    text-wrap: balance;
+  }
+  .about-portrait .home-v2-hero .about-identity {
+    font-weight: 640;
+    letter-spacing: -.042em;
+  }
+  .about-portrait .home-v2-hero__lead { font-family: var(--portfolio-display); }
+  .home-v2 .home-v2-section .home-v2-section__heading { letter-spacing: -.04em; }
+  .notes-hero > h1,
+  .site-main > .article:not(.note-article, .project-detail) > h1 {
+    letter-spacing: -.03em;
+    overflow-wrap: anywhere;
+  }
+  /* A tag, utility or subsection title must not dwarf its parent index. */
+  .site-main > .article:not(.note-article, .project-detail) > h1:not(.type-index-heading) {
+    font-size: clamp(1.875rem, 3.4vw, 2.5rem);
+    line-height: 1.14;
+  }
+  .site-main > .identity-page > .kicker,
+  .notes-hero > .eyebrow,
+  .site-main > .article > .eyebrow {
+    font-family: var(--portfolio-mono);
+    font-size: .75rem;
+    letter-spacing: .07em;
+    font-weight: 400;
+  }
+  .identity-page > .intro,
+  .about-portrait .home-v2-hero__description,
+  .notes-hero > .lead,
+  .site-main > .article:not(.note-article, .project-detail) > .lead {
+    font-family: var(--portfolio-copy);
+    color: var(--plot-body);
+    text-wrap: pretty;
+  }
+  .notes-hero > .lead,
+  .site-main > .article:not(.note-article, .project-detail) > .lead {
+    max-inline-size: 62ch;
+    font-size: clamp(1.0625rem, 1.4vw, 1.1875rem);
+    line-height: 1.55;
+  }
+  .project-detail:not([data-story]) .type-project-entity-title {
+    font-family: "Portfolio Inter", Inter, var(--zh-sans);
+    letter-spacing: -.025em;
+    text-wrap: balance;
+  }
+}

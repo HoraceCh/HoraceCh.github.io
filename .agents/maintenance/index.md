@@ -9,6 +9,15 @@ This is a deterministic discovery view generated from canonical event files. It 
 
 | Event ID | Occurred | Kind | Category | Status | Risk | Summary |
 | --- | --- | --- | --- | --- | --- | --- |
+| [WEB-20261216-0009](events/WEB-20261216-0009.md) | 2026-12-16T04:59:41.859Z | change | site-structure | completed | low | Turn the active navigation underline into page reading progress |
+| [WEB-20261216-0008](events/WEB-20261216-0008.md) | 2026-12-16T04:58:37.831Z | change | site-structure | completed | low | Use the published Edwin portrait on the Links card |
+| [WEB-20261216-0007](events/WEB-20261216-0007.md) | 2026-12-16T04:56:16.938Z | change | site-structure | completed | low | Prioritize Projects and Notes in the shared navigation |
+| [WEB-20261216-0006](events/WEB-20261216-0006.md) | 2026-12-16T04:51:10.620Z | change | site-structure | completed | low | Restore reversible scroll drawing on short touch layouts |
+| [WEB-20261216-0005](events/WEB-20261216-0005.md) | 2026-12-16T04:41:43.842Z | change | site-structure | completed | medium | Repair narrow navigation, reading disclosures, and media overlays |
+| [WEB-20261216-0004](events/WEB-20261216-0004.md) | 2026-12-16T04:27:32.033Z | change | site-structure | completed | medium | Unify the Plotter mark and connect the Notes and Projects reading paths |
+| [WEB-20261216-0003](events/WEB-20261216-0003.md) | 2026-12-16T03:48:08.067Z | change | site-structure | completed | medium | Repair native navigation and restore the selected project presentations |
+| [WEB-20261216-0002](events/WEB-20261216-0002.md) | 2026-12-16T03:38:34.080Z | change | site-structure | completed | medium | Fix portrait layout, Plotter resizing, theme restoration and modal ownership |
+| [WEB-20261216-0001](events/WEB-20261216-0001.md) | 2026-12-16T03:20:07.616Z | change | site-structure | completed | medium | Implement the Plotter website candidate locally |
 | [WEB-20261215-0001](events/WEB-20261215-0001.md) | 2026-12-15T01:48:14.353Z | change | build-dependency | in-progress | high | Modernize the static Website build and preserve generated Note rendering |
 | [WEB-20261125-0001](events/WEB-20261125-0001.md) | 2026-11-25T01:26:39.234Z | change | content-publication | completed | low | Regenerate the FBD and VLA Notes from the approved Publish snapshot. |
 | [WEB-20261119-0001](events/WEB-20261119-0001.md) | 2026-11-19T02:30:34.060Z | change | content-publication | in-progress | low | Add the Linear Graph Explorer project to the Website Projects collection with its public deployment entrances and verifiable release evidence. |

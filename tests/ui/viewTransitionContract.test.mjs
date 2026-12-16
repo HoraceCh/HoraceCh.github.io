@@ -38,11 +38,20 @@ test('native document transitions stay progressive, bounded, and CSS-only', asyn
   ]);
 
   const noPreference = extractBlock(css, '@media (prefers-reduced-motion: no-preference)');
-  assert.match(noPreference.body, /@view-transition\s*\{\s*navigation:\s*auto;\s*\}/);
-  assert.doesNotMatch(css.replace(noPreference.full, ''), /@view-transition/,
+  const optIn = extractBlock(layout, '@media (prefers-reduced-motion: no-preference)');
+  assert.match(optIn.body, /@view-transition\s*\{\s*navigation:\s*auto;\s*\}/);
+  assert.doesNotMatch(layout.replace(optIn.full, ''), /@view-transition/,
     'reduced-motion users must not be opted into cross-document transitions');
-
-  assert.match(noPreference.body, /\.site-header\s*\{[^}]*view-transition-name:\s*site-header;/s);
+  assert.doesNotMatch(css, /@view-transition/, 'opt in early, not in a deferred asset');
+  for (const route of ['index', 'about/index', 'notes/index', 'projects/index', 'resume/index']) {
+    const html = await readFile('dist/' + route + '.html', 'utf8');
+    const early = html.split(/<(?:link|script)\b/)[0];
+    assert.match(early, /<style[^>]*>[^<]*@view-transition/, route + ' opts in before subresources');
+    assert.match(html, /<header class="hc-header"/);
+  }
+  const header = extractRule(noPreference.body, '.hc-header');
+  assert.match(header, /view-transition-name:\s*site-header;/);
+  assert.doesNotMatch(header, /background/, 'keep the transparent glass surface');
   assert.match(noPreference.body, /\.site-main\s*\{[^}]*view-transition-name:\s*site-main;/s);
   const transitionNames = [...css.matchAll(/view-transition-name:\s*([\w-]+)/g)].map((match) => match[1]);
   assert.deepEqual(transitionNames.sort(), ['site-header', 'site-main']);
@@ -59,6 +68,14 @@ test('native document transitions stay progressive, bounded, and CSS-only', asyn
   ]) {
     assert.match(noPreference.body, new RegExp(`${pseudo.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[\\s\\S]*?animation:\\s*none;`));
   }
+
+  // A transparent incoming Header must not blend with the old Frost ring.
+  const oldHeader = extractRule(noPreference.body, '::view-transition-old(site-header)');
+  assert.match(oldHeader, /display:\s*none;/);
+  assert.doesNotMatch(noPreference.body.slice(
+    noPreference.body.indexOf('::view-transition-old(site-header) {') +
+    '::view-transition-old(site-header) {'.length,
+  ).split('}')[0], /transform:/);
 
   const oldMain = extractRule(noPreference.body, '::view-transition-old(site-main)');
   const newMain = extractRule(noPreference.body, '::view-transition-new(site-main)');

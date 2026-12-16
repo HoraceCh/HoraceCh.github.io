@@ -9,7 +9,7 @@ test('only repeated primary mousedown on Menu summary cancels selection default,
   const summary = Object.assign(new EventTarget(), { setAttribute() {}, focus() {} });
   const panel = new EventTarget();
   const details = Object.assign(new EventTarget(), { open: false, querySelector: () => summary });
-  const header = Object.assign(new EventTarget(), { dataset: {}, querySelector: () => details, toggleAttribute() {} });
+  const header = Object.assign(new EventTarget(), { dataset: {}, querySelector: selector => selector === 'details' ? details : null, toggleAttribute() {} });
   const down = (target, detail, button = 0) => {
     const event = new Event('mousedown', { cancelable: true });
     Object.assign(event, { detail, button });

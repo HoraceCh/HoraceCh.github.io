@@ -1,0 +1,404 @@
+/* The reading rail and its mobile counterpart use native disclosure. */
+.note-reading-body {
+  grid-area: content;
+  min-width: 0;
+}
+
+.note-article {
+  --reading-secondary: color-mix(in srgb, var(--muted) 75%, var(--text));
+  --reading-hover: color-mix(in srgb, var(--text) 5%, transparent);
+}
+
+/* Break unavoidably long prose tokens; fenced examples keep their own scroll. */
+.note-article :is(.note-header .lead, .note-prose :not(pre) > code, .note-prose li) {
+  overflow-wrap: anywhere;
+}
+.note-article .note-breadcrumbs li { margin: 0; }
+.note-article .note-breadcrumbs ol { row-gap: 0; }
+.note-order--compact { display: none; }
+
+.note-order summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 12px;
+  align-items: center;
+  min-height: 48px;
+  padding-block: 8px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.note-order summary::-webkit-details-marker { display: none; }
+.note-order[open] summary svg { transform: rotate(180deg); }
+
+.note-order-identity,
+.note-neighbors a {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.note-order-identity > span,
+.note-neighbors a > span {
+  font: 600 .69rem/1.3 var(--note-font-mono);
+  letter-spacing: .065em;
+  text-transform: uppercase;
+  color: var(--reading-secondary);
+}
+
+.note-order strong,
+.note-neighbors strong {
+  color: var(--text);
+  font: 600 1rem/1.35 var(--portfolio-copy, var(--note-font-ui));
+}
+
+.note-order-count,
+.note-order-list li > span {
+  font: .76rem/1.35 var(--note-font-mono);
+  color: var(--reading-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.note-article .note-order-list {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.note-article .note-order-list li {
+  display: grid;
+  grid-template-columns: 2.25em minmax(0, 1fr);
+  align-items: baseline;
+  margin: 0;
+  padding-inline: 10px;
+  border-radius: 5px;
+}
+
+.note-order-list li:has([aria-current]) {
+  box-shadow: inset 2px 0 var(--text);
+  background: var(--reading-hover);
+}
+
+.note-order-list li > :is(a, strong),
+.note-order-all {
+  display: block;
+  min-height: 32px;
+  padding-block: 6px;
+  font: .875rem/1.45 var(--note-font-ui);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.note-order-list li strong[aria-current] { font-weight: 650; }
+.note-order-all { color: var(--reading-secondary); }
+
+.note-order a:hover,
+.note-order summary:hover strong,
+.note-neighbors a:hover strong {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.note-neighbors {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  margin-block: 3rem 1.5rem;
+  border-top: 1px solid var(--line);
+  padding-top: 1rem;
+}
+
+.note-neighbors a {
+  min-height: 44px;
+  align-content: start;
+  padding-block: 6px;
+  text-decoration: none;
+}
+
+.note-neighbors a[rel="next"] { grid-column: 2; text-align: right; }
+
+.note-article :is(.note-order, .note-neighbors) :is(summary, a):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* One desktop scroll surface, including long Properties and Backlinks.
+   Never clip an expanded section behind an independently scrolling outline. */
+@media screen and (width > 980px) {
+  /* Align the rail with the article entrance, not the end of its summary.
+     The neutral div has no semantics. Preserve the original reading grid and
+     source order on narrow screens; no script measures the title height. */
+  .note-article {
+    display: grid;
+    grid-template-columns: minmax(0, 760px) minmax(260px, 320px);
+    grid-template-areas: "intro sidepane" "content sidepane";
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    column-gap: 40px;
+  }
+
+  .note-article .note-header { grid-area: intro; min-width: 0; }
+  .note-article .note-reading-layout { display: contents; }
+  .note-article .note-sidepane { --note-sidepane-top: calc(96px + env(safe-area-inset-top, 0px)); }
+
+  .note-article .note-sidepane-inner {
+    display: block;
+    overflow: auto;
+    padding: 4px 10px 6px 18px;
+    scroll-padding-block: 6px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--note-pane-scrollbar) transparent;
+  }
+
+  .note-article .note-sidepane .note-sidepane-inner:has(.note-backlinks-section[open]) {
+    height: auto;
+  }
+
+  .note-article .note-sidepane :is(
+    .note-sidepane-section[open], .note-context, .note-outline, .note-outline nav,
+    .note-backlinks-section > nav, .note-backlink-list, .note-outline-list
+  ) {
+    display: block;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .note-article .note-sidepane .note-context { display: grid; }
+
+  .note-article .note-sidepane-section {
+    padding-block: 4px;
+    border-top: 1px solid var(--line);
+  }
+
+  .note-article .note-sidepane-section summary {
+    min-height: 34px;
+    padding: 0 4px;
+    color: var(--reading-secondary);
+    font-size: .73rem;
+    letter-spacing: .06em;
+  }
+}
+
+
+/* Read Properties as a compact notebook index. Only the desktop rail
+   scrolls independently; footer Properties join the document scroll. */
+.note-article .note-sidepane-properties .note-context {
+  max-height: none;
+  overflow: visible;
+  gap: 0;
+  margin: 4px 0 8px;
+  padding: 0 4px 4px;
+}
+
+.note-article .note-property-status {
+  min-width: 0;
+  color: var(--reading-secondary);
+  font: 500 .65rem/1.3 var(--note-font-mono);
+  letter-spacing: .05em;
+  overflow-wrap: anywhere;
+}
+
+.note-property-status-accessible {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.note-article .note-property-status::before {
+  content: "";
+  display: inline-block;
+  inline-size: .32rem;
+  block-size: .32rem;
+  margin-inline: .2rem .4rem;
+  border-radius: 50%;
+  background-color: var(--notes-interactive, currentColor);
+  vertical-align: .1em;
+}
+
+.note-article .note-context .note-properties {
+  display: block;
+  border: 0;
+}
+
+.note-article .note-context .note-properties > div {
+  display: grid;
+  grid-template-columns: minmax(0, .72fr) minmax(0, 1.28fr);
+  gap: 10px;
+  align-items: baseline;
+  padding: 4px 0;
+  border: 0;
+}
+
+.note-article .note-context .note-properties dt {
+  color: var(--reading-secondary);
+  font: 500 .77rem/1.4 var(--note-font-ui);
+  letter-spacing: normal;
+  text-transform: none;
+  overflow-wrap: anywhere;
+}
+
+.note-article .note-context .note-properties dd {
+  min-width: 0;
+  margin: 0;
+  color: var(--text);
+  font: 500 .81rem/1.42 var(--note-font-ui);
+  overflow-wrap: anywhere;
+}
+
+.note-article .note-context-section + .note-context-section {
+  border-top: 1px solid var(--line);
+  margin-top: 8px;
+  padding-top: 8px;
+}
+
+.note-article .note-context-section h3 {
+  color: var(--reading-secondary);
+  font-size: .67rem;
+  letter-spacing: .06em;
+}
+
+.note-article .note-context-section :is(.note-property-concepts, .tag-list, .context-link-list) {
+  margin: 4px 0 0;
+  padding-left: 0;
+  list-style: none;
+}
+
+.note-article .note-context-section .context-link-list {
+  gap: 0;
+}
+
+.note-article .note-context .context-link-list li {
+  margin: 0;
+  font: .82rem/1.45 var(--note-font-ui);
+  overflow-wrap: anywhere;
+}
+
+.note-article .note-context .note-property-concepts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  color: var(--reading-secondary);
+  font: .81rem/1.45 var(--note-font-ui);
+}
+
+.note-article .note-context :is(.note-property-concepts, .tag-list) > li {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+
+.note-article .note-context .note-property-tags .tag-list {
+  gap: 0 12px;
+  font: .79rem/1.45 var(--note-font-ui);
+}
+
+.note-article .note-context a {
+  display: inline-block;
+  align-content: center;
+  min-block-size: 24px;
+  max-width: 100%;
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--reading-secondary);
+  text-decoration-thickness: 1px;
+  text-underline-offset: .18em;
+  overflow-wrap: anywhere;
+}
+
+.note-article .note-context .note-properties a {
+  text-decoration: underline;
+  text-decoration-color: var(--reading-secondary);
+  text-underline-offset: .18em;
+}
+
+.note-article .note-context a:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.note-article .note-outline-list { padding: 3px 0; }
+
+.note-article .note-outline-item a {
+  display: flex;
+  align-items: baseline;
+  gap: .55rem;
+  padding: .42rem .55rem;
+  border-radius: 5px;
+  color: var(--text);
+  line-height: 1.45;
+}
+
+.note-article .note-outline-prefix:empty { display: none; }
+
+.note-article .note-outline-prefix {
+  flex: none;
+  font-size: .76rem;
+  color: var(--reading-secondary);
+}
+
+.note-article .note-outline-item + .note-outline-item { margin-top: 1px; }
+.note-article .note-outline-item + .is-depth-2 { margin-top: .5rem; }
+.note-article .note-outline-item.is-depth-3 { margin-left: 1rem; }
+.note-article .is-depth-3 a:not(.is-active) { color: var(--reading-secondary); }
+
+.note-article .note-outline-item a[aria-current] {
+  background: var(--reading-hover);
+  box-shadow: inset 2px 0 var(--text);
+  font-weight: 600;
+}
+
+.note-article :is(.note-outline-item a, .note-sidepane-section summary):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
+@media (max-width: 980px) {
+  /* A disclosure already provides the divider above the opening heading. */
+  .note-article :is(.note-order--compact, .note-mobile-outline) + .note-reading-layout
+    .note-prose > :is(h1,h2):first-child {
+    margin-top: .5rem;
+    border: 0;
+    padding-top: 0;
+  }
+  .note-order--rail { display: none; }
+  .note-order--compact {
+    display: block;
+    max-width: 760px;
+    margin-block: 16px;
+    border-block: 1px solid var(--line);
+  }
+  .note-order--compact:has(+ .note-mobile-outline) { margin-bottom: 0; border-bottom: 0; }
+  .note-order--compact + .note-mobile-outline { margin-block: 0 14px; }
+  .note-order--compact .note-order-identity > span { display: none; }
+  .note-order--compact .note-order-identity strong { font-size: .94rem; }
+  .note-order--compact .note-order-list li > :is(a, strong),
+  .note-order--compact .note-order-all { min-height: 44px; padding-block: 12px; }
+  .note-article .note-outline-item a { align-items: center; }
+  .note-neighbors { gap: 14px; }
+  .note-article .note-context .note-properties > div:has(a) { padding-block: 0; }
+  .note-article .note-context a { min-block-size: 44px; }
+}
+
+@media (max-width: 420px) {
+  .note-neighbors { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .note-neighbors a[rel="next"] { grid-column: 1; }
+}
+
+@media print {
+  .note-article :is(.note-sidepane, .note-mobile-outline, .note-order, .note-neighbors) { display: none; }
+  .note-article .note-reading-layout { display: block; }
+}

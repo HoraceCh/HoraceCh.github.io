@@ -1,4 +1,3 @@
-import { Buffer } from 'node:buffer';
 import { fileURLToPath } from 'node:url';
 import katex from 'katex';
 import { fromHtml } from 'hast-util-from-html';
@@ -16,7 +15,7 @@ function preserve(node, ctx) {
   const expressions = ctx.data[key] ??= [];
   const offset = node.position.start.offset;
   const display = node.type === 'math' ||
-    Buffer.from(ctx.source).subarray(offset, offset + 2).toString() === '$$';
+    ctx.source.startsWith('$$', offset);
   const id = String(expressions.length);
   expressions.push({ tex: node.value, display, position: node.position });
   ctx.replaceNode(node, {
@@ -40,7 +39,7 @@ function guardHeading(heading, ctx) {
 }
 
 export const mathMdast = {
-  name: 'horace-math-preserve', heading: guardHeading, math: preserve, inlineMath: preserve,
+  name: 'horace-math-preserve', options: { position: true }, heading: guardHeading, math: preserve, inlineMath: preserve,
 };
 
 export function renderExpression(expression, fileURL) {

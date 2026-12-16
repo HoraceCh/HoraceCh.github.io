@@ -4,7 +4,7 @@
 
 [![Deploy to GitHub Pages](https://github.com/HoraceCh/HoraceCh.github.io/actions/workflows/deploy.yml/badge.svg)](https://github.com/HoraceCh/HoraceCh.github.io/actions/workflows/deploy.yml)
 ![Astro 7](https://img.shields.io/badge/Astro-7-BC52EE?logo=astro&logoColor=white)
-![Node.js 24.14.1](https://img.shields.io/badge/Node.js-24.14.1-339933?logo=node.js&logoColor=white)
+![Node.js 24.24.0](https://img.shields.io/badge/Node.js-24.24.0-339933?logo=node.js&logoColor=white)
 [![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-6f42c1)](./LICENSE)
 
 **[Visit the live website](https://horacech.github.io/)** · [GitHub profile](https://github.com/HoraceCh) · [Projects](https://horacech.github.io/projects/) · [Notes](https://horacech.github.io/notes/)
@@ -52,8 +52,8 @@ The Notes area is a static publishing and discovery layer inspired by parts of a
 
 The repository pins its development toolchain in `mise.toml`:
 
-- Node.js `24.14.1`
-- npm `11.19.1`
+- Node.js `24.24.0`
+- npm `12.2.3`
 - Python `3.11.x` for repository tooling and CI
 
 ## Getting Started
@@ -65,6 +65,8 @@ Use the versions declared in `mise.toml`, or install the matching Node.js and np
 ```bash
 mise install
 ```
+
+Use `mise exec -- npm ci` when the system npm differs from the pinned version. The UI tests use esbuild’s platform package. Its optional download script stays disabled. After changing a Markdown plugin, run `mise exec -- npm exec -- astro sync --force` to invalidate cached content before rebuilding.
 
 ### Run locally
 

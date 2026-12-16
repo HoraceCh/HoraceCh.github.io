@@ -100,9 +100,9 @@ function transformContentAssetImports(source) {
 }
 
 function transformAstroContentRuntime(source) {
-  const target = 'image = await getImage({ ...decodedImagePath, src: imported });';
+  const target = /image = await getImage\(\{\s*\.\.\.decodedImagePath,\s*src: imported\s*\}\);/g;
 
-  if (!source.includes(target)) {
+  if (source.match(target)?.length !== 1) {
     throw new Error(
       `generated-note-asset-fallback could not patch ${astroContentRuntimeFile}; ` +
       'the Astro content image runtime contract changed',
@@ -112,7 +112,7 @@ function transformAstroContentRuntime(source) {
   const replacement = `if (imported?.__generatedNoteAssetFallback === true) {
           image = {
             src: imported.src,
-            srcSet: { attribute: null },
+            srcSet: { values: [], attribute: null },
             attributes: {
               alt: decodedImagePath.alt,
               width: imported.width,

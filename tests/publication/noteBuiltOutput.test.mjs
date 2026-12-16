@@ -100,3 +100,10 @@ test('built Note fragments and 004 summary metadata resolve without Obsidian mar
   assert.doesNotMatch(detail, /!\[\[ScienceDirect/);
   assert.doesNotMatch(index, /!\[\[ScienceDirect/);
 });
+
+test('the built free-body diagram note retains inline and display equations', async () => {
+  const html = await noteHtml('free-body-diagrams');
+  assert.match(html, /class="horace-math-inline"/);
+  assert.match(html, /class="horace-math-display"/);
+  assert.match(html, /<math[^>]+display="block"/);
+});

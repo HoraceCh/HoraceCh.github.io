@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -186,6 +186,8 @@ test('generated Note fallback uses an explicit sentinel and writes the full imag
   const id = path.resolve('node_modules/astro/dist/content/runtime.js');
   const transformed = plugin.transform(runtime, id).code;
   assert.match(transformed, /imported\?\.__generatedNoteAssetFallback === true/);
+  assert.match(transformed, /srcSet: \{ values: \[\]/);
+  assert.throws(() => plugin.transform(runtime + runtime, id), /runtime contract changed/);
   assert.match(transformed, /alt: decodedImagePath\.alt/);
   assert.match(transformed, /width: imported\.width/);
   assert.match(transformed, /height: imported\.height/);
@@ -195,4 +197,34 @@ test('generated Note fallback uses an explicit sentinel and writes the full imag
     () => plugin.transform('changed runtime', id),
     /Astro content image runtime contract changed/,
   );
+});
+
+test('generated imports preserve encoded basenames and use the installed Astro runtime', async () => {
+  const plugin = generatedNoteAssetFallback();
+  const assets = path.resolve('.astro/content-assets.mjs');
+  const transform = (target, importer = 'src/content/notes/tree-binary-tree.md') =>
+    plugin.transform(
+      `import image from "${target}?astroContentImageFlag&importer=${encodeURIComponent(importer)}";`,
+      assets,
+    );
+
+  for (const target of ['../图片 目录/5.png', './%E5%9B%BE%20folder/%35.PNG', '<./5.png>']) {
+    const { code } = transform(target);
+    const id = plugin.resolveId(code.split('"')[1]);
+    const sentinel = JSON.parse(plugin.load(id).slice('export default '.length, -1));
+    assert.equal(sentinel.src, '/notes-assets/tree-binary-tree/5.png');
+    const { width, height } = readNoteImageMetadata(sentinel.src);
+    assert.deepEqual(sentinel, { __generatedNoteAssetFallback: true, src: sentinel.src, width, height });
+  }
+  const unicode = transform('./测试%20图.png').code.split('"')[1];
+  const data = new URLSearchParams(unicode.split('?')[1]).get('data');
+  assert.match(Buffer.from(data, 'base64url').toString(), /^\/notes-assets\/tree-binary-tree\/asset-[a-z0-9]+\.png$/);
+  for (const target of ['/public.png', 'https://example.org/a.png', 'data:image/png,abc', './file.txt']) {
+    assert.equal(transform(target), null);
+  }
+  assert.equal(transform('./5.png', 'src/content/projects/example.md'), null);
+  assert.equal(transform('./5.png', 'src/content/notes/absent.md'), null);
+  const runtime = path.resolve('node_modules/astro/dist/content/runtime.js');
+  const source = await readFile(runtime, 'utf8');
+  assert.match(plugin.transform(source, runtime).code, /__generatedNoteAssetFallback/);
 });

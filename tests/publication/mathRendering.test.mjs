@@ -79,3 +79,10 @@ test('math in headings fails before incorrect heading metadata can be emitted', 
   assert.throws(() => render('### Heading **$x^2$**'), /Math in headings is unsupported/);
   assert.match(render('## Heading with code \u0060$x$\u0060'), /<h2\b.*<code>\$x\$<\/code>/);
 });
+
+test('display math after CJK and supplementary characters keeps its block semantics', () => {
+  const html = render('中文😀 $a$\r\n\r\n$$b$$');
+  assert.match(html, /class="horace-math-inline"/);
+  assert.match(html, /class="horace-math-display"/);
+  assert.match(html, /<math[^>]+display="block"/);
+});

@@ -4,6 +4,22 @@
   min-width: 0;
 }
 
+/* Give the reading body its own breathing room; keep the sidebar, outline,
+   title and browse rail on their established grid. Very compact widths
+   spend the space on content rather than padding. */
+@media screen {
+  .note-article .note-prose {
+    margin-inline: clamp(0px, calc(6% - .78rem), 1rem);
+  }
+}
+
+@media screen and (width > 980px) {
+  .note-article .note-prose {
+    /* Only use spare width: the sidepane already claims room on desktop. */
+    margin-inline: clamp(0px, calc(4% - 1.4rem), .5rem);
+  }
+}
+
 .note-article {
   --reading-secondary: color-mix(in srgb, var(--muted) 75%, var(--text));
   --reading-hover: color-mix(in srgb, var(--text) 5%, transparent);

@@ -62,8 +62,8 @@ try {
             const style = selector => getComputedStyle(el, selector);
             now.ready = {
               ...state(),
-              previous:style('::view-transition-old(site-header)').display,
-              current:style('::view-transition-new(site-header)').display,
+              previous:style('::view-transition-old(root)').display,
+              current:style('::view-transition-new(root)').display,
               main:style('::view-transition-new(site-main)').animationName,
             };
           }, () => {});

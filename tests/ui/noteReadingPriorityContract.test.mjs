@@ -64,10 +64,14 @@ test('Note CSS separates long-form measure from full-width technical content', a
 
   const measureSelector = '.note-prose > :is(p, ul, ol, blockquote):not(:has(:is(img, picture, figure, table, pre, .note-code-block)))';
   const measureRule = extractRule(css, measureSelector);
-  assert.match(measureRule, /max-inline-size:\s*min\(100%, 70ch\);/);
+  assert.match(extractRule(css, '.note-prose'), /--note-measure:\s*clamp\(68ch, 62ch \+ 6vw, 72ch\);/);
+  assert.match(css, /@property --note-measure\s*\{[^}]*syntax:\s*"<length>";[^}]*inherits:\s*true;/);
+  const portfolio = await readFile('src/styles/portfolio-type.css', 'utf8');
+  assert.doesNotMatch(portfolio, /\.note-prose > p[^{]*\{[^}]*max-inline-size:/);
+  assert.match(measureRule, /max-inline-size:\s*min\(100%, var\(--note-measure\)\);/);
   assert.doesNotMatch(measureRule, /margin-inline|margin-left|margin-right|text-align/);
 
-  const measureRules = [...css.matchAll(/([^{}]+)\{[^{}]*max-inline-size:\s*min\(100%, 70ch\);[^{}]*\}/g)];
+  const measureRules = [...css.matchAll(/([^{}]+)\{[^{}]*max-inline-size:\s*min\(100%, var\(--note-measure\)\);[^{}]*\}/g)];
   assert.equal(measureRules.length, 1, 'reading measure must have one Note-scoped owner');
   assert.match(measureRules[0][1], /^\s*\.note-prose\s*>/);
 
@@ -75,7 +79,7 @@ test('Note CSS separates long-form measure from full-width technical content', a
   assert.match(extractRule(css, '.note-prose pre'), /overflow-x:\s*auto;/);
   assert.match(extractRule(css, '.note-prose table'), /overflow-x:\s*auto;[\s\S]*width:\s*100%;/);
   assert.doesNotMatch(extractRule(css, '.note-prose .note-code-block'), /max-(?:inline-)?size|max-width/);
-  assert.doesNotMatch(css, /(?:^|\})\s*:is\(p, li, ul, ol, blockquote\)[^{]*\{[^}]*70ch/m);
+  assert.doesNotMatch(css, /(?:^|\})\s*:is\(p, li, ul, ol, blockquote\)[^{]*\{[^}]*(?:70ch|--note-measure)/m);
 });
 
 test('Outline reveal preserves document scroll and retains bounded deferred scrollspy behavior', async () => {
@@ -111,7 +115,7 @@ test('S2 transition and prefetch contracts remain exact', async () => {
     readFile('src/components/notes/NoteProperties.astro', 'utf8'),
   ]);
 
-  assert.match(css, /view-transition-name:\s*site-header/);
+  assert.doesNotMatch(css, /view-transition-name:\s*site-header/);
   assert.match(css, /view-transition-name:\s*site-main/);
   assert.match(css, /animation:\s*site-main-exit 110ms/);
   assert.match(css, /animation:\s*site-main-enter 180ms/);

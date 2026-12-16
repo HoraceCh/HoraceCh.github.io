@@ -34,7 +34,7 @@ test('Notes typography keeps editorial roles local and within the HC-25 rhythm',
   assert.match(mobile, /\.note-header h1[\s\S]*font-size:\s*clamp\(2rem, 10vw, 2\.25rem\);/);
   assert.match(mobile, /\.note-prose h2[\s\S]*font-size:\s*clamp\(1\.375rem, 7vw, 1\.5rem\);/);
   assert.match(mobile, /\.note-prose h3[\s\S]*font-size:\s*1\.125rem;/);
-  assert.match(css, /max-inline-size:\s*min\(100%, 70ch\);/);
+  assert.match(css, /max-inline-size:\s*min\(100%, var\(--note-measure\)\);/);
   assert.match(css, /\.note-prose a\s*\{[\s\S]*overflow-wrap:\s*anywhere;/);
   assert.doesNotMatch(css, /(?:^|\})\s*(?:html|body|h1|h2|h3|p)\s*\{[^}]*var\(--note-font-body\)/m);
 });

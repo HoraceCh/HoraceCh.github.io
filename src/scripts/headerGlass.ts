@@ -66,7 +66,11 @@ export function installHeaderGlass(header: HTMLElement): void {
   });
   if (disclosure) disclosureObserver.observe(disclosure, { attributes: true, attributeFilter: ['open'] });
   update();
-  addEventListener('pagehide', () => {
+  addEventListener('pageshow', event => {
+    if (event.persisted) schedule();
+  }, { signal });
+  addEventListener('pagehide', event => {
+    if (event.persisted) return; // Freeze the ready mask and rim with the page.
     observer.disconnect();
     disclosureObserver.disconnect();
     controller.abort();
@@ -75,6 +79,5 @@ export function installHeaderGlass(header: HTMLElement): void {
     header.removeAttribute('data-glass-ready');
     header.removeAttribute('data-glass-solid');
     header.removeAttribute('data-glass-refraction');
-    addEventListener('pageshow', () => installHeaderGlass(header), { once: true });
-  }, { once: true });
+  }, { signal });
 }

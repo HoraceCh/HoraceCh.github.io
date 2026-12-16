@@ -2,18 +2,96 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
-const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, headless: false });
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, headless: process.env.SEARCH_HEADLESS === '1' });
+const assertSearchDescription = async (page, hasResults) => {
+  const field = page.locator('#site-search-input');
+  const ids = [
+    hasResults ? 'site-search-result-guidance' : 'site-search-control-guidance',
+    'site-search-dismiss-guidance',
+  ];
+  assert.equal(await field.getAttribute('aria-describedby'), ids.join(' '));
+  assert.equal(await field.evaluate(e => e.labels[0].htmlFor), 'site-search-input');
+  for (const id of ids) {
+    const hint = page.locator('#' + id);
+    assert.equal(await hint.count(), 1);
+    assert.equal(await hint.evaluate(e => !!e.getClientRects().length), true);
+  }
+  const inactive = page.locator(hasResults ? '[data-control-guidance]' : '[data-result-guidance]');
+  assert.equal(await inactive.evaluate(e => e.hidden), true);
+
+  const session = await page.context().newCDPSession(page);
+  try {
+    const { root } = await session.send('DOM.getDocument');
+    const { nodeId } = await session.send('DOM.querySelector', { nodeId: root.nodeId, selector: '#site-search-input' });
+    const { nodes: [input] } = await session.send('Accessibility.getPartialAXTree', { nodeId, fetchRelatives: false });
+    assert.equal(input.role.value, 'searchbox');
+    assert.equal(input.name.value, 'Search the public site');
+    const navigation = hasResults ? 'Up and Down arrows Move Enter Open' : 'Tab Navigate';
+    const action = (await field.inputValue()) ? 'Clear search' : 'Close';
+    assert.equal(input.description.value, `${navigation} Esc ${action}`);
+  } finally {
+    await session.detach();
+  }
+};
 try {
+  for (const [options, compact] of [
+    [{ viewport: { width: 1100, height: 800 } }, false],
+    [{ viewport: { width: 900, height: 350 } }, true],
+    [{ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, true],
+  ]) {
+    const p = await browser.newPage(options);
+    try {
+      await p.goto(process.env.SEARCH_ORIGIN || 'http://127.0.0.1:4321/');
+      const trigger = p.locator('[data-search-trigger]').first();
+      await trigger.click();
+      const field = p.locator('#site-search-input');
+      const results = p.locator('.search-result');
+      await assertSearchDescription(p, false);
+      const footer = p.locator('.site-search__footer');
+      assert.equal(await footer.evaluate(e => getComputedStyle(e).clipPath === 'inset(50%)'), compact);
+
+      await field.fill('robot');
+      await results.first().waitFor();
+      await assertSearchDescription(p, true);
+      await p.keyboard.press('ArrowDown');
+      assert.equal(await results.first().evaluate(e => e === document.activeElement && e.matches(':focus-visible')), true);
+      await p.keyboard.press('ArrowUp');
+      assert.equal(await field.evaluate(e => e === document.activeElement), true);
+      await field.fill('\u9f98\u9750\u9f49');
+      await p.waitForFunction(() => document.querySelector('[data-search-message-title]').textContent === 'No results found.');
+      await assertSearchDescription(p, false);
+      await field.fill('');
+      await assertSearchDescription(p, false);
+      await p.keyboard.press('Escape');
+      await p.waitForFunction(() => !document.querySelector('[data-search-dialog]').open);
+    } finally {
+      await p.close();
+    }
+  }
+  console.log('Search AX descriptions and focus passed at desktop, short and touch viewports.');
   const page = await browser.newPage();
   const trustedEscapes = [];
   await page.exposeFunction('recordEscape', trusted => trustedEscapes.push(trusted));
   await page.addInitScript(() => document.addEventListener('keydown', e => { if (e.key === 'Escape') window.recordEscape(e.isTrusted); }, true));
   await page.goto(process.env.SEARCH_ORIGIN || 'http://127.0.0.1:4321/');
-  for (const query of ['robot', '信息', '龘靐齉', '']) {
+  for (const query of ['robot', '信息', '龘靐齉', '   ', '']) {
     await page.locator('[data-search-trigger]').first().click();
     await page.locator('[data-search-input]').fill(query);
     if (query) await page.waitForFunction(() => !document.querySelector('[data-search-status]').textContent.includes('Searching'));
-    await page.keyboard.press('Escape');
+    if (query === 'robot') await page.keyboard.press('ArrowDown');
+    await page.keyboard.down('Escape');
+    if (query) {
+      assert.equal(await page.locator('[data-search-dialog]').evaluate(e => e.open), true);
+      assert.equal(await page.locator('[data-search-input]').evaluate(e => e === document.activeElement && !e.value), true);
+      assert.equal(await page.locator('[data-search-results] a').count(), 0);
+      assert.equal(await page.locator('[data-search-status]').textContent(), '');
+      assert.equal(await page.evaluate(() => document.body.style.overflow), 'hidden');
+      await assertSearchDescription(page, false);
+      await page.keyboard.down('Escape'); // Held key must not clear and then close.
+      assert.equal(await page.locator('[data-search-dialog]').evaluate(e => e.open), true);
+    }
+    await page.keyboard.up('Escape');
+    if (query) await page.keyboard.press('Escape');
     await page.waitForFunction(() => !document.querySelector('[data-search-dialog]').open, null, { timeout: 1500 });
     await page.waitForFunction(() => document.body.style.overflow !== 'hidden', null, { timeout: 1500 });
     assert.equal(await page.locator('[data-search-input]').inputValue(), '');
@@ -29,7 +107,7 @@ try {
   await page.locator('[data-search-trigger]').first().click();
   await page.locator('[data-search-input]').fill('robot');
   await page.locator('[data-search-close]').click();
-  await page.waitForFunction(() => !document.querySelector('dialog').open && document.body.style.overflow !== 'hidden');
+  await page.waitForFunction(() => !document.querySelector('[data-search-dialog]').open && document.body.style.overflow !== 'hidden');
   releaseClose();
   await page.waitForFunction(() => document.querySelector('[data-search-results] a'));
   await page.locator('[data-search-trigger]').first().click();
@@ -45,24 +123,28 @@ try {
   await page.locator('[data-search-input]').fill('robot');
   assert.equal(await page.locator('[data-search-status]').textContent(), 'Searching…');
   await page.keyboard.press('Escape');
-  await page.waitForFunction(() => !document.querySelector('dialog').open && document.body.style.overflow !== 'hidden');
+  assert.equal(await page.locator('[data-search-dialog]').evaluate(e => e.open), true);
+  assert.equal(await page.locator('[data-search-input]').inputValue(), '');
   release();
   await page.waitForTimeout(1500);
   assert.equal(await page.locator('[data-search-results] a').count(), 0);
   assert.equal(await page.locator('[data-search-status]').textContent(), '');
-  await page.locator('[data-search-trigger]').first().click();
   assert.equal(await page.locator('[data-search-input]').inputValue(), '');
   await page.locator('[data-search-input]').fill('robot');
   await page.waitForFunction(() => document.querySelector('[data-search-results] a'));
   // Supplemental guard checks only; these do not certify actual IME operation.
   await page.locator('[data-search-input]').dispatchEvent('compositionstart');
-  await page.keyboard.press('Escape');
-  await page.locator('dialog').dispatchEvent('cancel', { cancelable: true });
-  assert.equal(await page.locator('dialog').evaluate(e => e.open), true);
+  await page.locator('[data-search-input]').dispatchEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true, isComposing: true });
+  await page.locator('[data-search-dialog]').dispatchEvent('cancel', { cancelable: true });
+  assert.equal(await page.locator('[data-search-dialog]').evaluate(e => e.open), true);
+  assert.equal(await page.locator('[data-search-input]').inputValue(), 'robot');
   await page.locator('[data-search-input]').dispatchEvent('compositionend');
+  await page.locator('[data-search-dialog]').dispatchEvent('cancel', { cancelable: true });
+  assert.equal(await page.locator('[data-search-dialog]').evaluate(e => e.open), true);
+  assert.equal(await page.locator('[data-search-input]').inputValue(), '');
   await page.keyboard.press('Escape');
-  await page.waitForFunction(() => !document.querySelector('dialog').open);
-  console.log('4 trusted state regressions, pending late-result suppression, supplemental composition guard passed.');
+  await page.waitForFunction(() => !document.querySelector('[data-search-dialog]').open);
+  console.log('Two-step Escape, key repeat, pending search, native cancel fallback and supplemental composition guard passed.');
 
   const failurePage = async () => {
     const p = await browser.newPage();
@@ -97,9 +179,25 @@ try {
     await p.unroute('**/pagefind/**');
     return p;
   };
-  const waitCount = (p, n) => p.waitForFunction(n => document.querySelectorAll('.search-result').length === n, n);
+  // Use the current index as the oracle: content changes should not change Retry semantics.
+  const linkPaths = p => p.locator('.search-result').evaluateAll(links => links.map(link => link.getAttribute('href')));
+  const expected = new Map();
+  await page.locator('[data-search-trigger]').first().click();
+  for (const query of ['robot', '信息']) {
+    await page.locator('[data-search-input]').fill(query);
+    await page.locator('.search-result').first().waitFor();
+    expected.set(query, await linkPaths(page));
+  }
+  assert.notDeepEqual(expected.get('robot'), expected.get('信息'));
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  const waitResults = (p, query) => p.waitForFunction(paths => {
+    const links = [...document.querySelectorAll('.search-result')];
+    return links.length === paths.length && links.every((link, i) => link.getAttribute('href') === paths[i]);
+  }, expected.get(query));
   for (const scenario of ['success', 'edited', 'cleared', 'repeated', 'pending-edit', 'pending-clear', 'close', 'escape']) {
     const p = await failurePage();
+    await assertSearchDescription(p, false);
     const retry = p.locator('[data-search-retry]');
     const field = p.locator('[data-search-input]');
     if (scenario === 'edited' || scenario === 'cleared') {
@@ -115,7 +213,7 @@ try {
       assert.equal(await p.locator('.search-result').count(), 0);
       assert.equal(await p.locator('[data-search-message-title]').textContent(), 'Find a project or a note');
     } else if (scenario === 'edited' || scenario === 'success') {
-      await waitCount(p, scenario === 'edited' ? 10 : 7);
+      await waitResults(p, scenario === 'edited' ? '信息' : 'robot');
     } else {
       await p.waitForFunction(() => window.hc256Transport.count() === 2);
       if (scenario === 'repeated') await retry.dispatchEvent('click');
@@ -124,7 +222,7 @@ try {
       if (scenario === 'repeated' || scenario === 'pending-edit') {
         await p.waitForFunction(() => window.hc256Transport.count() === 4);
         await p.evaluate(() => window.hc256Transport.release(true));
-        await waitCount(p, scenario === 'pending-edit' ? 10 : 7);
+        await waitResults(p, scenario === 'pending-edit' ? '信息' : 'robot');
         const current = await p.locator('[data-search-results]').textContent();
         await p.evaluate(() => window.hc256Transport.release(false));
         await p.evaluate(() => new Promise(r => requestAnimationFrame(r)));
@@ -141,11 +239,15 @@ try {
           continue;
         }
         if (scenario === 'close') await p.locator('[data-search-close]').click();
-        else await p.keyboard.press('Escape');
-        await p.waitForFunction(() => !document.querySelector('dialog').open && document.body.style.overflow !== 'hidden');
+        else {
+          await p.keyboard.press('Escape');
+          assert.equal(await p.locator('[data-search-dialog]').evaluate(e => e.open), true);
+          assert.equal(await field.inputValue(), '');
+        }
+        if (scenario === 'close') await p.waitForFunction(() => !document.querySelector('[data-search-dialog]').open && document.body.style.overflow !== 'hidden');
         await p.evaluate(() => window.hc256Transport.release(false));
         if (scenario === 'close') {
-          await waitCount(p, 7);
+          await waitResults(p, 'robot');
           await p.locator('[data-search-trigger]').first().click();
           assert.equal(await field.inputValue(), 'robot');
         } else {
@@ -166,10 +268,10 @@ try {
     await p.goto(process.env.SEARCH_ORIGIN || 'http://127.0.0.1:4321/');
     await p.locator('[data-search-trigger]').first().click();
     await p.locator('[data-search-input]').fill('robot');
-    await p.waitForFunction(() => document.querySelectorAll('.search-result').length === 7);
+    await waitResults(p, 'robot');
     const header = await p.locator('.site-search__header').boundingBox();
     const footer = await p.locator('.site-search__footer').boundingBox();
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < expected.get('robot').length; i++) {
       await p.keyboard.press('ArrowDown');
       const visible = await p.evaluate(() => {
         const link = document.activeElement, row = link.getBoundingClientRect();

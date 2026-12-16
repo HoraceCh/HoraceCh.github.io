@@ -71,6 +71,24 @@ test('active section reports reading progress and detaches its resize observer o
   } finally { f.restore(); }
 });
 
+test('cached history restores keep fixed positioning and refresh progress without duplicate listeners', () => {
+  const f = fixture(false, false, true);
+  try {
+    installHeader(f.header);
+    for (const scrollTop of [250, 375]) {
+      f.events.dispatchEvent(Object.assign(new Event('pagehide'), { persisted: true }));
+      assert.equal(f.header.dataset.enhanced, 'true');
+      assert.equal(f.disconnected(), false);
+      document.scrollingElement.scrollTop = scrollTop;
+      f.events.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: true }));
+    }
+    assert.deepEqual(f.progress, ['25.00%', '50.00%', '75.00%']);
+    assert.equal(f.registrations.filter(name => name === 'scroll').length, 1);
+    f.events.dispatchEvent(new Event('pagehide'));
+    assert.ok(f.disconnected());
+  } finally { f.restore(); }
+});
+
 test('Home Header retains one coalesced scroll frame and lifecycle cleanup', () => {
   const f = fixture(true);
   try {

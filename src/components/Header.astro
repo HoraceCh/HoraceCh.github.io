@@ -2,6 +2,7 @@
 import PlotterMark from '../assets/plotter/mark.svg';
 import HeaderGlass from './HeaderGlass.astro';
 import ThemeToggle from './ThemeToggle.astro';
+import ThemeToggleScript from './ThemeToggleScript.astro';
 import '../styles/header.css';
 interface Props { homeV2?: boolean }
 const { homeV2 = false } = Astro.props;
@@ -19,7 +20,7 @@ const regions = [
 const isCurrent = (href: string) => Astro.url.pathname === href || Astro.url.pathname.startsWith(href);
 ---
 <div class="header-frame">
-  <header class="hc-header" data-header data-home-v2={homeV2 ? 'true' : undefined}>
+  <header class="hc-header" data-header data-clear={homeV2 || undefined} data-home-v2={homeV2 ? 'true' : undefined}>
     <div class="hc-header__bar">
       <HeaderGlass name="bar" />
       <a class="hc-header__brand" href="/" aria-label="Horace Chan — Home" data-astro-prefetch="hover">
@@ -47,6 +48,8 @@ const isCurrent = (href: string) => Astro.url.pathname === href || Astro.url.pat
     </div>
   </header>
 </div>
+<!-- Bind after all menu controls have been parsed, including on cold page reveals. -->
+<ThemeToggleScript />
 <script>
   import { installHeader } from '../scripts/header';
   import { installHeaderGlass } from '../scripts/headerGlass';

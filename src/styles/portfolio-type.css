@@ -69,7 +69,6 @@ body { background-color: var(--bg); }
   line-height: 1.7;
 }
 .note-prose > p:not(:has(:is(img, picture, figure, table, pre, .note-code-block))) {
-  max-inline-size: 38em;
   margin-block: .95em;
 }
 .note-article:lang(zh) .note-prose :is(p,li) {

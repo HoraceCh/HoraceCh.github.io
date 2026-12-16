@@ -22,8 +22,8 @@ async function headerTransition(width) {
     window.handoff = null;
     addEventListener('pagereveal', event => event.viewTransition?.ready.then(() => {
       window.handoff = {
-        old: getComputedStyle(document.documentElement, '::view-transition-old(site-header)').display,
-        next: getComputedStyle(document.documentElement, '::view-transition-new(site-header)').display,
+        old: getComputedStyle(document.documentElement, '::view-transition-old(root)').display,
+        next: getComputedStyle(document.documentElement, '::view-transition-new(root)').display,
         main: getComputedStyle(document.documentElement, '::view-transition-new(site-main)').animationName,
       };
     }).catch(() => {}));

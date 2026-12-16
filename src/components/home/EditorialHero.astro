@@ -24,16 +24,13 @@ const {
       </div>
     )}
     <div class="home-v2-hero__copy">
-      <p class="home-v2-hero__eyebrow">Robotics &amp; Embodied AI</p>
-      {about ? <div class="about-identity" id="home-v2-title"><span>Horace</span> <span>Chan.</span></div> : <h1 id="home-v2-title"><span>Horace</span> <span>Chan.</span></h1>}
+      {!about && <p class="home-v2-hero__eyebrow">Robotics &amp; Embodied AI</p>}
+      {about ? <h1 class="about-identity" id="home-v2-title"><span>Horace</span> <span>Chan.</span></h1> : <h1 id="home-v2-title"><span>Horace</span> <span>Chan.</span></h1>}
       <p class="home-v2-hero__lead">Robotics &amp; Embodied AI</p>
-      <p class="home-v2-hero__description">{description}</p>
+      {description && <p class="home-v2-hero__description">{description}</p>}
       <div class="home-v2-hero__actions">
         {about ? (
-          <>
-            <a class="home-v2-action home-v2-action--primary" href="/projects/">Explore my work <span aria-hidden="true">↗</span></a>
-            <a class="home-v2-action" href="/resume/">Resume <span aria-hidden="true">↗</span></a>
-          </>
+          <slot name="about-actions" />
         ) : (
           <>
             <a class="home-v2-action home-v2-action--primary" href="#selected-works">Explore my work <span aria-hidden="true">↗</span></a>
@@ -46,6 +43,8 @@ const {
   </div>
 </section>
 
-<script>
-  import "../../scripts/homeScrollCue";
-</script>
+{!about && (
+  <script>
+    import "../../scripts/homeScrollCue";
+  </script>
+)}

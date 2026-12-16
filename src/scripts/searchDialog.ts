@@ -40,6 +40,8 @@ export function installSearchDialog(dialog: HTMLDialogElement, openOnLoad: boole
   const retry = dialog.querySelector<HTMLButtonElement>('[data-search-retry]');
   const resultGuidance = dialog.querySelector<HTMLElement>('[data-result-guidance]');
   const controlGuidance = dialog.querySelector<HTMLElement>('[data-control-guidance]');
+  const dismissGuidance = dialog.querySelector<HTMLElement>('[data-dismiss-guidance]');
+  const dismissAction = dismissGuidance?.querySelector('[data-dismiss-action]');
   const frames = [...dialog.querySelectorAll<HTMLIFrameElement>('[data-search-context]')];
   if (!input || !status || !results || !closeButton) return;
   const search = createPagefindSearch(frames);
@@ -64,6 +66,10 @@ export function installSearchDialog(dialog: HTMLDialogElement, openOnLoad: boole
     results.hidden = !hasResults;
     if (resultGuidance) resultGuidance.hidden = !hasResults;
     if (controlGuidance) controlGuidance.hidden = hasResults;
+    const descriptions = [hasResults ? resultGuidance?.id : controlGuidance?.id, dismissGuidance?.id].filter(Boolean).join(' ');
+    if (descriptions && input.getAttribute('aria-describedby') !== descriptions) {
+      input.setAttribute('aria-describedby', descriptions);
+    }
   };
   const setStatus = (value: string) => {
     status.textContent = value;
@@ -99,9 +105,18 @@ export function installSearchDialog(dialog: HTMLDialogElement, openOnLoad: boole
       open(document.activeElement instanceof HTMLElement ? document.activeElement : null);
     }
   });
+  const clearOrClose = () => {
+    if (!input.value) {
+      close();
+      return;
+    }
+    input.value = '';
+    void runSearch();
+    input.focus();
+  };
   dialog.addEventListener('cancel', (event) => {
     event.preventDefault();
-    if (!composing) close();
+    if (!composing) clearOrClose();
   });
   closeButton.addEventListener('click', close);
   dialog.addEventListener('close', () => {
@@ -139,11 +154,7 @@ export function installSearchDialog(dialog: HTMLDialogElement, openOnLoad: boole
     if (event.key === 'Escape') {
       if (composing || event.isComposing || event.keyCode === 229) return;
       event.preventDefault();
-      ++request;
-      input.value = '';
-      results.replaceChildren();
-      setStatus('');
-      close();
+      if (!event.repeat) clearOrClose();
       return;
     }
     const resultLinks = [...results.querySelectorAll<HTMLAnchorElement>('a')];
@@ -187,6 +198,7 @@ export function installSearchDialog(dialog: HTMLDialogElement, openOnLoad: boole
   });
   const runSearch = async () => {
     const query = input.value.trim();
+    if (dismissAction) dismissAction.textContent = input.value ? 'Clear search' : 'Close';
     const id = ++request;
     results.replaceChildren();
     if (!query) {

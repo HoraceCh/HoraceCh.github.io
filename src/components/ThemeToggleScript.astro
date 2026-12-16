@@ -1,0 +1,79 @@
+<script is:inline>
+  (() => {
+    const storageKey = 'theme';
+    const root = document.documentElement;
+    const toggle = document.querySelector('[data-theme-toggle]');
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+    const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    if (!toggle) return;
+
+    const isTheme = (theme) => theme === 'light' || theme === 'dark';
+
+    const readStoredTheme = () => {
+      try {
+        const storedTheme = window.localStorage.getItem(storageKey);
+        if (isTheme(storedTheme)) return storedTheme;
+        if (storedTheme !== null) window.localStorage.removeItem(storageKey);
+      } catch (error) {}
+      return null;
+    };
+
+    const effectiveTheme = (storedTheme) => storedTheme || (darkQuery.matches ? 'dark' : 'light');
+
+    const applyTheme = (theme) => {
+      root.classList.toggle('dark', theme === 'dark');
+      root.style.colorScheme = theme;
+      if (themeColor) {
+        themeColor.content = theme === 'dark' ? themeColor.dataset.themeColorDark : themeColor.dataset.themeColorLight;
+      }
+      toggle.dataset.themeEffective = theme;
+      const label = theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
+      toggle.setAttribute('aria-label', label);
+      toggle.setAttribute('title', label);
+    };
+
+    let unsavedTheme = null;
+    const applyCurrentTheme = () => {
+      applyTheme(effectiveTheme(unsavedTheme || readStoredTheme()));
+    };
+
+    applyCurrentTheme();
+
+    toggle.addEventListener('click', () => {
+      // Storage can be denied or read-only: toggle the visible state, not a stale value.
+      const currentTheme = toggle.dataset.themeEffective;
+      const nextTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      try {
+        window.localStorage.setItem(storageKey, nextTheme);
+        unsavedTheme = null;
+      } catch {
+        unsavedTheme = nextTheme;
+      }
+      applyTheme(nextTheme);
+    });
+
+    // Frozen pages miss storage events. Re-read the origin's current preference
+    // rather than trusting the order of cross-tab notifications.
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted) applyCurrentTheme();
+    });
+    window.addEventListener('storage', (event) => {
+      if (event.key !== storageKey && event.key !== null) return;
+      try {
+        if (event.storageArea !== window.localStorage) return;
+      } catch { return; }
+      unsavedTheme = null;
+      applyCurrentTheme();
+    });
+
+    const onSystemThemeChange = () => {
+      if (!readStoredTheme()) applyCurrentTheme();
+    };
+
+    if (darkQuery.addEventListener) {
+      darkQuery.addEventListener('change', onSystemThemeChange);
+    } else if (darkQuery.addListener) {
+      darkQuery.addListener(onSystemThemeChange);
+    }
+  })();
+</script>

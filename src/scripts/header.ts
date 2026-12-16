@@ -108,15 +108,20 @@ export function installHeader(header: HTMLElement) {
       }
     };
     mobile.addEventListener('change', onResize, { signal });
-    addEventListener('pagehide', () => {
+    // A cached document can be painted at its restored scroll offset before
+    // pageshow. Keep its fixed header and listeners intact while it is frozen.
+    addEventListener('pageshow', event => {
+      if (event.persisted) updateSurface();
+    }, { signal });
+    addEventListener('pagehide', event => {
+      if (event.persisted) return;
       controller.abort();
       cancelAnimationFrame(frame);
       cancelAnimationFrame(focusFrame);
       clearHeading();
       delete header.dataset.enhanced;
       delete header.dataset.scripted;
-      addEventListener('pageshow', () => installHeader(header), { once: true });
-    }, { once: true, signal });
+    }, { signal });
     header.dataset.enhanced = 'true';
     header.dataset.scripted = '';
   } catch (error) {

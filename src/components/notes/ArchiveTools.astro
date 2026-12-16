@@ -1,0 +1,96 @@
+<div class="archive-tools" data-archive-tools hidden>
+  <label for="archive-terms">Filter by title or tag</label>
+  <div class="archive-terms">
+    <input id="archive-terms" type="search" autocomplete="off" spellcheck="false" placeholder="e.g. 静力学 or Git" />
+    <button type="button">Clear</button>
+  </div>
+  <span role="status" aria-live="polite"></span>
+</div>
+
+<script>
+  // Filter only the public rows already on this page. Full-text search remains
+  // Pagefind’s job; no request, persistence, alternate index or URL rewrite.
+  const tools = document.querySelector<HTMLElement>('[data-archive-tools]');
+  const input = tools?.querySelector('input');
+  const clear = tools?.querySelector('button');
+  const message = tools?.querySelector('[role="status"]');
+  const archive = tools?.closest('.notes-archive-section');
+  const jumps = archive?.querySelector<HTMLElement>('.archive-categories');
+  if (tools && input && clear && message && archive && jumps) {
+    const normalize = (value: string) => value.normalize('NFKC').toLowerCase().trim();
+    const groups = Array.from(archive.querySelectorAll<HTMLElement>('.archive-note-group'), group => ({
+      group,
+      rows: Array.from(group.querySelectorAll<HTMLElement>('.archive-note-row'), row => ({
+        row,
+        text: normalize(Array.from(row.querySelectorAll('h4, .tag-list li'), item => item.textContent).join(' ')),
+      })),
+    }));
+    const update = () => {
+      const terms = normalize(input.value).split(/\s+/).filter(Boolean);
+      let found = 0;
+      for (const { group, rows } of groups) {
+        let visible = 0;
+        for (const { row, text } of rows) {
+          row.hidden = !terms.every(term => text.includes(term));
+          if (!row.hidden) visible++;
+        }
+        group.hidden = !visible;
+        found += visible;
+      }
+      jumps.hidden = terms.length > 0;
+      clear.disabled = !input.value;
+      message.textContent = !terms.length ? '' : !found
+        ? 'No matching notes. Try another title or tag.'
+        : `${found} matching note${found === 1 ? '' : 's'}`;
+    };
+    input.addEventListener('input', update);
+    clear.addEventListener('click', () => {
+      input.value = '';
+      update();
+      input.focus({ preventScroll: true });
+    });
+    window.addEventListener('pageshow', update);
+    update();
+    tools.hidden = false;
+  }
+</script>
+
+<style is:global>
+  .notes-archive-section :is(.archive-tools,.archive-categories,.archive-note-row,.archive-note-group)[hidden] { display: none; }
+  .notes-archive-section .archive-tools {
+    display: grid;
+    grid-template-columns: auto minmax(14rem, 26rem) 1fr;
+    align-items: center;
+    gap: .5rem 1rem;
+    margin-block: .75rem 1.25rem;
+  }
+  .archive-tools label { font: 600 .98rem/1.4 var(--portfolio-copy); }
+  .archive-terms { display: flex; min-width: 0; gap: .5rem; }
+  .archive-terms :is(input,button) {
+    background: var(--surface);
+    color: var(--text);
+    font: 1rem/1.4 var(--portfolio-copy);
+    border: 1px solid color-mix(in srgb, var(--text) 25%, var(--line));
+    border-radius: 6px;
+    min-height: 44px;
+    padding: .5rem .8rem;
+  }
+  .archive-terms input { flex: 1; min-width: 0; }
+  .archive-terms input::placeholder, .archive-terms button:disabled { color: var(--muted); }
+  .archive-terms button:not(:disabled) { cursor: pointer; }
+  .archive-terms button:not(:disabled):hover { border-color: var(--text); }
+  .archive-tools [role=status] { font: .9rem/1.5 var(--portfolio-copy); color: var(--plot-body); }
+  .notes-archive-section .section-heading h2 { font: 630 1.55rem/1.2 var(--portfolio-display); }
+  .archive-categories { margin-bottom: 1.25rem; }
+  .notes-archive-section .archive-note-group h3 {
+    font: 640 1.2rem/1.3 var(--portfolio-display);
+    padding-block: .9rem;
+    border-top: 1px solid color-mix(in srgb, var(--text) 36%, var(--line));
+  }
+  .archive-note-group h3:target { text-decoration: underline; text-underline-offset: .3em; }
+  .notes-archive-section .archive-note-meta { color: var(--plot-body); font-family: var(--portfolio-copy); }
+  @media (max-width: 760px) {
+    .notes-archive-section .archive-tools { grid-template-columns: minmax(0,1fr); }
+    .archive-tools [role=status]:empty { display: none; }
+  }
+</style>

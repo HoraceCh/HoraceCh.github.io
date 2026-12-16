@@ -130,16 +130,21 @@ test('cue initializes without ink DOM, caps pointer feedback and resets on lifec
   } finally { globalThis.matchMedia = previous; }
 });
 
-test('Home startup containment and AVIF preload stay scoped and select the same resource', () => {
+test('Home keeps its shell; the transferred About hero preloads the exact same AVIF it displays', () => {
   assert.match(html, /class="site-shell home-v2-shell" style="display: flow-root"/);
-  const preload = html.match(/<link[^>]*rel="preload"[^>]*type="image\/avif"[^>]*>/)?.[0];
-  const source = html.match(/<source[^>]*type="image\/avif"[^>]*>/)?.[0];
+  const about = fs.readFileSync('dist/about/index.html', 'utf8');
+  assert.doesNotMatch(html, /owner-approved-portrait|type="image\/avif"/);
+  assert.doesNotMatch(about, /style="display: flow-root"/);
+  assert.equal((about.match(/<h1[\s>]/g) ?? []).length, 1);
+  const preload = about.match(/<link[^>]*rel="preload"[^>]*type="image\/avif"[^>]*>/)?.[0];
+  const source = about.match(/<source[^>]*type="image\/avif"[^>]*>/)?.[0];
   assert.ok(preload); assert.ok(source);
   assert.equal(preload.match(/imagesrcset="([^"]+)"/)?.[1], source.match(/srcset="([^"]+)"/)?.[1]);
   assert.equal(preload.match(/imagesizes="([^"]+)"/)?.[1], source.match(/sizes="([^"]+)"/)?.[1]);
-  assert.match(source, /delivery-600.avif 600w/);
-  assert.doesNotMatch(html, /mask-image:url\(\/images\/home\/owner-approved-alpha-mask/);
-  for (const route of ['about', 'projects', 'notes']) {
+  assert.match(source, /delivery-480\.avif 480w, .*delivery-768\.avif 768w/);
+  assert.doesNotMatch(about, /delivery-600\.avif/, 'the 600w AVIF has a black seam on two edges');
+  assert.doesNotMatch(about, /mask-image:url\(\/images\/home\/owner-approved-alpha-mask/);
+  for (const route of ['projects', 'notes']) {
     const inner = fs.readFileSync('dist/' + route + '/index.html', 'utf8');
     assert.doesNotMatch(inner, /style="display: flow-root"|rel="preload"[^>]*type="image\/avif"/);
   }

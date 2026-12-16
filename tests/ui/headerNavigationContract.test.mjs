@@ -28,9 +28,25 @@ test('Home opts into region navigation while internal pages retain their own nav
 test('desktop exposes four native routes and six byte-identical brand assets survive the build', async () => {
   const html=await readFile('dist/about/index.html','utf8');
   const desktop=html.match(/<nav class="hc-header__desktop"[\s\S]*?<\/nav>/)?.[0] ?? '';
-  assert.deepEqual([...desktop.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),['/about/','/projects/','/notes/','/resume/']);
+  assert.deepEqual([...desktop.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),['/projects/','/notes/','/about/','/resume/']);
   for (const kind of ['mark','wordmark']) for(const theme of ['light','dark','monochrome']) {
     const file='brand/horace-refined/horace-'+kind+'-'+theme+'.svg';
     assert.deepEqual(await readFile('astro-public/'+file),await readFile('dist/'+file));
+  }
+});
+
+test('desktop and mobile share the approved priority and preserve current-page labels', async () => {
+  const expected = [['/projects/', 'Projects'], ['/notes/', 'Notes'], ['/about/', 'About'], ['/resume/', 'Résumé']];
+  for (const [file, current] of [
+    ['index.html', null], ['projects/ai-retrieval-tool/index.html', '/projects/'],
+    ['notes/archive/index.html', '/notes/'], ['about/index.html', '/about/'], ['resume/index.html', '/resume/'],
+  ]) {
+    const html = await readFile('dist/' + file, 'utf8');
+    for (const className of ['hc-header__desktop', 'hc-header__panel']) {
+      const nav = html.match(new RegExp('<nav[^>]*class="' + className + '"[^>]*>[\\s\\S]*?</nav>'))?.[0] ?? '';
+      const links = [...nav.matchAll(/<a href="(\/[^"]*)"([^>]*)><span class="hc-header__nav-label">([^<]+)<\/span>/g)];
+      assert.deepEqual(links.map(m => [m[1], m[3]]), expected);
+      assert.deepEqual(links.filter(m=>m[2].includes('aria-current="page"')).map(m=>m[1]), current ? [current] : []);
+    }
   }
 });

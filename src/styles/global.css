@@ -13,7 +13,7 @@
   --note-callout-bg: var(--surface);
   --note-callout-line: var(--line);
   --note-callout-accent: var(--accent);
-  --note-code-bg: #f5f5f5;
+  --note-code-bg: #e8edf1;
   --note-code-inline-bg: #fafafa;
   --note-code-line: #e5e5e5;
   --note-code-text: #171717;
@@ -26,41 +26,44 @@
   --notes-hairline: #e5e5e5;
   --notes-interactive: #171717;
   --notes-interactive-soft: #f5f5f5;
-  --note-font-body: "Source Serif 4", "Noto Serif CJK SC", "Songti SC", Georgia, serif;
+  --note-font-body: Lora, "Source Serif 4", Georgia, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
   --note-font-ui: Inter, "Noto Sans CJK SC", ui-sans-serif, system-ui, sans-serif;
   --note-font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
-  --max-width: 1080px;
+  /* Shared page rail. Long-form text retains its own narrower measure. */
+  --page-gutter: max(clamp(18px, 4vw, 72px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  --page-canvas: 1440px;
+  --page-rail: min(var(--page-canvas), calc(100% - var(--page-gutter) * 2));
   --mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
 }
 
 :root.dark {
   color-scheme: dark;
-  --bg: #08090a;
-  --surface: #0f1011;
-  --text: #ffffff;
-  --muted: #8a8f98;
-  --line: #23252a;
+  --bg: #14171b;
+  --surface: #1d2227;
+  --text: #eef1f4;
+  --muted: #a6afb9;
+  --line: #31383f;
   --accent: #d0d6e0;
-  --accent-soft: #161718;
+  --accent-soft: #252b31;
   --focus-ring: color-mix(in srgb, var(--accent) 72%, transparent);
-  --note-property-bg: #0f1011;
-  --note-property-line: #23252a;
+  --note-property-bg: #1d2227;
+  --note-property-line: #31383f;
   --note-callout-bg: var(--surface);
   --note-callout-line: var(--line);
   --note-callout-accent: var(--accent);
-  --note-code-bg: #0f1011;
-  --note-code-inline-bg: #161718;
-  --note-code-line: #23252a;
+  --note-code-bg: #20252a;
+  --note-code-inline-bg: #252b31;
+  --note-code-line: #31383f;
   --note-code-text: var(--text);
   --note-table-head-bg: var(--bg);
   --note-unresolved: var(--muted);
-  --notes-paper: #0f1011;
-  --notes-surface-alt: #161718;
-  --notes-ink: #ffffff;
-  --notes-muted: #8a8f98;
-  --notes-hairline: #23252a;
+  --notes-paper: #1d2227;
+  --notes-surface-alt: #252b31;
+  --notes-ink: #eef1f4;
+  --notes-muted: #a6afb9;
+  --notes-hairline: #31383f;
   --notes-interactive: #d0d6e0;
-  --notes-interactive-soft: #23252a;
+  --notes-interactive-soft: #31383f;
 }
 
 * {
@@ -68,6 +71,7 @@
 }
 
 html {
+  scrollbar-gutter: stable;
   font-family:
     Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   background: var(--bg);
@@ -133,8 +137,7 @@ button:focus-visible {
 }
 
 .site-shell {
-  width: calc(100% - 32px);
-  max-width: var(--max-width);
+  width: var(--page-rail);
   margin: 0 auto;
 }
 
@@ -248,6 +251,14 @@ button:focus-visible {
   .site-search__footer {padding-block:8px}
 }
 @media (max-width:720px) and (max-height:420px) {.site-search,.site-search__surface {max-height:100dvh}}
+@media (max-height:360px) {
+  .site-search__header { padding-block:4px 8px; }
+  .site-search__field input { min-height:44px; padding-block:8px; }
+  .site-search__status { padding-block-end:6px; }
+}
+@media (max-height:360px),(pointer:coarse) and (max-width:720px) {
+  .site-search__footer { display:none; }
+}
 @media (prefers-reduced-motion:reduce) {.site-search * {animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media (forced-colors:active) {
   .site-search {border:1px solid CanvasText;box-shadow:none}
@@ -1090,6 +1101,7 @@ li {
 
 .note-article {
   max-width: 1120px;
+  margin-inline: auto;
   font-family: var(--note-font-ui);
 }
 
@@ -2392,7 +2404,16 @@ li {
   margin-top: 0;
 }
 
+/* Resolve ch once on the reading column. Paragraphs and list wrappers
+   intentionally have different font sizes, but share the same right edge. */
+@property --note-measure {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 700px;
+}
+
 .note-prose {
+  --note-measure: clamp(68ch, 62ch + 6vw, 72ch);
   grid-area: content;
   min-width: 0;
   max-width: 760px;
@@ -2407,7 +2428,7 @@ li {
 }
 
 .note-prose > :is(p, ul, ol, blockquote):not(:has(:is(img, picture, figure, table, pre, .note-code-block))) {
-  max-inline-size: min(100%, 70ch);
+  max-inline-size: min(100%, var(--note-measure));
 }
 
 .note-sidepane-properties .note-context {
@@ -3031,11 +3052,6 @@ li {
     line-height: 1.15;
   }
 
-  .site-shell {
-    width: calc(100% - 24px);
-    max-width: var(--max-width);
-  }
-
   .site-header {
     align-items: flex-start;
     flex-direction: column;
@@ -3289,44 +3305,50 @@ li {
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
+@media print {
+  html { scrollbar-gutter: auto; }
+}
 
-  .site-header {
-    view-transition-name: site-header;
-    background: var(--bg);
+@media (prefers-reduced-motion: no-preference) {
+  /* Naming the glass or its ancestor would isolate the live backdrop.
+     The content and footer travel together, outside the incoming header. */
+  .site-shell {
+    view-transition-name: site-main;
   }
 
   .site-main {
-    view-transition-name: site-main;
     background: var(--bg);
   }
 
   ::view-transition-group(root),
   ::view-transition-old(root),
   ::view-transition-new(root),
-  ::view-transition-group(site-header),
-  ::view-transition-old(site-header),
-  ::view-transition-new(site-header),
   ::view-transition-group(site-main) {
     animation: none;
   }
 
   ::view-transition-image-pair(root),
-  ::view-transition-image-pair(site-header),
   ::view-transition-image-pair(site-main) {
     isolation: auto;
   }
 
   ::view-transition-old(root),
   ::view-transition-new(root),
-  ::view-transition-old(site-header),
-  ::view-transition-new(site-header),
   ::view-transition-old(site-main),
   ::view-transition-new(site-main) {
     mix-blend-mode: normal;
+  }
+
+  /* A scrolled outgoing document can cover even a transparent Home bar.
+     Keep only the stationary incoming strip above the moving page. Feather
+     its lower edge so the shadow does not end at a hard horizontal seam. */
+  ::view-transition-group(root) {
+    z-index: 1;
+    mask-image: linear-gradient(black calc(var(--header-frame-height) - 10px), transparent calc(var(--header-frame-height) + 14px));
+  }
+
+  ::view-transition-old(root) {
+    display: none;
   }
 
   ::view-transition-old(site-main) {

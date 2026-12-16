@@ -1,0 +1,121 @@
+<figure class="hc-fbd" data-pagefind-ignore="all" lang="zh-CN">
+<figcaption>
+<span class="hc-annotation">FIG. 01 <i>/</i> FREE-BODY DIAGRAM</span>
+<strong>拿掉支座，哪些力要补回来？</strong>
+</figcaption>
+<div class="hc-compare-box">
+<img-comparison-slider id="hc-compare" keyboard="disabled">
+<svg slot="first" viewBox="0 0 576 268" role="img" aria-label="结构：A 铰支座，B 滚动支座，集中力 100 N 作用在距 A 为 0.4L 处">
+<rect width="576" height="268" fill="var(--panel)"/>
+<g stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" fill="var(--bed)">
+ <path d="M92 119 69 158H115Z M484 119l-19 32h38Z"/>
+ <circle cx="472" cy="157" r="5"/><circle cx="496" cy="157" r="5"/>
+ <path d="M58 158h68M450 162h68 M65 158l-8 10m20-10-8 10m20-10-8 10m20-10-8 10m20-10-8 10m20-10-8 10 M457 162l-8 10m20-10-8 10m20-10-8 10m20-10-8 10m20-10-8 10m20-10-8 10"/>
+</g>
+<g stroke="currentColor" stroke-width="2"><rect x="82" y="109" width="412" height="20" rx="4" fill="var(--ink)"/>
+<circle cx="92" cy="119" r="5" fill="var(--panel)" stroke="none"/><circle cx="484" cy="119" r="5" fill="var(--panel)" stroke="none"/></g>
+<g font-size="20" font-weight="500" fill="currentColor"><text x="85" y="95">A</text><text x="477" y="95">B</text></g>
+<g stroke="var(--acc)" stroke-width="3" stroke-linecap="round" fill="var(--acc)"><path d="M248.8 40v60m0 0-5-10h10Z"/></g>
+<text x="235" y="56" text-anchor="end" fill="var(--acc)" font-size="21" font-weight="600">100 N</text>
+<g fill="none" stroke="var(--mute)" stroke-width="1.4"><path d="M92 221v21m0-10h392m0-11v21m-235.2-21v21M88 236l8-8m148.8 8 8-8M480 236l8-8"/><path d="M248.8 136v80" stroke-dasharray="3 6"/></g>
+<g text-anchor="middle" fill="var(--body)" font-size="20"><text x="170.4" y="256">0.4 L</text><text x="366.4" y="256">0.6 L</text></g>
+<g fill="var(--mute)" font-size="17" text-anchor="middle"><text x="92" y="199">铰支座</text><text x="484" y="199">滚动支座</text></g>
+</svg>
+<svg slot="second" viewBox="0 0 576 268" role="img" aria-label="自由体图：A 点水平及竖直反力，B 点竖直反力；100 N 集中力与作用位置不变">
+<rect width="576" height="268" fill="var(--accentpaper)"/>
+<g stroke="currentColor" stroke-width="2"><rect x="82" y="109" width="412" height="20" rx="4" fill="var(--ink)"/>
+<circle cx="92" cy="119" r="5" fill="var(--panel)" stroke="none"/><circle cx="484" cy="119" r="5" fill="var(--panel)" stroke="none"/></g>
+<g font-size="20" font-weight="500" fill="currentColor"><text x="85" y="95">A</text><text x="477" y="95">B</text></g>
+<g stroke="var(--acc)" stroke-width="3" stroke-linecap="round" fill="var(--acc)"><path d="M248.8 40v60m0 0-5-10h10Z"/></g>
+<text x="235" y="56" text-anchor="end" fill="var(--acc)" font-size="21" font-weight="600">100 N</text>
+<g fill="none" stroke="var(--mute)" stroke-width="1.4"><path d="M92 221v21m0-10h392m0-11v21m-235.2-21v21M88 236l8-8m148.8 8 8-8M480 236l8-8"/><path d="M248.8 136v80" stroke-dasharray="3 6"/></g>
+<g text-anchor="middle" fill="var(--body)" font-size="20"><text x="170.4" y="256">0.4 L</text><text x="366.4" y="256">0.6 L</text></g>
+<g fill="var(--acc)" stroke="var(--acc)" stroke-width="3" stroke-linecap="round">
+ <path d="M92 209V135 M484 209V135M24 119H78"/>
+ <path d="m92 135 5 10H87Zm392 0 5 10h-10ZM78 119l-10-5v10Z"/>
+</g>
+<g fill="var(--acc)" font-size="21" font-weight="600"><text x="105" y="196">Aᵧ</text><text x="497" y="196">Bᵧ</text><text x="25" y="104">Aₓ</text></g>
+</svg>
+<span aria-hidden="true" slot="handle" class="hc-handle">↔</span>
+</img-comparison-slider>
+</div>
+<div class="hc-compare-controls" role="group" aria-label="对照方式" hidden>
+<button type="button" data-split="100">原结构</button><button type="button" data-split="50">对照</button><button type="button" data-split="0">自由体图</button>
+</div>
+<p id="hc-instruction"><span hidden>拖动分界线或按左右方向键。仅在「自由体图」模式下查看完整受力。</span>忽略梁自重，B 支座所在面水平。A 处先画出两个反力分量；本例没有其他水平外力，所以 Aₓ = 0。</p>
+</figure>
+
+<script>
+  const slider = document.querySelector<import('img-comparison-slider').HTMLImgComparisonSliderElement>('#hc-compare');
+  if (slider) {
+    import('../../scripts/supportComparison')
+      .then(({ enhanceComparison }) => enhanceComparison(slider))
+      .catch(() => { /* Both labelled SVGs remain available without the optional module. */ });
+  }
+</script>
+
+<style>
+  .hc-fbd {
+    --panel: var(--surface);
+    --acc: #a32b09;
+    --accentpaper: #fff4ed;
+    --ink: var(--text);
+    --bed: var(--bg);
+    --body: var(--plot-body);
+    --mute: var(--muted);
+    margin: 28px 0 36px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--panel);
+    padding: clamp(12px, 2.5vw, 24px);
+    font-family: var(--portfolio-copy);
+  }
+  :global(.dark) .hc-fbd { --acc: #ffab88; --accentpaper: #342721; }
+  .hc-fbd .hc-annotation { font: .78rem/1.45 var(--mono); color: var(--mute); }
+  .hc-fbd figcaption strong { display: block; font-size: 1.1rem; margin: 6px 0 16px; }
+  .hc-compare-box { border: 1px solid var(--line); border-radius: 6px; overflow: clip; }
+  .hc-compare-box:focus-within { outline: 3px solid var(--ink); outline-offset: 3px; }
+  #hc-compare {
+    --divider-width: 1.5px;
+    --divider-color: var(--ink);
+    --handle-position-start: 68%;
+    width: 100%;
+    display: block;
+    line-height: 0;
+    color: var(--ink);
+  }
+  #hc-compare svg[slot] { display: block; width: 100%; height: auto; }
+  #hc-compare:not(.rendered) .hc-handle { display: none; }
+  .hc-handle {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    background: var(--ink);
+    color: var(--panel);
+    border-radius: 50%;
+    font-size: 1.15rem;
+  }
+  .hc-compare-controls:not([hidden]) {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 14px;
+  }
+  .hc-compare-controls button {
+    min-height: 44px;
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    background: var(--panel);
+    padding: .3em clamp(7px, 1.6vw, 18px);
+    font: .94rem/1.4 var(--portfolio-copy);
+    cursor: pointer;
+  }
+  .hc-compare-controls button[aria-pressed="true"] { color: var(--panel); background: var(--ink); }
+  .hc-fbd #hc-instruction { margin: 16px 0 0; font: .97rem/1.72 var(--portfolio-copy); }
+  @media (prefers-reduced-motion:reduce) {
+    #hc-compare { --default-handle-opacity: 1; --default-handle-width: 40px; }
+  }
+</style>

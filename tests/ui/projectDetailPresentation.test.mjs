@@ -9,13 +9,23 @@ const cases = [
   ['robomaster-2026-engineering-robot', 'Team engineering repository', 'https://github.com/HoraceCh/26-EngBot', 800],
 ];
 
-test('approved detail figures follow complete narrative and precede separately labeled evidence', async () => {
+test('approved detail plates accompany the introduction before the narrative and Evidence', async () => {
   for (const [id, label, url, height] of cases) {
     const html = await readFile(`${root}/projects/${id}/index.html`, 'utf8');
     const article = html.match(/<article class="article project-detail"[^>]*>([\s\S]*?)<\/article>/)?.[1];
     assert.ok(article);
     assert.equal((article.match(/<figure\b/g) ?? []).length, 1);
-    assert.ok(article.lastIndexOf('</p>', article.indexOf('class="project-figure"')) < article.indexOf('<figure'));
+    assert.ok(article.indexOf('class="lead"') < article.indexOf('class="project-figure"'));
+    assert.ok(article.indexOf('<figure') < article.indexOf('<h2'));
+    if (id === 'ai-retrieval-tool') {
+      assert.match(article, /data-plate="software"/);
+      assert.doesNotMatch(article, /name="build-view"/);
+    } else {
+      assert.match(article, /data-plate="hardware"/);
+      assert.deepEqual([...article.matchAll(/name="build-view" value="([^"]+)"/g)].map(match => match[1]),
+        ['wheel', 'chassis', 'full']);
+      assert.match(article, /value="full" checked/);
+    }
     assert.ok(article.indexOf('<figure') < article.indexOf('class="project-evidence"'));
     assert.match(article, new RegExp(`width="1200" height="${height}"`));
     assert.match(article, /loading="lazy" decoding="async"/);

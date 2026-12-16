@@ -13,13 +13,15 @@ import Layout from '../layouts/Layout.astro';
     <h2>Friends | Links I Follow</h2>
     <div class="friend-links">
       <a class="friend-link" href="http://www.edwinjing-blog.com" target="_blank" rel="noopener noreferrer">
-        <img
-          class="friend-link-avatar"
-          src="https://api.dicebear.com/7.x/notionists/svg?seed=Edwin&amp;backgroundColor=f0f4f8"
-          alt="Chen Jing avatar"
-          width="48"
-          height="48"
-        />
+        <span class="friend-link-avatar">
+          <img
+            src="https://edwinjing.github.io/assets/images/avatar-edwin-portrait.webp"
+            referrerpolicy="no-referrer"
+            alt="Chen Jing avatar"
+            width="1536"
+            height="1024"
+          />
+        </span>
         <span class="friend-link-body">
           <strong>Chen Jing</strong>
           <span>Be Global. Be Active.</span>
@@ -73,10 +75,26 @@ desc: One-sentence introduction.`}</code></pre>
   }
 
   .friend-link-avatar {
-    flex: 0 0 auto;
+    position: relative;
+    box-sizing: border-box;
+    flex: 0 0 48px;
+    inline-size: 48px;
+    block-size: 48px;
+    overflow: hidden;
     border: 1px solid var(--line);
     border-radius: 8px;
     background: var(--bg);
+  }
+
+  .friend-link-avatar img {
+    /* Frame the face and shoulders instead of the full portrait. */
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: -108%;
+    inline-size: 256%;
+    max-inline-size: none;
+    block-size: auto;
+    display: block;
   }
 
   .friend-link-body {

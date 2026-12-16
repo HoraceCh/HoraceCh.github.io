@@ -6,6 +6,9 @@ export function installHeader(header: HTMLElement) {
   const mobile = matchMedia('(max-width: 700px)');
   const controller = new AbortController();
   const { signal } = controller;
+  const hasReadingProgress = !!header.querySelector('a[aria-current="page"]');
+  let progressObserver: ResizeObserver | undefined;
+  let previousProgress = '';
   let frame = 0;
   let focusFrame = 0;
   let lastFocused: HTMLElement | null = null;
@@ -17,9 +20,20 @@ export function installHeader(header: HTMLElement) {
   const targets = ['recent-news', 'selected-works', 'honors'];
   const validHome = header.dataset.homeV2 === 'true' && targets.every(id => document.getElementById(id));
   const updateSurface = () => {
+    cancelAnimationFrame(frame);
     frame = 0;
     header.toggleAttribute('data-clear', validHome && scrollY < 24 && !disclosure.open);
+    if (!hasReadingProgress) return;
+    const root = document.scrollingElement ?? document.documentElement;
+    const max = root.scrollHeight - root.clientHeight;
+    const percent = max <= 1 ? 100 : Math.min(100, Math.max(0, 100 * root.scrollTop / max));
+    const progress = percent.toFixed(2) + '%';
+    if (progress !== previousProgress) {
+      header.style.setProperty('--reading-progress', progress);
+      previousProgress = progress;
+    }
   };
+  const scheduleSurface = () => { if (!frame) frame = requestAnimationFrame(updateSurface); };
   const close = (restore = false) => {
     if (!disclosure.open) return;
     disclosure.open = false;
@@ -38,9 +52,13 @@ export function installHeader(header: HTMLElement) {
       summary.setAttribute('aria-expanded', String(disclosure.open));
       updateSurface();
     }, { signal });
-    if (validHome) addEventListener('scroll', () => {
-      if (!frame) frame = requestAnimationFrame(updateSurface);
-    }, { passive: true, signal });
+    if (validHome || hasReadingProgress) addEventListener('scroll', scheduleSurface, { passive: true, signal });
+    if (hasReadingProgress) {
+      addEventListener('resize', scheduleSurface, { passive: true, signal });
+      progressObserver = new ResizeObserver(scheduleSurface);
+      progressObserver.observe(document.body);
+      signal.addEventListener('abort', () => progressObserver?.disconnect(), { once: true });
+    }
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape' && disclosure.open) {
         event.preventDefault();
@@ -90,15 +108,20 @@ export function installHeader(header: HTMLElement) {
       }
     };
     mobile.addEventListener('change', onResize, { signal });
-    addEventListener('pagehide', () => {
+    // A cached document can be painted at its restored scroll offset before
+    // pageshow. Keep its fixed header and listeners intact while it is frozen.
+    addEventListener('pageshow', event => {
+      if (event.persisted) updateSurface();
+    }, { signal });
+    addEventListener('pagehide', event => {
+      if (event.persisted) return;
       controller.abort();
       cancelAnimationFrame(frame);
       cancelAnimationFrame(focusFrame);
       clearHeading();
       delete header.dataset.enhanced;
       delete header.dataset.scripted;
-      addEventListener('pageshow', () => installHeader(header), { once: true });
-    }, { once: true, signal });
+    }, { signal });
     header.dataset.enhanced = 'true';
     header.dataset.scripted = '';
   } catch (error) {

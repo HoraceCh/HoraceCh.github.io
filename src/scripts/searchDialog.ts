@@ -40,12 +40,15 @@ export function installSearchDialog(dialog: HTMLDialogElement, openOnLoad: boole
   const retry = dialog.querySelector<HTMLButtonElement>('[data-search-retry]');
   const resultGuidance = dialog.querySelector<HTMLElement>('[data-result-guidance]');
   const controlGuidance = dialog.querySelector<HTMLElement>('[data-control-guidance]');
+  const dismissGuidance = dialog.querySelector<HTMLElement>('[data-dismiss-guidance]');
+  const dismissAction = dismissGuidance?.querySelector('[data-dismiss-action]');
   const frames = [...dialog.querySelectorAll<HTMLIFrameElement>('[data-search-context]')];
   if (!input || !status || !results || !closeButton) return;
   const search = createPagefindSearch(frames);
   let trigger: HTMLElement | null = null;
   let request = 0;
   let composing = false;
+  let scrollLocked = false;
   let restoreOverflow = '';
   let restoreScrollbarGutter = '';
   const root = document.documentElement;
@@ -63,17 +66,30 @@ export function installSearchDialog(dialog: HTMLDialogElement, openOnLoad: boole
     results.hidden = !hasResults;
     if (resultGuidance) resultGuidance.hidden = !hasResults;
     if (controlGuidance) controlGuidance.hidden = hasResults;
+    const descriptions = [hasResults ? resultGuidance?.id : controlGuidance?.id, dismissGuidance?.id].filter(Boolean).join(' ');
+    if (descriptions && input.getAttribute('aria-describedby') !== descriptions) {
+      input.setAttribute('aria-describedby', descriptions);
+    }
   };
   const setStatus = (value: string) => {
     status.textContent = value;
     status.hidden = !value;
     if (!value) showMessage('Find a project or a note', 'Try VLA, 信息检索, or a title.');
   };
+  const releaseScroll = () => {
+    if (!scrollLocked) return;
+    document.body.style.overflow = restoreOverflow;
+    root.style.scrollbarGutter = restoreScrollbarGutter;
+    scrollLocked = false;
+  };
   const close = () => dialog.close();
   const open = (nextTrigger: HTMLElement | null) => {
-    if (!dialog.open || openOnLoad) trigger = nextTrigger;
-    if (dialog.open && openOnLoad) dialog.close();
-    if (!dialog.open) dialog.showModal();
+    if (!dialog.open) {
+      // Search cannot take focus from Study, PhotoSwipe, or a loading viewer.
+      if (document.querySelector('dialog[open], .pswp, [data-view-image][aria-busy="true"]')) return;
+      trigger = nextTrigger;
+      dialog.showModal();
+    }
     input.focus();
   };
 
@@ -89,18 +105,41 @@ export function installSearchDialog(dialog: HTMLDialogElement, openOnLoad: boole
       open(document.activeElement instanceof HTMLElement ? document.activeElement : null);
     }
   });
+  const clearOrClose = () => {
+    if (!input.value) {
+      close();
+      return;
+    }
+    input.value = '';
+    void runSearch();
+    input.focus();
+  };
   dialog.addEventListener('cancel', (event) => {
     event.preventDefault();
-    if (!composing) close();
+    if (!composing) clearOrClose();
   });
   closeButton.addEventListener('click', close);
   dialog.addEventListener('close', () => {
-    document.body.style.overflow = restoreOverflow;
-    root.style.scrollbarGutter = restoreScrollbarGutter;
-    trigger?.focus();
+    if (dialog.open) return; // Reopened before the queued close event.
+    releaseScroll();
+    trigger?.focus({ preventScroll: true });
+  });
+  // Native same-tab navigation should not snapshot an open dialog or keep a
+  // frozen page scroll-locked. Modified/new-tab activations leave search open.
+  dialog.addEventListener('click', event => {
+    const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null;
+    if (!link || link.target || link.hasAttribute('download') || event.button !== 0 ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.defaultPrevented) return;
+    releaseScroll();
+    close();
+  });
+  window.addEventListener('pagehide', () => {
+    releaseScroll();
+    if (dialog.open) close();
   });
   dialog.addEventListener('toggle', () => {
-    if (dialog.open) {
+    if (dialog.open && !scrollLocked) {
+      scrollLocked = true;
       restoreOverflow = document.body.style.overflow;
       restoreScrollbarGutter = root.style.scrollbarGutter;
       if (window.innerWidth > root.clientWidth && getComputedStyle(root).scrollbarGutter === 'auto') {
@@ -115,11 +154,7 @@ export function installSearchDialog(dialog: HTMLDialogElement, openOnLoad: boole
     if (event.key === 'Escape') {
       if (composing || event.isComposing || event.keyCode === 229) return;
       event.preventDefault();
-      ++request;
-      input.value = '';
-      results.replaceChildren();
-      setStatus('');
-      close();
+      if (!event.repeat) clearOrClose();
       return;
     }
     const resultLinks = [...results.querySelectorAll<HTMLAnchorElement>('a')];
@@ -163,6 +198,7 @@ export function installSearchDialog(dialog: HTMLDialogElement, openOnLoad: boole
   });
   const runSearch = async () => {
     const query = input.value.trim();
+    if (dismissAction) dismissAction.textContent = input.value ? 'Clear search' : 'Close';
     const id = ++request;
     results.replaceChildren();
     if (!query) {

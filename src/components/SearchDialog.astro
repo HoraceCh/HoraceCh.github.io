@@ -12,7 +12,7 @@ const { openOnLoad = false } = Astro.props;
       <h2 id="site-search-title">Search</h2>
       <button class="site-search__close" data-search-close type="button" aria-label="Close search">Close <span aria-hidden="true">×</span></button>
       <label class="site-search__field" for="site-search-input"><span class="visually-hidden">Search the public site</span>
-        <input id="site-search-input" data-search-input type="search" autocomplete="off" placeholder="Search projects and notes…" />
+        <input id="site-search-input" data-search-input type="search" aria-describedby="site-search-control-guidance site-search-dismiss-guidance" autocomplete="off" placeholder="Search projects and notes…" />
       </label>
     </header>
     <p class="site-search__status" data-search-status role="status" aria-live="polite" aria-atomic="true" hidden></p>
@@ -25,11 +25,32 @@ const { openOnLoad = false } = Astro.props;
       </section>
       <ol class="site-search__results" data-search-results aria-label="Search results" hidden></ol>
     </div>
-    <div class="site-search__footer"><span data-result-guidance hidden><kbd>↑</kbd><kbd>↓</kbd> Move <span class="site-search__enter"><kbd>Enter</kbd> Open</span></span><span data-control-guidance><kbd>Tab</kbd> Navigate</span><span><kbd>Esc</kbd> Close</span></div>
+    <div class="site-search__footer">
+      <span id="site-search-result-guidance" data-result-guidance hidden><kbd aria-hidden="true">↑</kbd><kbd aria-hidden="true">↓</kbd><span class="visually-hidden">Up and Down arrows</span> Move <span class="site-search__enter"><kbd>Enter</kbd> Open</span></span>
+      <span id="site-search-control-guidance" data-control-guidance><kbd>Tab</kbd> Navigate</span>
+      <span id="site-search-dismiss-guidance" data-dismiss-guidance><kbd>Esc</kbd> <span data-dismiss-action>Close</span></span>
+    </div>
   </div>
   <iframe data-search-context data-pagefind-language="en" data-search-source="/search/pagefind-en/" title="English search index" tabindex="-1"></iframe>
   <iframe data-search-context data-pagefind-language="zh-CN" data-search-source="/search/pagefind-zh/" title="Chinese search index" tabindex="-1"></iframe>
 </dialog>
+
+<style>
+  /* Keep the same compact layout without hiding the keyboard hints from AT. */
+  @media (max-height:360px), (pointer:coarse) and (max-width:720px) {
+    .site-search__footer {
+      position: absolute;
+      display: block;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      border: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+</style>
 
 <script>
   import { installSearchDialog } from '../scripts/searchDialog';

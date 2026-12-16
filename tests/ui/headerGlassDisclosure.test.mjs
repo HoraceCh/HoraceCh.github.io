@@ -47,6 +47,13 @@ test('closed positive disclosure geometry cannot poison glass; reopening refresh
     width = 280;
     toggle(true);
     assert.match(decodeURIComponent(props.get('--glass-mask')), /viewBox="0 0 280 342"/, 'reopen after closed resize must be correct before RAF');
+    windowEvents.dispatchEvent(Object.assign(new Event('pagehide'), { persisted: true }));
+    assert.ok(attributes.has('data-glass-ready'), 'keep the visible Frost plane in the history snapshot');
+    assert.ok(attributes.has('data-glass-refraction'));
+    assert.ok(mutations.every(observer => !observer.disconnected));
+    windowEvents.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: true }));
+    flushRAF();
+    assert.equal(resizes.length, 1, 'restore must not register another observer');
     windowEvents.dispatchEvent(new Event('pagehide'));
     assert.ok(mutations.every(observer => observer.disconnected));
     assert.ok(resizes.every(observer => observer.disconnected));

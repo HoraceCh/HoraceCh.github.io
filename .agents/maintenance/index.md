@@ -9,6 +9,29 @@ This is a deterministic discovery view generated from canonical event files. It 
 
 | Event ID | Occurred | Kind | Category | Status | Risk | Summary |
 | --- | --- | --- | --- | --- | --- | --- |
+| [WEB-20261216-0022](events/WEB-20261216-0022.md) | 2026-12-16T08:02:03.917Z | operation | deployment-release | completed | low | 整体审查 #44 候选版本，确认 WEB-20261216-0020 所列校徽的公开展示前置条件。 |
+| [WEB-20261216-0021](events/WEB-20261216-0021.md) | 2026-12-16T07:56:26.244Z | change | site-structure | completed | low | About 与 Notes 正文自适应横向留白 |
+| [WEB-20261216-0020](events/WEB-20261216-0020.md) | 2026-12-16T07:39:24.468Z | change | site-structure | completed | low | About：补全中国石油大学（北京）本科教育经历及官方校徽预览 |
+| [WEB-20261216-0019](events/WEB-20261216-0019.md) | 2026-12-16T07:33:09.582Z | change | site-structure | completed | low | About：重排身份栏、履历与流动页边距，加入可定位的章节栏 |
+| [WEB-20261216-0018](events/WEB-20261216-0018.md) | 2026-12-16T07:21:27.600Z | change | site-structure | completed | low | About：修正姓名断字和字重，重排个人简介的字体层次 |
+| [WEB-20261216-0017](events/WEB-20261216-0017.md) | 2026-12-16T06:52:24Z | change | site-structure | completed | low | Use a compact personal hero and distinct Overview, Education and Experience sections on About. |
+| [WEB-20261216-0016](events/WEB-20261216-0016.md) | 2026-12-16T06:30:52.740Z | change | site-structure | completed | low | The About Experience section uses an academic affiliation row with a dedicated SPR logo column on wide screens and logo-first stacking on narrow screens. |
+| [WEB-20261216-0015](events/WEB-20261216-0015.md) | 2026-12-16T06:24:50.984Z | change | site-structure | completed | low | About Experience lists the owner-confirmed SPR robotics association only. |
+| [WEB-20261216-0014](events/WEB-20261216-0014.md) | 2026-12-16T06:19:13.456Z | change | site-structure | completed | low | About now separates dated engineering experience from the personal bio, using links to two existing public project pages. |
+| [WEB-20261216-0013](events/WEB-20261216-0013.md) | 2026-12-16T06:18:05.221Z | change | site-structure | completed | low | Keep the incoming Header Bar stationary during native navigation and share one responsive reading measure across ordinary Notes paragraphs, lists and quotes. |
+| [WEB-20261216-0012](events/WEB-20261216-0012.md) | 2026-12-16T05:58:30.859Z | change | site-structure | completed | low | The header and page shell now use fluid, balanced gutters, while Notes keeps its independent reading width. |
+| [WEB-20261216-0011](events/WEB-20261216-0011.md) | 2026-12-16T05:49:33.880Z | change | site-structure | completed | low | Escape clears a nonempty Search field and closes an empty Search dialog. |
+| [WEB-20261216-0010](events/WEB-20261216-0010.md) | 2026-12-16T05:19:35.482Z | change | site-structure | in-progress | low | Associate Search keyboard hints with the input |
+| [WEB-20261216-0009](events/WEB-20261216-0009.md) | 2026-12-16T04:59:41.859Z | change | site-structure | completed | low | Turn the active navigation underline into page reading progress |
+| [WEB-20261216-0008](events/WEB-20261216-0008.md) | 2026-12-16T04:58:37.831Z | change | site-structure | completed | low | Use the published Edwin portrait on the Links card |
+| [WEB-20261216-0007](events/WEB-20261216-0007.md) | 2026-12-16T04:56:16.938Z | change | site-structure | completed | low | Prioritize Projects and Notes in the shared navigation |
+| [WEB-20261216-0006](events/WEB-20261216-0006.md) | 2026-12-16T04:51:10.620Z | change | site-structure | completed | low | Restore reversible scroll drawing on short touch layouts |
+| [WEB-20261216-0005](events/WEB-20261216-0005.md) | 2026-12-16T04:41:43.842Z | change | site-structure | completed | medium | Repair narrow navigation, reading disclosures, and media overlays |
+| [WEB-20261216-0004](events/WEB-20261216-0004.md) | 2026-12-16T04:27:32.033Z | change | site-structure | completed | medium | Unify the Plotter mark and connect the Notes and Projects reading paths |
+| [WEB-20261216-0003](events/WEB-20261216-0003.md) | 2026-12-16T03:48:08.067Z | change | site-structure | completed | medium | Repair native navigation and restore the selected project presentations |
+| [WEB-20261216-0002](events/WEB-20261216-0002.md) | 2026-12-16T03:38:34.080Z | change | site-structure | completed | medium | Fix portrait layout, Plotter resizing, theme restoration and modal ownership |
+| [WEB-20261216-0001](events/WEB-20261216-0001.md) | 2026-12-16T03:20:07.616Z | change | site-structure | completed | medium | Implement the Plotter website candidate locally |
+| [WEB-20261215-0001](events/WEB-20261215-0001.md) | 2026-12-15T01:48:14.353Z | change | build-dependency | in-progress | high | Modernize the static Website build and preserve generated Note rendering |
 | [WEB-20261125-0001](events/WEB-20261125-0001.md) | 2026-11-25T01:26:39.234Z | change | content-publication | completed | low | Regenerate the FBD and VLA Notes from the approved Publish snapshot. |
 | [WEB-20261119-0001](events/WEB-20261119-0001.md) | 2026-11-19T02:30:34.060Z | change | content-publication | in-progress | low | Add the Linear Graph Explorer project to the Website Projects collection with its public deployment entrances and verifiable release evidence. |
 | [WEB-20261116-0002](events/WEB-20261116-0002.md) | 2026-11-16T11:59:01.045Z | change | content-publication | completed | low | Generate the approved public Notes batch through the existing synchronization workflow for the shared Draft content PR. |

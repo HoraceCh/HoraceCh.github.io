@@ -17,3 +17,13 @@ test('Links page describes its real content without placeholder-only sections', 
   assert.match(source, /<h2>Link Notes<\/h2>/);
   assert.match(source, /target="_blank" rel="noopener noreferrer"/);
 });
+
+test('the friend card uses Edwin’s published portrait and keeps the existing destination', async () => {
+  const html = await readFile('dist/links/index.html', 'utf8');
+  const card = html.match(/<a class="friend-link"[^>]*>[\s\S]*?<\/a>/)?.[0] ?? '';
+  assert.match(card, /href="http:\/\/www\.edwinjing-blog\.com"/);
+  assert.match(card, /src="https:\/\/edwinjing\.github\.io\/assets\/images\/avatar-edwin-portrait\.webp"/);
+  assert.match(card, /referrerpolicy="no-referrer"/);
+  assert.doesNotMatch(card, /dicebear/);
+  assert.match(card, /Be Global\. Be Active\./);
+});

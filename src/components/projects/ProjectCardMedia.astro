@@ -17,7 +17,7 @@ const { media } = Astro.props;
           <slot name="meta" />
           <slot name="description" />
         </div>
-        <div class="project-card-media-preview">
+        <div class="project-card-media-preview" data-format={media.height > media.width ? 'portrait' : 'landscape'}>
           <img
             src={media.src}
             srcset={media.srcset}

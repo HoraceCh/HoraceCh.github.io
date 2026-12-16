@@ -1,8 +1,5 @@
-.home-v2-shell { --home-v2-canvas: clamp(1250px, 80vw, 1800px); }
 .home-v2 {
-  --home-v2-wide: var(--home-v2-canvas, 1250px);
   --home-v2-reading: 900px;
-  --home-v2-inset: 48px;
   --home-v2-ink: var(--text);
   --home-v2-paper: var(--bg);
   --home-v2-muted: #626963;
@@ -11,8 +8,7 @@
 }
 :root.dark .home-v2 { --home-v2-muted: #abb2ae; }
 .home-v2 .home-v2-frame {
-  width: calc(100% - var(--home-v2-inset) * 2);
-  max-width: var(--home-v2-wide);
+  width: var(--page-rail);
   margin-inline: auto;
 }
 .home-v2 .home-v2-hero {
@@ -45,9 +41,6 @@
     inset: -72px auto auto 54%;
     width: 66%;
     aspect-ratio: 1122 / 1402;
-  }
-  .home-v2-shell .hc-header[data-home-v2="true"] {
-    width: min(var(--home-v2-canvas), calc(100% - 96px));
   }
   .home-v2-shell .home-v2-hero__portrait {
     inset-inline-start: calc(50% + min(4%, 50px));
@@ -138,12 +131,10 @@
 .home-v2 .home-v2-section__body--wide { max-width: none; }
 .home-v2-shell .home-v2 .project-copy { max-width: 70ch; }
 @media (max-width: 850px) {
-  .home-v2 { --home-v2-inset: 24px; }
   .home-v2 .home-v2-section { padding-block-start: 82px; }
 }
 @media (max-width: 620px) {
   body:has(> main.home-v2) { min-inline-size: 0; }
-  .home-v2 { --home-v2-inset: 18px; }
   .home-v2 .home-v2-hero--portrait .home-v2-hero__inner {
     --home-v2-mobile-overlap-start: clamp(220px, 69vw, 296px);
     --home-v2-mobile-copy-lift: 44px;
@@ -193,8 +184,7 @@ body:has(.home-v2-shell) { min-inline-size:0; }
 .home-v2 .home-v2-hero { min-block-size:calc(100svh - var(--home-v2-header-reservation)); }
 .home-v2.home-v2-footer .home-footer { width:100%; max-width:none; margin-inline:0; }
 .home-v2.home-v2-footer :is(.footer-columns,.footer-bottom) {
-  width:calc(100% - var(--home-v2-inset) * 2);
-  max-width:var(--home-v2-wide);
+  width:var(--page-rail);
   margin-inline:auto;
 }
 .home-v2 .home-v2-hero .home-v2-hero__down {

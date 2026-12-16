@@ -38,27 +38,40 @@ test('native document transitions stay progressive, bounded, and CSS-only', asyn
   ]);
 
   const noPreference = extractBlock(css, '@media (prefers-reduced-motion: no-preference)');
-  assert.match(noPreference.body, /@view-transition\s*\{\s*navigation:\s*auto;\s*\}/);
-  assert.doesNotMatch(css.replace(noPreference.full, ''), /@view-transition/,
+  const optIn = extractBlock(layout, '@media (prefers-reduced-motion: no-preference)');
+  assert.match(optIn.body, /@view-transition\s*\{\s*navigation:\s*auto;\s*\}/);
+  assert.doesNotMatch(layout.replace(optIn.full, ''), /@view-transition/,
     'reduced-motion users must not be opted into cross-document transitions');
-
-  assert.match(noPreference.body, /\.site-header\s*\{[^}]*view-transition-name:\s*site-header;/s);
-  assert.match(noPreference.body, /\.site-main\s*\{[^}]*view-transition-name:\s*site-main;/s);
+  assert.doesNotMatch(css, /@view-transition/, 'opt in early, not in a deferred asset');
+  for (const route of ['index', 'about/index', 'notes/index', 'projects/index', 'resume/index']) {
+    const html = await readFile('dist/' + route + '.html', 'utf8');
+    const early = html.split(/<(?:link|script)\b/)[0];
+    assert.match(early, /<style[^>]*>[^<]*@view-transition/, route + ' opts in before subresources');
+    assert.match(html, /<header class="hc-header"/);
+  }
+  // The stationary bar must not become its own isolated backdrop root.
+  assert.doesNotMatch(noPreference.body, /site-header/);
+  assert.match(noPreference.body, /\.site-shell\s*\{[^}]*view-transition-name:\s*site-main;/s);
   const transitionNames = [...css.matchAll(/view-transition-name:\s*([\w-]+)/g)].map((match) => match[1]);
-  assert.deepEqual(transitionNames.sort(), ['site-header', 'site-main']);
+  assert.deepEqual(transitionNames.sort(), ['site-main']);
   assert.doesNotMatch(css, /view-transition-name:\s*match-element/);
 
   for (const pseudo of [
     '::view-transition-group(root)',
     '::view-transition-old(root)',
     '::view-transition-new(root)',
-    '::view-transition-group(site-header)',
-    '::view-transition-old(site-header)',
-    '::view-transition-new(site-header)',
     '::view-transition-group(site-main)',
   ]) {
     assert.match(noPreference.body, new RegExp(`${pseudo.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[\\s\\S]*?animation:\\s*none;`));
   }
+
+  // The moving old page must not paint through the incoming clear Home bar.
+  const strip = extractRule(noPreference.body, '::view-transition-group(root)');
+  assert.match(strip, /z-index:\s*1;/);
+  assert.match(strip, /mask-image:\s*linear-gradient\([^;]*var\(--header-frame-height\)[^;]*transparent/);
+  const oldRoot = extractRule(noPreference.body, '::view-transition-old(root)');
+  assert.match(oldRoot, /display:\s*none;/);
+  assert.doesNotMatch(oldRoot, /transform:/);
 
   const oldMain = extractRule(noPreference.body, '::view-transition-old(site-main)');
   const newMain = extractRule(noPreference.body, '::view-transition-new(site-main)');

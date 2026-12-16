@@ -116,9 +116,14 @@ const outlineItems = outline
 
     let activeId = '';
     let frameId = 0;
+    let layoutChanged = true;
+    let anchorLine = 96;
 
     const revealActiveLink = (activeLink) => {
-      if (!(activeLink instanceof HTMLAnchorElement)) {
+      // Only the desktop rail scrolls independently. Never move the document
+      // for a collapsed disclosure, or pull focus away from a reader browsing the rail.
+      const rail = activeLink.closest('.note-sidepane-inner');
+      if (!rail || rail.contains(document.activeElement) || activeLink.closest('details:not([open])')) {
         return;
       }
 
@@ -133,7 +138,7 @@ const outlineItems = outline
     };
 
     const setActiveHeading = (headingId) => {
-      if (headingId === activeId) {
+      if (headingId === activeId && !layoutChanged) {
         return;
       }
 
@@ -162,7 +167,10 @@ const outlineItems = outline
 
     const updateActiveHeading = () => {
       frameId = 0;
-      const activationLine = Math.max(96, window.innerHeight * 0.22);
+      if (layoutChanged) {
+        anchorLine = Number.parseFloat(getComputedStyle(headings[0]).scrollMarginTop) || 96;
+      }
+      const activationLine = Math.max(anchorLine + 1, window.innerHeight * 0.22);
       let currentHeading = headings[0];
 
       for (const heading of headings) {
@@ -174,10 +182,59 @@ const outlineItems = outline
         break;
       }
 
+      // Near the end, an explicit target can stop short of its scroll margin.
+      // Preserve that selection; only infer the last section at the actual page end.
+      const atEnd = window.scrollY > 0 && Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight;
+      if (atEnd) currentHeading = headings[headings.length - 1];
+      const target = location.hash && article.querySelector('h2:target, h3:target');
+      if (target && linksByHeadingId.has(target.id)) {
+        const top = target.getBoundingClientRect().top;
+        if (Math.abs(top - anchorLine) <= 2 || (atEnd && top >= anchorLine - 2 && top < window.innerHeight)) {
+          currentHeading = target;
+        }
+      }
       setActiveHeading(currentHeading.id);
+      layoutChanged = false;
     };
 
-    const requestActiveHeadingUpdate = () => {
+    // Associate only Outline activations with their native history entries.
+    // Do not replace the hash, the browser's scroll restoration, or deep links.
+    const entryFocus = new Map<string, HTMLElement>();
+    const entryKey = () => {
+      const navigation = (window as Window & { navigation?: { currentEntry?: { key: string } } }).navigation;
+      return navigation?.currentEntry?.key ?? location.hash;
+    };
+
+    const restoreOutlineFocus = () => {
+      const target = entryFocus.get(entryKey());
+      if (!target) return;
+      if (target instanceof HTMLAnchorElement) {
+        // Chromium can return rectangles for the hidden contents of closed
+        // details. Restore its summary, or the matching link after rotation.
+        const copies = linksByHeadingId.get(decodeURIComponent(target.hash.slice(1))) ?? [];
+        const visible = copies.map(link => {
+          const details = link.closest('details');
+          return details && !details.open ? details.querySelector('summary') : link;
+        }).find(element => element?.getClientRects().length);
+        if (visible instanceof HTMLAnchorElement) revealActiveLink(visible);
+        visible?.focus({ preventScroll: true });
+        if (visible?.matches('[data-mobile-note-outline] > summary')) {
+          // A long outline collapsed before navigation. The native return
+          // offset can now put its summary behind the fixed glass header.
+          const bounds = visible.getBoundingClientRect();
+          const top = document.querySelector('[data-header]')?.getBoundingClientRect().bottom ?? 0;
+          if (bounds.top < top || bounds.bottom > window.innerHeight) {
+            window.scrollBy({ top: bounds.top - top - 12, behavior: 'instant' });
+          }
+        }
+      } else {
+        target.focus({ preventScroll: true });
+      }
+    };
+
+    const requestActiveHeadingUpdate = (event: Event) => {
+      if (event.type === 'hashchange') restoreOutlineFocus();
+      if (event.type === 'resize') layoutChanged = true;
       if (frameId) {
         return;
       }
@@ -197,6 +254,7 @@ const outlineItems = outline
     });
 
     document.addEventListener('click', (event) => {
+      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       const target = event.target;
 
       if (!(target instanceof Element)) {
@@ -218,8 +276,14 @@ const outlineItems = outline
       }
 
       if (heading instanceof HTMLElement) {
+        const key = entryKey();
+        if (!entryFocus.has(key) || !location.hash) entryFocus.set(key, link);
         heading.tabIndex = -1;
-        window.requestAnimationFrame(() => heading.focus({ preventScroll: true }));
+        window.requestAnimationFrame(() => {
+          if (location.hash !== link.hash) return;
+          entryFocus.set(entryKey(), heading);
+          heading.focus({ preventScroll: true });
+        });
       }
     });
   };

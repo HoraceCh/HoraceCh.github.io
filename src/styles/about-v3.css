@@ -1,37 +1,352 @@
-/* Approved HC-240 R2 About presentation; shared shell and tokens remain unchanged. */
-.site-main:has(> .about-page) { padding-top: 40px; }
-.about-page { max-width: 760px; color: var(--text); }
-.about-page p { color: var(--text); }
-.about-page h1 {
-  max-width: 24ch;
+/* About proof only. Local Latin cuts from Google Fonts; notices in /fonts/about/.
+   The rest of the site retains its own identity, reading and navigation roles. */
+@font-face {
+  font-family: "About Serif";
+  src: url("/fonts/about/sourceserif4.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "About Hand";
+  src: url("/fonts/about/caveat.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "About Sans";
+  src: url("/fonts/about/outfit-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "About Sans";
+  src: url("/fonts/about/outfit-500.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+
+.site-main:has(> .about-page) {
+  container: about-layout / inline-size;
+  padding-block: clamp(1.5rem, 3.2vw, 3.75rem) clamp(2.5rem, 5vw, 5rem);
+}
+.about-page {
+  --about-sans: "About Sans", var(--zh-sans);
+  --about-ink: #142237;
+  --about-body: #2b384a;
+  --about-muted: #52637b;
+  --about-link: #155ab6;
+  --about-date: #116961;
+  --about-rule: #c44c25;
+  --about-divider: color-mix(in srgb, var(--about-ink) 16%, transparent);
+  --about-shelf: color-mix(in srgb, var(--about-ink) 4%, var(--bg));
+  /* A single side-space curve, independent of the one/two-rail crossover. */
+  --about-gutter-inset: clamp(0px, calc(7cqi - 1.05rem), 1.5rem);
+  --about-step: clamp(1.75rem, 3.35cqi, 2.75rem);
+  --about-offset: calc(var(--header-frame-height, 90px) + .75rem);
+  display: grid;
+  grid-template-columns: clamp(12rem, 23cqi, 16.25rem) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  column-gap: clamp(2rem, 6cqi, 5.75rem);
+  align-items: start;
+  inline-size: min(70rem, calc(100% - 2 * var(--about-gutter-inset)));
+  margin-inline: auto;
+  color: var(--about-ink);
+  font: 400 1rem/1.65 var(--about-sans);
   overflow-wrap: anywhere;
-  margin: 0 0 18px;
-  font-size: clamp(2rem, 3.2vw, 2.65rem);
-  line-height: 1.15;
+}
+:root.dark .about-page {
+  --about-ink: #edf3fd;
+  --about-body: #ced8e6;
+  --about-muted: #a7b7cc;
+  --about-link: #86bcff;
+  --about-date: #75d7c8;
+  --about-rule: #ff986c;
+}
+.about-page :is(h1, h2, h3, p, ul) { margin: 0; }
+.about-page a:focus-visible { outline: 2px solid var(--about-link); outline-offset: 3px; }
+/* Beat the generic fixed-header offset only where the compact local bar overlays content. */
+.about-page .about-reading :is(h2[id], a) { scroll-margin-top: var(--about-offset); }
+.about-page:not(:has(.about-index [aria-current])) .about-section__heading:target {
+  text-decoration: underline;
+  text-decoration-color: var(--about-rule);
+  text-underline-offset: .175em;
+}
+
+/* The left rail owns identity and immediate actions. The reading measure is independent. */
+.about-portrait { grid-area: 1 / 1; }
+.about-portrait .home-v2-hero__portrait { inline-size: min(100%, 15.25rem); }
+.about-portrait picture, .about-portrait img { display: block; inline-size: 100%; block-size: auto; }
+.about-page .about-portrait .home-v2-hero .about-identity {
+  margin-block-start: .75rem;
+  font: 600 clamp(1.75rem, 3.3cqi, 2.375rem)/1.1 "About Serif", Georgia, serif;
   letter-spacing: -.035em;
+  text-wrap: balance;
 }
-.about-page .kicker {
-  margin: 0 0 18px;
-  color: var(--muted);
-  font: 12px/1.5 var(--mono);
-  letter-spacing: .06em;
-  text-transform: uppercase;
+.about-identity span { white-space: nowrap; }
+.about-page .home-v2-hero__lead {
+  margin-block-start: .375rem;
+  font: 500 clamp(.95rem, 1.55cqi, 1.0625rem)/1.35 var(--about-sans);
+  color: var(--about-muted);
 }
-.about-page .intro { max-width: 64ch; margin-bottom: 24px; font-size: 18px; line-height: 1.65; }
-.about-page .biography { max-width: 68ch; }
-.about-page .biography p { margin-bottom: 22px; line-height: 1.75; }
-.about-page a { color: var(--text); overflow-wrap: anywhere; scroll-margin-bottom: 24px; transition: none; }
-.about-page a:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
-.about-page .context-links { display: flex; flex-wrap: wrap; gap: 12px 22px; margin: 24px 0; }
-.about-page .context-links a { line-height: 1.65; }
-.about-page .closing { border-top: 1px solid var(--line); padding-top: 24px; margin-top: 20px; }
-@media (max-width: 700px) {
-  .site-main:has(> .about-page) { padding-top: 32px; }
-  .about-page h1 { font-size: 32px; letter-spacing: -.025em; }
-  .about-page .intro { font-size: 17px; }
-  .about-page .context-links { display: grid; gap: 12px; }
+.about-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .5rem;
+  margin-block-start: 1.125rem;
+}
+.about-actions a {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: .375rem;
+  min-block-size: max(44px, 2.75rem);
+  padding-inline: .25rem;
+  border: 1px solid var(--about-divider);
+  border-radius: 8px;
+  font: 500 .9rem/1.3 var(--about-sans);
+  text-decoration: none;
+}
+.about-actions a:first-child {
+  background: var(--surface);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--about-ink) 5%, transparent);
+}
+.about-actions svg { flex: none; color: var(--about-muted); }
+.about-actions a:is(:hover,:focus-visible) { background: var(--about-shelf); color: var(--about-link); }
+
+/* Chapter spine on the left; a pinned reading strip below the portrait on phones.
+   Both are the same native fragment links, even before any enhancement loads. */
+.about-index {
+  display: grid;
+  grid-area: 2 / 1;
+  position: sticky;
+  top: var(--header-frame-height, 90px);
+  margin-block-start: clamp(1.25rem, 2.7cqi, 2.25rem);
+  isolation: isolate;
+}
+.about-index::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 .5rem;
+  inline-size: 1px;
+  background: var(--about-divider);
+}
+.about-index a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-inline-size: 0;
+  min-block-size: max(44px, 2.75rem);
+  padding-inline-start: 2rem;
+  font: 500 .925rem/1.3 var(--about-sans);
+  color: var(--about-muted);
+  text-decoration: none;
+  border-radius: 8px;
+}
+.about-index a::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: calc(.5rem - 2px);
+  inline-size: 5px;
+  block-size: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.about-index a:is(:hover, :focus-visible) { color: var(--about-link); }
+.about-index a[aria-current] { color: var(--about-ink); background: var(--about-shelf); }
+.about-index a[aria-current]::before {
+  inset-inline-start: 0;
+  inline-size: 1.125rem;
+  block-size: 3px;
+  border-radius: 2px;
+  background: var(--about-rule);
+}
+.about-reading {
+  grid-area: 1 / 2 / 3;
+  min-inline-size: 0;
+  container: about-reading / inline-size;
+}
+.about-section + .about-section { margin-block-start: var(--about-step); }
+.about-page .about-section__heading {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  margin-block-end: 1rem;
+  color: var(--about-ink);
+  font: 700 clamp(1.75rem, 5.5cqi, 2rem)/1.12 "About Hand", var(--about-sans);
+  letter-spacing: 0;
+}
+.about-section__heading::before {
+  content: "";
+  flex: none;
+  width: clamp(1.25rem, 5cqi, 2rem);
+  height: 2px;
+  background: var(--about-rule);
+}
+.about-page .about-overview :is(.intro, .biography p) {
+  max-inline-size: min(74ch, 43rem);
+  color: var(--about-body);
+  font: 400 1rem/1.7 var(--about-sans);
+  text-wrap: pretty;
+}
+.about-overview .biography, .about-overview .biography p + p { margin-block-start: .625rem; }
+.about-overview strong { font-weight: 500; color: var(--about-ink); }
+.about-overview a {
+  color: var(--about-link);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 38%, transparent);
+  text-underline-offset: .18em;
+}
+.about-overview a:is(:hover,:focus-visible) { text-decoration-color: currentColor; }
+
+/* Both CV rows share the logo column, type baseline and date edge. */
+.about-education, .about-experience__entry {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr) max-content;
+  gap: .25rem clamp(1rem, 3.5cqi, 1.75rem);
+  align-items: center;
+  padding-block: 1.125rem;
+  border-block: 1px solid var(--about-divider);
+}
+.about-page h3 {
+  font: 500 1.0625rem/1.4 var(--about-sans);
+  letter-spacing: -.01em;
+  color: var(--about-ink);
+}
+.about-page :is(.about-education, .about-experience) p {
+  font-size: .9rem;
+  line-height: 1.5;
+  color: var(--about-muted);
+}
+.about-education__mark {
+  display: block;
+  justify-self: center;
+  align-self: center;
+  inline-size: 90%;
+  aspect-ratio: 1;
+  background: url("/images/about/cup-emblem-blue.gif") no-repeat center / contain;
+}
+:root.dark .about-education__mark { background-image: url("/images/about/cup-emblem-white.gif"); }
+.about-education > div, .about-experience__body { display: grid; gap: .18rem; }
+.about-education__body a { color: var(--about-link); text-decoration: none; }
+.about-education__body a:is(:hover, :focus-visible) { text-decoration: underline; }
+.about-education__dates { text-align: end; }
+.about-education__expected { display: block; color: var(--about-muted); font-size: .875em; }
+.about-experience__list { padding: 0; list-style: none; }
+.about-experience__mark {
+  display: grid;
+  align-items: center;
+  justify-self: center;
+  width: 90%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  mix-blend-mode: multiply;
+}
+.about-experience__mark img {
+  display: block;
+  inline-size: 144%;
+  max-inline-size: none;
+  block-size: auto;
+  margin-inline-start: -22%;
+  margin-block: -22%;
+}
+:root.dark .about-experience__mark { filter: invert(1); mix-blend-mode: screen; }
+.about-page .about-experience__body h3 { letter-spacing: 0; text-wrap: pretty; }
+.about-experience__school { font-size: .92em; font-weight: 400; color: var(--about-muted); }
+.about-page .about-experience .about-experience__team { color: var(--about-body); }
+.about-page :is(.about-education__dates, .about-experience .about-experience__dates) {
+  color: var(--about-date);
+  font-size: .875rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .025em;
+}
+.about-page .about-elsewhere .about-section__heading { margin-block-end: .375rem; }
+.about-elsewhere .index-jumps { gap: .25rem 2rem; }
+.about-page .about-elsewhere .index-jumps :is(a, svg) { color: var(--about-link); }
+.about-page .about-elsewhere .index-jumps a { font: 500 1rem/1.4 var(--about-sans); }
+
+@container about-reading (max-width: 38rem) {
+  .about-education, .about-experience__entry {
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    column-gap: .875rem;
+    padding-block: .9375rem;
+  }
+  .about-experience__dates, .about-education__dates { grid-column: 2; }
+  .about-education__dates { text-align: start; }
+  .about-education__expected { display: inline; }
+  .about-experience__separator { display: none; }
+  .about-experience__school { display: block; margin-block-start: .15rem; }
+  .about-page h3 { font-size: 1rem; }
+}
+@container about-layout (max-width: 43rem) {
+  .about-page {
+    display: block;
+    --about-offset: calc(var(--header-frame-height, 90px) + 4.5rem);
+  }
+  .about-portrait .home-v2-hero__inner {
+    display: grid;
+    align-items: center;
+    grid-template-columns: clamp(4.5rem, 30cqi, 9.25rem) minmax(0, 1fr);
+    column-gap: clamp(.875rem, 4cqi, 1.5rem);
+  }
+  .about-page .about-portrait .home-v2-hero .about-identity {
+    font-size: clamp(1.6rem, 9.2cqi, 2.375rem);
+    margin-block: 0;
+  }
+  .about-actions { margin-block-start: .75rem; }
+  .about-index {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    z-index: 2;
+    margin-block: 1.25rem var(--about-step);
+    padding: .25rem;
+    background: var(--about-shelf);
+    border: 1px solid var(--about-divider);
+    border-radius: 8px;
+  }
+  .about-index::before, .about-index a::before { display: none; }
+  .about-index a {
+    padding-inline: .125rem;
+    justify-content: center;
+    text-align: center;
+    font-size: clamp(.8rem, 3.85cqi, .925rem);
+    border-radius: 6px;
+  }
+  .about-index a[aria-current] {
+    background: color-mix(in srgb, var(--surface) 93%, var(--about-ink));
+    box-shadow: 0 1px 4px color-mix(in srgb, var(--about-ink) 12%, transparent);
+  }
+  :root:not(.dark) .about-index a[aria-current] {
+    background: var(--surface);
+  }
+  .about-index a[aria-current]::before {
+    display: block;
+    inset: auto auto 4px;
+    height: 2px;
+  }
+}
+@container about-layout (max-width: 21rem) {
+  .about-actions svg { display: none; }
+  .about-index a { font-size: .775rem; }
+}
+@container about-layout (max-width: 17rem) {
+  .about-portrait .home-v2-hero__inner, .about-education, .about-experience__entry { display: block; }
+  .about-portrait .home-v2-hero__portrait, .about-education__mark, .about-experience__mark { width: 4.5rem; margin-bottom: .625rem; }
+  .about-actions, .about-index { grid-template-columns: repeat(auto-fit, minmax(min(100%, 5rem), 1fr)); }
+  .about-index { position: static; }
+  .about-page { --about-offset: calc(var(--header-frame-height, 90px) + .75rem); }
+}
+@media (max-height: 30rem), (scripting: none), print {
+  .about-index { position: static; }
+  .about-page { --about-offset: calc(var(--header-frame-height, 90px) + .75rem); }
 }
 @media (forced-colors: active) {
-  .about-page a { color: LinkText; }
+  .about-page a { color: LinkText; text-decoration-color: LinkText; }
   .about-page a:focus-visible { outline-color: Highlight; }
+  .about-index a[aria-current] { outline: 1px solid Highlight; text-decoration: underline; }
+}
+@media print {
+  .about-index { display: none; }
+  :root.dark .about-education__mark { background-image: url("/images/about/cup-emblem-blue.gif"); }
+  .about-experience__mark, :root.dark .about-experience__mark { filter: none; mix-blend-mode: normal; }
 }

@@ -1,0 +1,112 @@
+/* Keep the collection list and the short reading selection in the same view.
+   This browse surface is independent of the article's protected prose measure. */
+.notes-discovery .notes-hero { padding-block: 0 1.25rem; max-width: none; }
+.notes-discovery .notes-hero h1 { margin-bottom: .7rem; }
+.notes-discovery .notes-hero .lead {
+  color: var(--plot-body);
+  font: 1.0625rem/1.55 var(--portfolio-copy);
+  margin-bottom: .5rem;
+}
+.notes-discovery h2 {
+  font: 625 clamp(1.45rem, 2.4vw, 1.875rem)/1.18 var(--portfolio-display);
+  letter-spacing: -.032em;
+  margin-bottom: 1.1rem;
+}
+.notes-discovery .section { padding-block: 2rem; }
+.notes-shelves {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  column-gap: clamp(2rem, 5vw, 4.75rem);
+  padding-block: 1.75rem;
+  border-top: 1px solid var(--line);
+}
+.notes-shelves .section.notes-module-overview { padding: 0; border: none; }
+.notes-shelves .reading-entrances { margin-top: 1.6rem; }
+.collection-ledger {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+.collection-ledger li {
+  display: flex;
+  align-items: baseline;
+  position: relative;
+  min-width: 0;
+  border-bottom: 1px solid var(--line);
+}
+.collection-ledger a,
+.collection-map-link { color: var(--text); text-decoration: none; }
+.collection-ledger-link {
+  flex: 1 1 0;
+  min-inline-size: 0;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: baseline;
+  gap: .25rem 1rem;
+  padding-block: .88rem;
+}
+.collection-ledger-link strong {
+  overflow-wrap: anywhere;
+  font: 610 1.07rem/1.35 var(--portfolio-display);
+}
+.collection-ledger-link :is(span,time) {
+  font: 400 .78rem/1.5 var(--portfolio-mono);
+  color: var(--plot-body);
+  text-align: end;
+}
+.collection-ledger-link time { display: none; }
+.collection-index-link,
+.collection-map-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: .45rem;
+  font: 600 .92rem/1.5 var(--portfolio-copy);
+}
+.collection-index-link { margin-inline-start: .75rem; }
+.collection-map-link { margin-top: .5rem; }
+.collection-ledger-link:is(:hover,:focus-visible) strong,
+.collection-index-link, .collection-map-link:is(:hover,:focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.notes-discovery .module-directory-list a { padding-inline: .25rem; min-height: 54px; }
+.notes-discovery .module-directory-list a::before { content: none; }
+.notes-discovery .module-directory-list strong { font: 620 1.05rem/1.4 var(--portfolio-display); }
+.notes-discovery .module-directory-list small,
+.notes-discovery .module-directory-count,
+.notes-discovery .notes-browse-links small {
+  font: 400 .78rem/1.5 var(--portfolio-mono);
+  color: var(--plot-body);
+}
+.notes-discovery .compact-note-list { gap: 0; }
+.notes-discovery .compact-note {
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding-inline: .25rem;
+  background: none;
+}
+.notes-discovery .compact-note:is(:hover,:focus-visible) span { text-decoration: underline; }
+.notes-discovery .compact-note small { color: var(--plot-body); }
+@media (min-width: 721px) {
+  .notes-discovery .module-directory-list { grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 3rem; }
+}
+@media (min-width: 861px) {
+  .notes-shelves:has(.reading-entrances) { grid-template-columns: minmax(0,1.35fr) minmax(0,1fr); }
+  .notes-shelves .reading-entrances { margin-top: 0; }
+}
+@media (min-width: 1030px) {
+  .collection-ledger li { display: grid; grid-template-columns: minmax(0,1fr) 4rem; }
+  .collection-ledger-link { grid-template-columns: minmax(0,1fr) auto 5rem; }
+  .collection-ledger-link time { display: block; }
+  .collection-index-link { justify-self: end; }
+}
+@media (max-width: 500px) {
+  .notes-discovery .notes-hero { padding-bottom: .65rem; }
+  .notes-shelves, .notes-discovery > .section { padding-block: 1.4rem; }
+  .notes-discovery .notes-hero .lead { font-size: 1rem; }
+  .collection-ledger-link { gap: 8px; }
+}

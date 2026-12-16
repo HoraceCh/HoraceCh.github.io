@@ -1,8 +1,8 @@
 ---
-import BrowsePills from '../../../components/BrowsePills.astro';
+import IndexJumps from '../../../components/IndexJumps.astro';
+import '../../../styles/module-browse.css';
 import Layout from '../../../layouts/Layout.astro';
 import NoteList from '../../../components/NoteList.astro';
-import NoteModuleTree from '../../../components/NoteModuleTree.astro';
 import SectionHeading from '../../../components/SectionHeading.astro';
 import {
   buildNoteModuleTree,
@@ -28,11 +28,10 @@ export async function getStaticPaths() {
 const { node } = Astro.props as { node: NoteModuleNode };
 const descendantNodes = flattenNoteModuleTree([node]);
 const ordinaryNotes = sortNotesForHierarchy(descendantNodes.flatMap((moduleNode) => moduleNode.notes));
-const childModuleItems = node.childModules.map((child) => ({
-  label: child.title,
+const childModuleItems = descendantNodes.slice(1).map((child) => ({
+  label: child.segments.slice(node.segments.length).join(' / '),
   href: child.href,
   count: child.ordinaryNoteCount,
-  description: child.indexNote?.data.publicSummary,
 }));
 const breadcrumbs = [
   { label: 'Notes', href: '/notes/' },
@@ -60,61 +59,20 @@ const description =
         }
       </ol>
     </nav>
-    <p class="eyebrow">{node.segments.length === 1 ? 'Notes / Collection' : 'Notes / Module'}</p>
     <h1>{node.title}</h1>
-    <p class="lead">{description}</p>
-    <p>
-      {node.ordinaryNoteCount} ordinary note{node.ordinaryNoteCount === 1 ? '' : 's'} and {node.indexNoteCount}{' '}
-      index note{node.indexNoteCount === 1 ? '' : 's'} in this branch.
-    </p>
+    {node.indexNote && (
+      <>
+        <p class="lead">{node.indexNote.data.publicSummary}</p>
+        <a class="module-index-note" href={noteHref(node.indexNote)}>
+          Read index: {node.indexNote.data.title} <span aria-hidden="true">→</span>
+        </a>
+      </>
+    )}
+    <IndexJumps label="Browse modules" links={childModuleItems} />
   </section>
 
-  {
-    node.indexNote && (
-      <section class="section module-index-callout" aria-labelledby="module-index-title">
-        <SectionHeading
-          id="module-index-title"
-          eyebrow="Entrance"
-          title="Index Note"
-          description="The readable index note for this branch stays at its flat canonical URL."
-        />
-        <article class="module-summary-card">
-          <h3><a href={noteHref(node.indexNote)}>{node.indexNote.data.title}</a></h3>
-          <p>{node.indexNote.data.publicSummary}</p>
-          <p class="meta">{node.indexNote.data.noteRole}</p>
-        </article>
-      </section>
-    )
-  }
-
-  {
-    node.childModules.length > 0 && (
-      <section class="section">
-        <SectionHeading
-          eyebrow="Modules"
-          title="Child Modules"
-          description="Nested module entrances under this branch."
-        />
-        <NoteModuleTree nodes={node.childModules} />
-      </section>
-    )
-  }
-
-  <section class="section">
-    <SectionHeading
-      eyebrow="Notes"
-      title={node.segments.length === 1 ? `Notes in ${node.title}` : 'Notes in This Module'}
-      description="Ordinary notes link to their unchanged flat note URLs."
-    />
-    <NoteList notes={ordinaryNotes} emptyMessage="No ordinary notes are published in this branch yet." />
+  <section class="section module-entries" data-local-sequence={!node.childModules.length ? 'true' : undefined}>
+    <SectionHeading title={`${ordinaryNotes.length} note${ordinaryNotes.length === 1 ? '' : 's'}`} />
+    <NoteList notes={ordinaryNotes} emptyMessage="No individual notes are published in this branch yet." />
   </section>
-
-  {
-    childModuleItems.length > 0 && (
-      <section class="section browse-section">
-        <SectionHeading eyebrow="Browse" title="Module Links" />
-        <BrowsePills label="Child modules" items={childModuleItems} />
-      </section>
-    )
-  }
 </Layout>

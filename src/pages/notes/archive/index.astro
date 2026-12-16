@@ -1,5 +1,6 @@
 ---
 import Layout from '../../../layouts/Layout.astro';
+import ArchiveTools from '../../../components/notes/ArchiveTools.astro';
 import NoteList from '../../../components/NoteList.astro';
 import SectionHeading from '../../../components/SectionHeading.astro';
 import {
@@ -23,18 +24,17 @@ const hierarchyIndexNotes = sortNotesForHierarchy(publicBrowseNotes.filter(isNot
 <Layout title="Notes Archive" description="Complete static index of public individual notes and hierarchy index notes.">
   <section class="article filter-hero notes-browse-hero notes-archive-hero">
     <p class="back-link"><a href="/notes/">Back to Notes</a></p>
-    <p class="eyebrow">Notes / Archive</p>
     <h1 class="type-index-heading">Notes Archive</h1>
-    <p class="lead">A complete static index of public individual notes, separated from the main discovery path.</p>
     <p>{ordinaryNotes.length} public individual note{ordinaryNotes.length === 1 ? '' : 's'}.</p>
   </section>
   <section class="section notes-archive-section">
-    <SectionHeading eyebrow="Archive" title="Individual Notes" description="Grouped by category, then ordered by explicit sequence and title." />
+    {ordinaryNotes.length > 0 && <ArchiveTools />}
+    <SectionHeading title="Individual Notes" />
     <NoteList notes={ordinaryNotes} variant="archive" emptyMessage="No public individual notes yet." />
   </section>
   {hierarchyIndexNotes.length > 0 && (
     <section class="section" aria-labelledby="module-index-list-title">
-      <SectionHeading id="module-index-list-title" eyebrow="Indexes" title="Collection and Module Index Notes" description="Readable index documents remain at their canonical flat note URLs." />
+      <SectionHeading id="module-index-list-title" title="Collection and module indexes" />
       <div class="compact-note-list">
         {hierarchyIndexNotes.map((note) => (
           <a class="compact-note compact-note-muted" href={noteHref(note)}>

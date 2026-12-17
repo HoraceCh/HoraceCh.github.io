@@ -9,6 +9,7 @@ This is a deterministic discovery view generated from canonical event files. It 
 
 | Event ID | Occurred | Kind | Category | Status | Risk | Summary |
 | --- | --- | --- | --- | --- | --- | --- |
+| [WEB-20261217-0001](events/WEB-20261217-0001.md) | 2026-12-17T16:50:05.904Z | change | content-publication | completed | medium | Establish the managed Project v1 producer contract and preserve duplicate slugs for validation. |
 | [WEB-20261216-0022](events/WEB-20261216-0022.md) | 2026-12-16T08:02:03.917Z | operation | deployment-release | completed | low | 整体审查 #44 候选版本，确认 WEB-20261216-0020 所列校徽的公开展示前置条件。 |
 | [WEB-20261216-0021](events/WEB-20261216-0021.md) | 2026-12-16T07:56:26.244Z | change | site-structure | completed | low | About 与 Notes 正文自适应横向留白 |
 | [WEB-20261216-0020](events/WEB-20261216-0020.md) | 2026-12-16T07:39:24.468Z | change | site-structure | completed | low | About：补全中国石油大学（北京）本科教育经历及官方校徽预览 |

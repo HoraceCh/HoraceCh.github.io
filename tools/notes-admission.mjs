@@ -1,7 +1,9 @@
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { hash, randomUUID, verify } from 'node:crypto';
-import { lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync } from 'node:fs';
+import { lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, relative, isAbsolute } from 'node:path';
+import { dirname, join, relative, isAbsolute } from 'node:path';
 import { parseDocument } from 'yaml';
 import { createNotePublicationModel, parseNotePublicationOverrides } from '../src/utils/notePublication.ts';
 
@@ -141,7 +143,7 @@ function inspect(base, candidate, { revision, inventoryDigest }, nonce) {
   return { subject, inventory: after.inventory, slugs: current.slugs, changes };
 }
 
-function checkDecision(batch, publicKey, readDecision) {
+function checkDecision(batch, publicKey, readDecision, validationDigest) {
   const { payload, signature } = readDecision();
   requireSafe(publicKey.type === 'public' && publicKey.asymmetricKeyType === 'ed25519'
     && typeof payload === 'string' && verify(null, Buffer.from(payload), publicKey, signature));
@@ -149,7 +151,7 @@ function checkDecision(batch, publicKey, readDecision) {
   const { identities, validation, approval, plannedChanges } = decision;
   requireSafe(decision.complete === true && Array.isArray(plannedChanges)
     && digest(plannedChanges) === digest(batch.changes.map(item => item.path)));
-  requireSafe(decision.subject === digest(batch.subject) && validation.result === 'pass'
+  requireSafe(decision.subject === digest(batch.subject) && validation.result === 'pass' && validation.digest === validationDigest
     && typeof validation.digest === 'string' && /^[a-f0-9]{64}$/.test(validation.digest) && !/^0+$/.test(validation.digest));
   requireSafe(Array.isArray(identities) && identities.length === batch.slugs.length);
   const seen = new Set();
@@ -174,6 +176,7 @@ export async function withPrivateNotesStage({ publicKey, readHead, readDecision 
   });
   let active = true;
   let armed = false;
+  let reviewed;
   const base = join(root, 'base');
   const candidate = join(root, 'candidate');
   const nonce = randomUUID();
@@ -188,19 +191,24 @@ export async function withPrivateNotesStage({ publicKey, readHead, readDecision 
       base, candidate,
       review: () => guarded(() => {
         const batch = capture();
-        return { ...batch.subject, subject: digest(batch.subject), inventory: batch.inventory,
+        const subject = digest(batch.subject);
+        reviewed ??= subject;
+        requireSafe(subject === reviewed);
+        return { ...batch.subject, subject, inventory: batch.inventory,
           slugs: batch.slugs, changes: batch.changes.map(item => item.path) };
       }),
-      arm: () => guarded(() => {
+      arm: validationDigest => guarded(() => {
         requireSafe(!armed);
         armed = true;
-        const approved = checkDecision(capture(), publicKey, readDecision);
+        const initial = capture();
+        requireSafe(digest(initial.subject) === reviewed);
+        const approved = checkDecision(initial, publicKey, readDecision, validationDigest);
         let used = false;
         return handoff => guarded(() => {
           requireSafe(!used);
           used = true;
           const batch = capture();
-          requireSafe(checkDecision(batch, publicKey, readDecision).digest === approved.digest);
+          requireSafe(checkDecision(batch, publicKey, readDecision, validationDigest).digest === approved.digest);
           const head = readHead();
           requireSafe(head.revision === batch.subject.revision && head.inventoryDigest === batch.subject.base
             && approved.expiresAt > Date.now());
@@ -215,4 +223,56 @@ export async function withPrivateNotesStage({ publicKey, readHead, readDecision 
     active = false;
     guarded(() => rmSync(root, { recursive: true, force: true }));
   }
+}
+
+// Accept captured bytes only. Never traverse a host-provided directory or
+// follow an attachment outside the private input tree.
+function materialize(root, files) {
+  requireSafe(files instanceof Map && files.size > 0);
+  for (const [path, bytes] of files) {
+    requireSafe(typeof path === 'string' && Buffer.isBuffer(bytes));
+    for (const part of path.split('/')) {
+      requireSafe(part && !/[\\:*?"<>|\x00-\x1f]|[. ]$/.test(part)
+        && !/^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(part));
+    }
+    const file = join(root, path);
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, bytes, { flag: 'wx' });
+  }
+}
+
+// Rehearsal only. No remote client, publish switch or caller-supplied writer.
+export async function rehearseNotesSync(host) {
+  return withPrivateNotesStage(host, async ({ base, candidate, review, arm }) => {
+    const { revision, inventoryDigest } = host.readHead();
+    const { sourceDigest, candidateDigest } = host.plan;
+    const input = join(dirname(base), 'input');
+    materialize(base, host.baseFiles);
+    const before = snapshot(base);
+    requireSafe(before.digest === inventoryDigest);
+    ownership(before.files);
+    materialize(candidate, before.files);
+    materialize(input, host.sourceFiles);
+    requireSafe(snapshot(input).digest === sourceDigest);
+
+    const script = fileURLToPath(new URL('./sync-obsidian-notes.mjs', import.meta.url));
+    for (const dry of [true, false]) {
+      execFileSync(process.execPath, [script, '--strict', '--complete-batch', '--source', input,
+        ...(dry ? ['--dry-run'] : [])], {
+        cwd: candidate, stdio: 'pipe', windowsHide: true,
+        env: { SystemRoot: process.env.SystemRoot },
+      });
+      requireSafe(snapshot(input).digest === sourceDigest);
+      if (dry) requireSafe(snapshot(candidate).digest === before.digest);
+    }
+
+    const batch = review();
+    requireSafe(batch.revision === revision && batch.base === inventoryDigest && batch.candidate === candidateDigest);
+    const { passed, evidence } = await host.validate(candidate, batch.subject);
+    requireSafe(passed === true && Buffer.isBuffer(evidence) && evidence.length > 0);
+    const validationDigest = digest({ subject: batch.subject, sourceDigest, evidence: sha(evidence) });
+    await host.requestReview({ ...batch, sourceDigest, validationDigest });
+    const send = arm(validationDigest);
+    return send(({ changes }) => ({ simulated: true, files: changes.length, validationDigest }));
+  });
 }

@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { gunzipSync } from 'node:zlib';
-import { withPrivateNotesStage } from '../../tools/notes-admission.mjs';
+import { rehearseNotesSync, withPrivateNotesStage } from '../../tools/notes-admission.mjs';
 
 const policy = 'src/data/note-publication-overrides.json';
 const manifest = 'astro-public/notes-assets/.obsidian-notes-sync-manifest.json';
@@ -86,7 +86,8 @@ async function stage(fixture, action) {
       };
       state.receipt = signed(decision);
       const provider = batch => { state.writes++; state.batch = batch; };
-      await action({ ...api, state, decision, review, inspect: api.review, provider });
+      const validationDigest = decision.validation.digest;
+      await action({ ...api, arm: () => api.arm(validationDigest), state, decision, review, inspect: api.review, provider });
     } catch (error) {
       failure = error;
     }
@@ -187,6 +188,7 @@ test('unsafe candidates and invalidated reviews produce zero simulated writes', 
     'wrong subject': d => { d.subject = sha('another batch'); },
     'already expired': d => { d.approval.expiresAt = Date.now() - 1000; },
     'denied before review': d => { d.approval.decision = 'deny'; },
+    'different valid signed validation digest': d => { d.validation.digest = sha('other validation'); },
     'failed validation': d => { d.validation.result = 'fail'; },
     'no human approval': d => { delete d.approval; },
   })) {
@@ -323,4 +325,59 @@ test('base mutation, review replay and a different signing key cannot authorize 
     if (released) assert.throws(() => released(() => { state.writes++; }), denied);
     assert.equal(state.writes, 0);
   }
+});
+
+test('private rehearsal binds the complete sync plan, validation and live review', async t => {
+  const f = fixture(t);
+  const collect = (dir, paths) => new Map(paths.sort().map(path => [path, readFileSync(join(dir, path))]));
+  const inventory = files => sha(JSON.stringify([...files].map(([path, bytes]) => [path, sha(bytes)])));
+  const paths = [asset, manifest, note, sealed, manual, policy];
+  const baseFiles = collect(f.before, paths);
+  const sourceFiles = collect(join(f.root, 'input'), ['open.md', 'sealed.md', 'proof.svg']);
+  const head = { revision: '1'.repeat(40), inventoryDigest: inventory(baseFiles) };
+  const plan = { sourceDigest: inventory(sourceFiles), candidateDigest: inventory(collect(f.after, paths)) };
+  let receipt;
+  let reviews = 0;
+  let stagePath;
+  const host = {
+    publicKey, baseFiles, sourceFiles, plan, readHead: () => head, readDecision: () => receipt,
+    validate(candidate) {
+      stagePath = candidate;
+      const projection = buildProjection(f.root, candidate);
+      const passed = [projection.html, projection.index].every(s => s.includes(positive) && !s.includes(canary))
+        && projection.asset === read(join(f.after, asset));
+      return { passed, evidence: Buffer.from(JSON.stringify(projection)) };
+    },
+    requestReview(batch) {
+      reviews++;
+      receipt = signed({
+        subject: batch.subject, complete: true, plannedChanges: [asset, note],
+        identities: batch.slugs.map(slug => {
+          const instance = randomBytes(32).toString('hex');
+          return { slug, baseId: instance, candidateId: instance, continuous: true };
+        }),
+        validation: { result: 'pass', digest: batch.validationDigest },
+        approval: { reviewer: 'synthetic-owner', decision: 'approve', expiresAt: Date.now() + 60000 },
+      });
+    },
+  };
+  const result = await rehearseNotesSync(host);
+  assert.equal(result.simulated, true);
+  assert.equal(result.files, 2);
+  assert.equal(result.validationDigest, JSON.parse(receipt.payload).validation.digest);
+  assert.equal(existsSync(stagePath), false);
+  const skipped = new Map(sourceFiles).set('withheld.md', Buffer.from('---\npublish: false\n---\n' + canary));
+  for (const change of [
+    { baseFiles: new Map(baseFiles).set(asset, Buffer.from('changed')) },
+    { sourceFiles: new Map(sourceFiles).set('../outside', Buffer.from(canary)) },
+    { sourceFiles: skipped, plan: { ...plan, sourceDigest: inventory(skipped) } },
+    { plan: { ...plan, candidateDigest: sha('different') } },
+    { validate: () => ({ passed: false, evidence: Buffer.from('failed') }) },
+  ]) await assert.rejects(rehearseNotesSync({ ...host, ...change }), denied);
+  assert.equal(reviews, 1);
+  await assert.rejects(rehearseNotesSync({
+    ...host, validate: () => ({ passed: true, evidence: Buffer.from('other') }),
+    requestReview(batch) { host.requestReview({ ...batch, validationDigest: result.validationDigest }); },
+  }), denied);
+  assert.equal(reviews, 2);
 });

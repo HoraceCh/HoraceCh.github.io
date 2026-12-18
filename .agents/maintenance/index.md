@@ -9,6 +9,7 @@ This is a deterministic discovery view generated from canonical event files. It 
 
 | Event ID | Occurred | Kind | Category | Status | Risk | Summary |
 | --- | --- | --- | --- | --- | --- | --- |
+| [WEB-20261218-0002](events/WEB-20261218-0002.md) | 2026-12-18T08:23:43.064Z | change | content-publication | completed | high | Bind private Notes rehearsal to real strict sync and independently computed validation evidence. |
 | [WEB-20261218-0001](events/WEB-20261218-0001.md) | 2026-12-18T02:26:07.911Z | change | content-publication | completed | high | Add a private Notes admission gate and synthetic pre-upload checks while keeping delivery frozen. |
 | [WEB-20261217-0001](events/WEB-20261217-0001.md) | 2026-12-17T16:50:05.904Z | change | content-publication | completed | medium | Establish the managed Project v1 producer contract and preserve duplicate slugs for validation. |
 | [WEB-20261216-0022](events/WEB-20261216-0022.md) | 2026-12-16T08:02:03.917Z | operation | deployment-release | completed | low | 整体审查 #44 候选版本，确认 WEB-20261216-0020 所列校徽的公开展示前置条件。 |

@@ -148,6 +148,12 @@ async function main() {
     },
   };
 
+  if (options.completeBatch) {
+    if (!options.strict || options.target || vault || options.clean || !options.copyAssets) {
+      throw new Error('A complete batch requires an isolated strict full sync');
+    }
+    options.requireReadyFrontmatter = true;
+  }
   const records = await readSourceNotes({
     source,
     warnings,
@@ -155,6 +161,7 @@ async function main() {
     requireReadyFrontmatter: options.requireReadyFrontmatter,
   });
 
+  if (options.completeBatch && skipped.length) throw new Error('Incomplete Notes batch');
   if (records.length === 0) {
     throw new Error(`No Markdown files found in ${source}`);
   }
@@ -253,6 +260,9 @@ function parseArgs(argv) {
     switch (arg) {
       case '--assets':
         options.assets = readArgValue(argv, ++index, arg);
+        break;
+      case '--complete-batch':
+        options.completeBatch = true;
         break;
       case '--clean':
         options.clean = true;

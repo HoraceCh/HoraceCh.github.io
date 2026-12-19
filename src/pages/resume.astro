@@ -4,7 +4,7 @@ import content from '../data/home-v2.json';
 import '../styles/resume-v3.css';
 ---
 
-<Layout title="Resume" description="Education, engineering contributions, projects, tools used, and team honors for HAO CHEN (Horace Chan).">
+<Layout title="Resume" description="Education, engineering contributions, projects, tools used, and honors for HAO CHEN (Horace Chan).">
   <article class="identity-page resume-page">
 <p class="kicker">Resume</p>
 <h1>HAO CHEN</h1>
@@ -54,11 +54,11 @@ import '../styles/resume-v3.css';
 </section>
 <section>
 <h2>Honors</h2>
-<p>Team honors; participation roles are retained with each record.</p>{content.honors.map(honor => (
+<p>Individual scholarship and team awards.</p>{content.honors.map(honor => (
       <div class="resume-record honor-record" lang="zh-CN">
         <h3>{honor.title}</h3>
-        <p class="record-meta"><time datetime={honor.date}>{honor.date}</time> · {honor.level} · {honor.participation}</p>
-        <p>{honor.issuer}</p>
+        <p class="record-meta">{honor.date.includes('—') ? honor.date + '学年度' : <time datetime={honor.date}>{honor.date}</time>} · {honor.level} · {honor.participation}</p>
+        {honor.issuer && <p>{honor.issuer}</p>}
       </div>
     ))}</section>
 </article>

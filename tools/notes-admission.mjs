@@ -143,11 +143,15 @@ function inspect(base, candidate, { revision, inventoryDigest }, nonce) {
   return { subject, inventory: after.inventory, slugs: current.slugs, changes };
 }
 
-function checkDecision(batch, publicKey, readDecision, validationDigest) {
-  const { payload, signature } = readDecision();
+function signedRecord(publicKey, { payload, signature }) {
   requireSafe(publicKey.type === 'public' && publicKey.asymmetricKeyType === 'ed25519'
     && typeof payload === 'string' && verify(null, Buffer.from(payload), publicKey, signature));
-  const decision = json(Buffer.from(payload));
+  return json(Buffer.from(payload));
+}
+
+function checkDecision(batch, publicKey, readDecision, validationDigest) {
+  const { payload, signature } = readDecision();
+  const decision = signedRecord(publicKey, { payload, signature });
   const { identities, validation, approval, plannedChanges } = decision;
   requireSafe(decision.complete === true && Array.isArray(plannedChanges)
     && digest(plannedChanges) === digest(batch.changes.map(item => item.path)));
@@ -213,7 +217,7 @@ export async function withPrivateNotesStage({ publicKey, readHead, readDecision 
           requireSafe(head.revision === batch.subject.revision && head.inventoryDigest === batch.subject.base
             && approved.expiresAt > Date.now());
           // Never let a provider reread mutable staging paths.
-          return handoff({ revision: batch.subject.revision, changes: batch.changes });
+          return handoff({ revision: batch.subject.revision, changes: batch.changes, decisionDigest: approved.digest });
         });
       }),
     });
@@ -243,6 +247,80 @@ function materialize(root, files) {
 
 // Rehearsal only. No remote client, publish switch or caller-supplied writer.
 export async function rehearseNotesSync(host) {
+  return runSync(host);
+}
+
+// The trusted host owns both key pins and the transport. Never take these
+// from the source bundle, a local publish config or a command line switch.
+export async function submitNotesSync(host, provider) {
+  let attempted = false;
+  try {
+    requireSafe(provider && typeof provider.postGraphQL === 'function');
+    return await runSync(host, provider, () => { attempted = true; });
+  } catch {
+    throw new Error(attempted ? 'Notes transfer outcome unknown' : 'Notes admission denied');
+  }
+}
+
+const mutation = `mutation NotesUpdate($input: CreateCommitOnBranchInput!) {
+  createCommitOnBranch(input: $input) { commit { oid parents(first: 1) { nodes { oid } } } }
+}`;
+
+function prepareTransfer(host, provider, batch, sourceDigest) {
+  const { branchName, identityKey, readContinuity, readMain, claimDirectory, postGraphQL } = provider;
+  requireSafe(typeof branchName === 'string' && /^codex\/notes-[a-z0-9-]{1,64}$/.test(branchName)
+    && !identityKey.equals(host.publicKey));
+  const branch = { repositoryNameWithOwner: 'HoraceCh/HoraceCh.github.io', branchName };
+  const purpose = { version: 'notes-transfer/v1', branch, subject: batch.subject, sourceDigest,
+    revision: batch.revision, base: batch.base, candidate: batch.candidate };
+  const liveProof = () => {
+    const proof = signedRecord(identityKey, readContinuity(structuredClone(purpose)));
+    requireSafe(proof.context === digest(purpose) && Number.isSafeInteger(proof.expiresAt)
+      && proof.expiresAt > Date.now() && Array.isArray(proof.identities));
+    return proof;
+  };
+  const proof = liveProof();
+  const binding = { ...purpose, continuity: digest(proof) };
+  return {
+    binding,
+    claim() {
+      const dir = realpathSync(claimDirectory);
+      const rel = relative(realpathSync(process.cwd()), dir);
+      requireSafe(isAbsolute(claimDirectory) && !lstatSync(claimDirectory).isSymbolicLink()
+        && (isAbsolute(rel) || rel === '..' || rel.startsWith('../') || rel.startsWith('..\\')));
+      // Never release on error. Other cooperating processes sharing this
+      // private directory must stop even after a crash or lost response.
+      mkdirSync(join(dir, batch.revision));
+    },
+    dispatch(changes, receipt, markAttempt) {
+      const input = {
+        branch, expectedHeadOid: batch.revision, message: { headline: 'Update reviewed Notes batch' },
+        fileChanges: { additions: changes.map(({ path, bytes }) => ({ path, contents: bytes.toString('base64') })) },
+      };
+      const body = JSON.stringify({ query: mutation, variables: { input } });
+      requireSafe(readMain() === batch.revision && digest(liveProof()) === binding.continuity);
+      const current = host.readHead();
+      requireSafe(current.revision === batch.revision && current.inventoryDigest === batch.base);
+      const decision = host.readDecision();
+      const approved = signedRecord(host.publicKey, decision);
+      requireSafe(sha(decision.payload) === receipt && digest(approved.identities) === digest(proof.identities)
+        && proof.expiresAt > Date.now() && approved.approval.expiresAt > Date.now());
+      markAttempt();
+      const result = postGraphQL(body);
+      if (result instanceof Promise) {
+        result.catch(() => {});
+        throw new Error('Synchronous transport required');
+      }
+      const commit = result?.data?.createCommitOnBranch?.commit;
+      requireSafe(!result?.errors && typeof commit?.oid === 'string' && /^[a-f0-9]{40}$/.test(commit.oid)
+        && !/^0+$/.test(commit.oid) && commit.oid !== batch.revision
+        && commit.parents.nodes[0].oid === batch.revision);
+      return { revision: commit.oid };
+    },
+  };
+}
+
+async function runSync(host, provider, markAttempt) {
   return withPrivateNotesStage(host, async ({ base, candidate, review, arm }) => {
     const { revision, inventoryDigest } = host.readHead();
     const { sourceDigest, candidateDigest } = host.plan;
@@ -270,9 +348,19 @@ export async function rehearseNotesSync(host) {
     requireSafe(batch.revision === revision && batch.base === inventoryDigest && batch.candidate === candidateDigest);
     const { passed, evidence } = await host.validate(candidate, batch.subject);
     requireSafe(passed === true && Buffer.isBuffer(evidence) && evidence.length > 0);
-    const validationDigest = digest({ subject: batch.subject, sourceDigest, evidence: sha(evidence) });
-    await host.requestReview({ ...batch, sourceDigest, validationDigest });
+    const transfer = provider && prepareTransfer(host, provider, batch, sourceDigest);
+    const binding = transfer?.binding;
+    const validationDigest = digest({ subject: batch.subject, sourceDigest, evidence: sha(evidence), binding });
+    await host.requestReview({ ...batch, sourceDigest, validationDigest, binding: structuredClone(binding) });
     const send = arm(validationDigest);
+    if (transfer) {
+      requireSafe(snapshot(input).digest === sourceDigest);
+      transfer.claim();
+      return send(({ changes, decisionDigest }) => {
+        requireSafe(snapshot(input).digest === sourceDigest);
+        return transfer.dispatch(changes, decisionDigest, markAttempt);
+      });
+    }
     return send(({ changes }) => ({ simulated: true, files: changes.length, validationDigest }));
   });
 }

@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { gunzipSync } from 'node:zlib';
-import { rehearseNotesSync, withPrivateNotesStage } from '../../tools/notes-admission.mjs';
+import { submitNotesSync, rehearseNotesSync, withPrivateNotesStage } from '../../tools/notes-admission.mjs';
 
 const policy = 'src/data/note-publication-overrides.json';
 const manifest = 'astro-public/notes-assets/.obsidian-notes-sync-manifest.json';
@@ -380,4 +380,93 @@ test('private rehearsal binds the complete sync plan, validation and live review
     requestReview(batch) { host.requestReview({ ...batch, validationDigest: result.validationDigest }); },
   }), denied);
   assert.equal(reviews, 2);
+});
+
+test('controlled GitHub transfer claims once and checks both authorities before dispatch', async t => {
+  const f = fixture(t);
+  const paths = [asset, manifest, note, sealed, manual, policy];
+  const collect = (dir, list) => new Map(list.sort().map(path => [path, readFileSync(join(dir, path))]));
+  const inventory = files => sha(JSON.stringify([...files].map(([path, bytes]) => [path, sha(bytes)])));
+  const baseFiles = collect(f.before, paths);
+  const sourceFiles = collect(join(f.root, 'input'), ['open.md', 'sealed.md', 'proof.svg']);
+  const revision = '1'.repeat(40);
+  const next = '2'.repeat(40);
+  const head = { revision, inventoryDigest: inventory(baseFiles) };
+  const identity = generateKeyPairSync('ed25519');
+  const identities = ['open', 'sealed'].map(slug => ({
+    slug, baseId: sha(slug), candidateId: sha(slug), continuous: true,
+  }));
+  const expiresAt = Date.now() + 180000;
+  const requests = [];
+  function attempt(mode, claimDirectory = mkdtempSync(join(f.root, 'claims-'))) {
+    let receipt;
+    let staged;
+    let revoked = false;
+    const host = {
+      publicKey, baseFiles, sourceFiles, readHead: () => head,
+      plan: { sourceDigest: inventory(sourceFiles), candidateDigest: inventory(collect(f.after, paths)) },
+      validate(dir) { staged = dir; return { passed: true, evidence: Buffer.from('verified') }; },
+      readDecision: () => revoked ? undefined : receipt,
+      requestReview(batch) {
+        receipt = signed({
+          subject: batch.subject, complete: true, plannedChanges: [asset, note], identities,
+          validation: { result: 'pass', digest: batch.validationDigest },
+          approval: { reviewer: 'synthetic-owner', decision: 'approve', expiresAt },
+        });
+      },
+    };
+    let reads = 0;
+    const provider = {
+      branchName: 'codex/notes-test', claimDirectory, identityKey: identity.publicKey,
+      readMain: () => mode === 'stale' ? next : revision,
+      readContinuity(purpose) {
+        reads++;
+        if (reads === 2 && mode === 'revoked') revoked = true;
+        const payload = JSON.stringify({
+          context: mode === 'wrong context' ? sha('other') : sha(JSON.stringify(purpose)),
+          identities: mode === 'conflict' ? [] : identities,
+          expiresAt: mode === 'expired' || (mode === 'lost' && reads === 2) ? 0 : expiresAt,
+        });
+        return { payload, signature: sign(null, Buffer.from(payload), identity.privateKey) };
+      },
+      postGraphQL(body) {
+        requests.push(JSON.parse(body));
+        if (mode === 'async') return Promise.reject(new Error(canary));
+        if (mode === 'timeout') throw new Error(canary);
+        if (mode === 'race') return { errors: [{ message: 'stale' }] };
+        return { data: { createCommitOnBranch: { commit: { oid: next, parents: { nodes: [{ oid: revision }] } } } } };
+      },
+    };
+    if (mode === 'changed') {
+      const lookup = host.readDecision;
+      host.readDecision = () => { writeFileSync(join(staged, note), canary); return lookup(); };
+    }
+    if (mode === 'missing') provider.readContinuity = () => undefined;
+    if (mode === 'same key') provider.identityKey = publicKey;
+    if (mode === 'main') provider.branchName = 'main';
+    return submitNotesSync(host, provider);
+  }
+
+  for (const mode of ['missing', 'same key', 'main', 'stale', 'expired', 'lost', 'conflict', 'revoked', 'changed', 'wrong context']) {
+    await assert.rejects(attempt(mode), denied);
+    assert.equal(requests.length, 0, mode);
+  }
+  const dir = mkdtempSync(join(f.root, 'shared-'));
+  const outcomes = await Promise.allSettled([attempt('success', dir), attempt('success', dir)]);
+  assert.deepEqual(outcomes.map(x => x.status).sort(), ['fulfilled', 'rejected']);
+  assert.deepEqual(outcomes.find(x => x.status === 'fulfilled').value, { revision: next });
+  assert.equal(requests.length, 1);
+  const { query, variables: { input } } = requests[0];
+  assert.match(query, /createCommitOnBranch/);
+  assert.equal(input.expectedHeadOid, revision);
+  assert.deepEqual(input.branch, { repositoryNameWithOwner: 'HoraceCh/HoraceCh.github.io', branchName: 'codex/notes-test' });
+  assert.deepEqual(input.fileChanges.additions, [asset, note].map(path => ({
+    path, contents: readFileSync(join(f.after, path)).toString('base64'),
+  })));
+  for (const mode of ['timeout', 'race', 'async']) {
+    const claims = mkdtempSync(join(f.root, 'unknown-'));
+    await assert.rejects(attempt(mode, claims), { message: 'Notes transfer outcome unknown' });
+    await assert.rejects(attempt('retry', claims), denied);
+  }
+  assert.equal(requests.length, 4);
 });

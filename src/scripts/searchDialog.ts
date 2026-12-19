@@ -1,3 +1,5 @@
+import { createSearchCount } from './searchResultCount';
+import { createSearchCommandMotion } from './searchCommandMotion';
 import { createPagefindSearch, type SearchResult } from './pagefindSearch';
 import { parsePagefindExcerpt } from './pagefindExcerpt';
 
@@ -46,6 +48,12 @@ export function installSearchDialog(dialog: HTMLDialogElement, openOnLoad: boole
   const frames = [...dialog.querySelectorAll<HTMLIFrameElement>('[data-search-context]')];
   if (!input || !status || !results || !closeButton) return;
   const search = createPagefindSearch(frames);
+  const commandMotion = createSearchCommandMotion(dialog);
+  const label = dialog.querySelector<HTMLElement>('[data-search-status-label]');
+  const countWrap = dialog.querySelector<HTMLElement>('[data-search-count]');
+  const caption = dialog.querySelector<HTMLElement>('[data-search-count-caption]');
+  const announcement = dialog.querySelector<HTMLElement>('[data-search-announcement]');
+  const countMotion = createSearchCount(dialog.querySelector<HTMLElement>('[data-search-count-value]'));
   let trigger: HTMLElement | null = null;
   let request = 0;
   let composing = false;
@@ -74,10 +82,24 @@ export function installSearchDialog(dialog: HTMLDialogElement, openOnLoad: boole
       input.setAttribute('aria-describedby', descriptions);
     }
   };
-  const setStatus = (value: string) => {
-    status.textContent = value;
+  const publishStatus = (value: string, count?: number) => {
     status.hidden = !value;
-    if (!value) showMessage('Find a project or a note', 'Try VLA, 信息检索, or a title.');
+    if (label) { label.textContent = value; label.hidden = count !== undefined; }
+    if (countWrap) countWrap.hidden = count === undefined;
+    if (caption && count !== undefined) caption.textContent = count === 1 ? 'result shown' : 'results shown';
+    if (announcement && announcement.textContent !== value) announcement.textContent = value;
+    countMotion.update(count ?? 0, count !== undefined && dialog.open);
+  };
+  const resetSearch = (clearInput = true) => {
+    ++request;
+    composing = false;
+    if (clearInput) input.value = '';
+    if (clearButton) clearButton.hidden = !input.value;
+    if (dismissAction) dismissAction.textContent = input.value ? 'Clear search' : 'Close';
+    results.replaceChildren();
+    if (results.parentElement) results.parentElement.scrollTop = 0;
+    publishStatus('');
+    showMessage('Find a project or a note', 'Try VLA, \u4fe1\u606f\u68c0\u7d22, or a title.');
   };
   const releaseScroll = () => {
     if (!scrollLocked) return;
@@ -111,12 +133,14 @@ export function installSearchDialog(dialog: HTMLDialogElement, openOnLoad: boole
     dialog.style.setProperty('--search-anchor-width', width + 'px');
     dialog.style.setProperty('--search-anchor-top', Math.max(8, bar.top + (bar.height - row - 2) / 2) + 'px');
     dialog.style.setProperty('--search-anchor-end', end + 'px');
-    dialog.style.setProperty('--search-origin', Math.max(0, Math.min(width, width - box.width / 2)) + 'px');
+    return box;
   };
   const isCompact = () => window.innerWidth <= 720;
   const close = (restoreFocus = true) => {
+    commandMotion.cancel();
     restoreTrigger = restoreFocus;
     dialog.close();
+    if (input.value || status.hidden === false || composing) resetSearch();
   };
   window.addEventListener('resize', () => {
     if (!dialog.open) return;
@@ -136,7 +160,8 @@ export function installSearchDialog(dialog: HTMLDialogElement, openOnLoad: boole
         lockScroll();
       } else {
         dialog.show();
-        placeSearch();
+        const anchor = placeSearch();
+        if (anchor) commandMotion.open(anchor.left, dialog.getBoundingClientRect().left);
       }
     }
     input.focus();
@@ -157,7 +182,10 @@ export function installSearchDialog(dialog: HTMLDialogElement, openOnLoad: boole
     if (dialog.open && !modal && event.target instanceof Element &&
         !dialog.contains(event.target) && !event.target.closest('[data-search-trigger]')) close(false);
   });
+  document.addEventListener('keyup', event => commandMotion.key(event, false));
   document.addEventListener('keydown', (event) => {
+    commandMotion.key(event, true);
+    if (event.isComposing || event.keyCode === 229 || event.repeat) return;
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
       event.preventDefault();
       open(document.activeElement instanceof HTMLElement ? document.activeElement : null);
@@ -184,6 +212,7 @@ export function installSearchDialog(dialog: HTMLDialogElement, openOnLoad: boole
   });
   dialog.addEventListener('close', () => {
     if (dialog.open) return; // Reopened before the queued close event.
+    if (input.value || status.hidden === false || composing) resetSearch();
     releaseScroll();
     if (restoreTrigger) trigger?.focus({ preventScroll: true });
   });
@@ -201,8 +230,8 @@ export function installSearchDialog(dialog: HTMLDialogElement, openOnLoad: boole
     if (dialog.open) close();
   });
 
-  input.addEventListener('compositionstart', () => { composing = true; });
-  input.addEventListener('compositionend', () => { composing = false; });
+  input.addEventListener('compositionstart', () => { composing = true; ++request; });
+  input.addEventListener('compositionend', () => { composing = false; void runSearch(); });
   dialog.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
       if (composing || event.isComposing || event.keyCode === 229) return;
@@ -249,34 +278,52 @@ export function installSearchDialog(dialog: HTMLDialogElement, openOnLoad: boole
     if (row.height > bounds.height - 12 || top < 0) body.scrollTop += top;
     else if (bottom > 0) body.scrollTop += bottom;
   });
-  const runSearch = async () => {
+  const runSearch = async (immediate = false) => {
     const query = input.value.trim();
     if (clearButton) clearButton.hidden = !input.value;
     if (dismissAction) dismissAction.textContent = input.value ? 'Clear search' : 'Close';
     const id = ++request;
-    results.replaceChildren();
-    if (!query) {
-      setStatus('');
-      return;
+    if (!query) { resetSearch(false); return; }
+    // Retain the last settled list and status while the new query is pending.
+    if (status.hidden || immediate) {
+      publishStatus('Searching\u2026');
+      showMessage('', 'Looking for matches.');
     }
-    setStatus('Searching…');
-    showMessage('', 'Looking for matches.');
+    if (!immediate) await new Promise<void>(resolve => setTimeout(resolve, 95));
+    if (id !== request) return;
+    const commit = (found: readonly SearchResult[], failed = false) => {
+      const focused = document.activeElement;
+      const href = focused instanceof HTMLAnchorElement && results.contains(focused) ? focused.href : null;
+      displayResults(results, found);
+      if (!failed) {
+        const count = found.length;
+        publishStatus(count + (count === 1 ? ' result shown' : ' results shown'), count);
+        showMessage(count ? '' : 'No results found.', count ? '' : 'Try a shorter keyword or a different title.');
+      } else {
+        publishStatus('Search is unavailable. Please try again.');
+        showMessage('', 'Retry this search or browse the site.', true);
+      }
+      if (results.parentElement) results.parentElement.scrollTop = 0;
+      if (href && dialog.open) {
+        const link = [...results.querySelectorAll<HTMLAnchorElement>('a')].find(candidate => candidate.href === href);
+        if (link) link.focus();
+        else input.focus({ preventScroll: true });
+      }
+    };
     try {
       const found = await search(query);
-      if (id !== request) return;
-      displayResults(results, found);
-      setStatus(found.length > 0 ? `${found.length} results shown` : 'No results found.');
-      showMessage(found.length > 0 ? '' : 'No results found.', found.length > 0 ? '' : 'Try a shorter keyword or a different title.');
-    } catch (error) {
-      if (id !== request) return;
-      setStatus('Search is unavailable. Please try again.');
-      showMessage('', 'Retry this search or browse the site.', true);
+      if (id === request) commit(found);
+    } catch {
+      if (id === request) commit([], true);
     }
   };
-  input.addEventListener('input', runSearch);
+  input.addEventListener('input', (event) => {
+    if (composing || (event as InputEvent).isComposing) return;
+    void runSearch();
+  });
   retry?.addEventListener('click', () => {
     if (document.activeElement === retry) input.focus();
-    void runSearch();
+    void runSearch(true);
   });
   if (openOnLoad) open(null);
 }

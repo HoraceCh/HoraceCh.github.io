@@ -114,7 +114,21 @@ body:has([data-header]) .skip-link { position:fixed; z-index:90; }
 }
 
 /* Search has a real, labelled fallback link; the desktop capsule is only its presentation. */
-.hc-header__search-label { display:none; }
+.hc-header__search-face { display:inline-flex; align-items:center; gap:8px; }
+.hc-header__search-label,.hc-header__search-keys { display:none; }
+@media (min-width:1150px) and (pointer:fine) {
+ .hc-header__search-keys { display:inline-flex; gap:3px; align-items:center; visibility:hidden; }
+ [data-search-command-ready] .hc-header__search-keys { visibility:visible; }
+ .hc-header__search-keys kbd {
+  display:inline-grid; place-items:center; min-inline-size:19px; min-block-size:20px;
+  padding-inline:4px; border:1px solid var(--chrome-edge,var(--line)); border-radius:4px;
+  background:var(--chrome-inset); color:inherit; letter-spacing:0; font:500 10px/1 var(--mono,monospace);
+ }
+ [data-search-command][data-mod-held] [data-search-command-modifier],
+ [data-search-command][data-key-held] [data-search-command-key] {
+  outline:1px solid currentColor; background:var(--accent-soft);
+ }
+}
 @media (min-width:851px) {
  .hc-header a.hc-header__search {
   gap:8px; padding-inline:12px; border:1px solid transparent; border-radius:12px;

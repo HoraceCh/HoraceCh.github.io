@@ -236,7 +236,7 @@ button:focus-visible {
 .site-search mark {background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--text);border-radius:3px;padding-inline:1px;font-weight:600}
 .site-search__footer {display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;flex:none;padding:12px var(--search-pad);border-top:1px solid var(--line);color:var(--muted);font-size:12px;line-height:1.6}
 .site-search kbd {display:inline-block;border:1px solid var(--line);border-radius:4px;padding:0 4px;min-width:18px;text-align:center;font:11px/1.6 var(--mono)}
-.site-search__enter {margin-left:12px}
+
 /* The idle surface is a single input rail; keep the keyboard hint available to AT. */
 .site-search:not(:has(.site-search__status:not([hidden]))) .site-search__body {display:none}
 .site-search:not(:has(.site-search__status:not([hidden]))) .site-search__footer {
@@ -252,13 +252,6 @@ button:focus-visible {
   .site-search::backdrop {background:color-mix(in srgb,var(--bg) 5%,transparent)}
   .site-search:not(:has(.site-search__status:not([hidden]))) {
     border-color:transparent;border-radius:14px;box-shadow:none
-  }
-}
-@media (min-width:721px) and (prefers-reduced-motion:no-preference) {
-  .site-search[open] {animation:search-unfold 200ms cubic-bezier(.2,.7,.3,1) both}
-  @keyframes search-unfold {
-    from {opacity:.35;clip-path:inset(0 max(0px,100% - var(--search-origin,50%) - 40px) max(0px,100% - 54px) max(0px,var(--search-origin,50%) - 40px) round var(--search-radius))}
-    to {opacity:1;clip-path:inset(0 round var(--search-radius))}
   }
 }
 @media (min-width:721px) and (forced-colors:none) and (prefers-reduced-transparency:no-preference) {
@@ -3482,3 +3475,27 @@ li {
 @media (721px <= width < 1050px) {
  body:has(.site-search[open]) .hc-header__desktop {visibility:hidden}
 }
+.site-search__count {display:inline-flex;align-items:baseline;gap:5px;font-variant-numeric:tabular-nums}
+.site-search__count > :first-child {min-inline-size:2ch;text-align:end;font-variant-numeric:tabular-nums}
+.site-search__status {min-block-size:32px;box-sizing:border-box}
+.site-search__body {scrollbar-gutter:stable}
+@media (min-width:721px) {
+  /* Results, loading and empty states share one viewport; only the list scrolls. */
+  .site-search__body {flex:0 1 clamp(240px,56dvh,490px)}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .site-search[open]:has(.site-search__status:not([hidden])) .site-search__body {
+    animation:search-body-enter 180ms cubic-bezier(.215,.61,.355,1) both;
+  }
+  @keyframes search-body-enter {from{opacity:0;translate:0 4px}to{opacity:1;translate:0 0}}
+}
+
+.site-search__sr-only {
+  position:absolute;inline-size:1px;block-size:1px;padding:0;margin:-1px;
+  overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0;
+}
+.site-search__hint-group,.site-search__hint,.site-search__key-pair {display:inline-flex;align-items:center}
+.site-search__hint-group {gap:14px}
+.site-search__hint {gap:6px;white-space:nowrap}
+.site-search__key-pair {gap:3px}
+[data-dismiss-guidance] {margin-inline-start:auto}

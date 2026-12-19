@@ -9,6 +9,7 @@ This is a deterministic discovery view generated from canonical event files. It 
 
 | Event ID | Occurred | Kind | Category | Status | Risk | Summary |
 | --- | --- | --- | --- | --- | --- | --- |
+| [WEB-20261219-0004](events/WEB-20261219-0004.md) | 2026-12-19T12:53:01.816Z | change | site-structure | completed | low | Stabilize the Header search surface and keyboard controls. |
 | [WEB-20261219-0003](events/WEB-20261219-0003.md) | 2026-12-19T02:45:40.904Z | change | site-structure | completed | low | Refine the shared navigation material and align Search with the header. |
 | [WEB-20261219-0002](events/WEB-20261219-0002.md) | 2026-12-19T02:36:51.286Z | change | content-publication | completed | high | Bind the private Notes admission gate to a disabled GitHub transfer adapter and an independent continuity proof. |
 | [WEB-20261219-0001](events/WEB-20261219-0001.md) | 2026-12-19T02:17:55.542Z | change | content-publication | completed | low | Add the 2025–2026 National Scholarship to Home and Resume. |

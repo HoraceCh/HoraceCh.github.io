@@ -1,6 +1,7 @@
 ---
 import PlotterMark from '../assets/plotter/mark.svg';
 import ThemeToggle from './ThemeToggle.astro';
+import SearchCommandButton from './SearchCommandButton.astro';
 import ThemeToggleScript from './ThemeToggleScript.astro';
 import '../styles/header.css';
 interface Props { homeV2?: boolean }
@@ -28,10 +29,7 @@ const isCurrent = (href: string) => Astro.url.pathname === href || Astro.url.pat
         {links.map(link => <a href={link.href} aria-current={isCurrent(link.href) ? 'page' : undefined} data-astro-prefetch="hover"><span class="hc-header__nav-label">{link.label}</span></a>)}
       </nav>
       <div class="hc-header__actions">
-            <a class="hc-header__search" href="/search/" data-search-trigger aria-label="Search" title="Search (Ctrl/Cmd+K)">
-          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" /></svg>
-          <span class="hc-header__search-label" aria-hidden="true">Search</span>
-        </a>
+        <SearchCommandButton />
         <ThemeToggle />
         <details class="hc-header__disclosure">
           <summary aria-controls="header-mobile-navigation" data-current-section={links.some(link => isCurrent(link.href)) ? true : undefined}><span class="hc-header__nav-label">Menu</span> <svg viewBox="0 0 18 18" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor"><path d="m4 7 5 5 5-5" /></svg></summary>

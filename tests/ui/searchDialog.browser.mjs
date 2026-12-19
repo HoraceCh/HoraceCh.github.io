@@ -26,7 +26,7 @@ const assertSearchDescription = async (page, hasResults) => {
     const { nodes: [input] } = await session.send('Accessibility.getPartialAXTree', { nodeId, fetchRelatives: false });
     assert.equal(input.role.value, 'searchbox');
     assert.equal(input.name.value, 'Search the public site');
-    const navigation = hasResults ? 'Up and Down arrows Move Enter Open' : 'Tab Navigate';
+    const navigation = hasResults ? 'Up and Down arrows to move. Enter to open.' : 'Tab Navigate';
     const action = (await field.inputValue()) ? 'Clear search' : 'Close';
     assert.equal(input.description.value, `${navigation} Esc ${action}`);
   } finally {
@@ -86,6 +86,37 @@ try {
   ]);
   await pointerPage.close();
   console.log('Desktop outside-click dismissal and single-click navigation passed.');
+  const steady = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  try {
+    await steady.goto(new URL('/about/', searchOrigin).href);
+    await steady.locator('[data-search-trigger]').click();
+    const field = steady.locator('[data-search-input]');
+    const panel = steady.locator('[data-search-dialog]');
+    const list = steady.locator('.search-result');
+    await field.fill('robot');
+    await list.first().waitFor();
+    await steady.waitForFunction(() => {
+      const list = document.querySelector('[data-search-results]');
+      return list.children.length > 0 &&
+        Number(document.querySelector('[data-search-count-value]').textContent) === list.children.length &&
+        document.querySelector('.site-search__body').getAnimations().every(a => a.playState === 'finished');
+    });
+    const original = await panel.boundingBox();
+    assert.equal(await steady.locator('[data-search-count-value]').evaluate(e => getComputedStyle(e).fontVariantNumeric), 'tabular-nums');
+    assert.equal(await steady.locator('[data-result-guidance] .site-search__sr-only').evaluate(e => getComputedStyle(e).clipPath), 'inset(50%)');
+    for (const query of ['robo', 'robots', '\u9f98\u9750\u9f49']) {
+      await field.fill(query);
+      assert.deepEqual(await panel.boundingBox(), original, 'typing must not collapse or expand the panel');
+    }
+    await steady.waitForFunction(() => document.querySelector('[data-search-announcement]').textContent === '0 results shown');
+    assert.deepEqual(await panel.boundingBox(), original, 'empty results retain the same panel geometry');
+    await steady.mouse.click(12, 250);
+    await steady.locator('[data-search-trigger]').click();
+    assert.equal(await field.inputValue(), '', 'outside dismissal must reset the query');
+  } finally {
+    await steady.close();
+  }
+
 
   const trustedEscapes = [];
   await page.exposeFunction('recordEscape', trusted => trustedEscapes.push(trusted));
@@ -94,14 +125,14 @@ try {
   for (const query of ['robot', '信息', '龘靐齉', '   ', '']) {
     await page.locator('[data-search-trigger]').first().click();
     await page.locator('[data-search-input]').fill(query);
-    if (query) await page.waitForFunction(() => !document.querySelector('[data-search-status]').textContent.includes('Searching'));
+    if (query) await page.waitForFunction(() => !document.querySelector('[data-search-announcement]').textContent.includes('Searching'));
     if (query === 'robot') await page.keyboard.press('ArrowDown');
     await page.keyboard.down('Escape');
     if (query) {
       assert.equal(await page.locator('[data-search-dialog]').evaluate(e => e.open), true);
       assert.equal(await page.locator('[data-search-input]').evaluate(e => e === document.activeElement && !e.value), true);
       assert.equal(await page.locator('[data-search-results] a').count(), 0);
-      assert.equal(await page.locator('[data-search-status]').textContent(), '');
+      assert.equal(await page.locator('[data-search-announcement]').textContent(), '');
       assert.equal(await page.evaluate(() => document.body.style.overflow), '');
       await assertSearchDescription(page, false);
       await page.keyboard.down('Escape'); // Held key must not clear and then close.
@@ -122,14 +153,15 @@ try {
   const closeGate = new Promise(resolve => { releaseClose = resolve; });
   await page.route('**/pagefind/**', async route => { await closeGate; await route.continue(); });
   await page.locator('[data-search-trigger]').first().click();
+  const firstIndexRequest = page.waitForRequest('**/pagefind/**');
   await page.locator('[data-search-input]').fill('robot');
+  await firstIndexRequest;
   await page.locator('[data-search-close]').click();
   await page.waitForFunction(() => !document.querySelector('[data-search-dialog]').open && document.body.style.overflow !== 'hidden');
   releaseClose();
-  await page.waitForFunction(() => document.querySelector('[data-search-results] a'));
   await page.locator('[data-search-trigger]').first().click();
-  assert.equal(await page.locator('[data-search-input]').inputValue(), 'robot');
-  assert.ok(await page.locator('[data-search-results] a').count() > 0);
+  assert.equal(await page.locator('[data-search-input]').inputValue(), '');
+  assert.equal(await page.locator('[data-search-results] a').count(), 0);
   await page.keyboard.press('Escape');
   await page.unroute('**/pagefind/**');
   await page.goto(process.env.SEARCH_ORIGIN || 'http://127.0.0.1:4321/');
@@ -138,14 +170,14 @@ try {
   await page.route('**/pagefind/**', async route => { await gate; await route.continue(); });
   await page.locator('[data-search-trigger]').first().click();
   await page.locator('[data-search-input]').fill('robot');
-  assert.equal(await page.locator('[data-search-status]').textContent(), 'Searching…');
+  assert.equal(await page.locator('[data-search-announcement]').textContent(), 'Searching…');
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('[data-search-dialog]').evaluate(e => e.open), true);
   assert.equal(await page.locator('[data-search-input]').inputValue(), '');
   release();
   await page.waitForTimeout(1500);
   assert.equal(await page.locator('[data-search-results] a').count(), 0);
-  assert.equal(await page.locator('[data-search-status]').textContent(), '');
+  assert.equal(await page.locator('[data-search-announcement]').textContent(), '');
   assert.equal(await page.locator('[data-search-input]').inputValue(), '');
   await page.locator('[data-search-input]').fill('robot');
   await page.waitForFunction(() => document.querySelector('[data-search-results] a'));
@@ -192,7 +224,7 @@ try {
     await p.goto(process.env.SEARCH_ORIGIN || 'http://127.0.0.1:4321/');
     await p.locator('[data-search-trigger]').first().click();
     await p.locator('[data-search-input]').fill('robot');
-    await p.waitForFunction(() => document.querySelector('[data-search-status]').textContent.startsWith('Search is unavailable'));
+    await p.waitForFunction(() => document.querySelector('[data-search-announcement]').textContent.startsWith('Search is unavailable'));
     await p.unroute('**/pagefind/**');
     return p;
   };
@@ -202,7 +234,11 @@ try {
   await page.locator('[data-search-trigger]').first().click();
   for (const query of ['robot', '信息']) {
     await page.locator('[data-search-input]').fill(query);
-    await page.locator('.search-result').first().waitFor();
+    if (query === 'robot') await page.locator('.search-result').first().waitFor();
+    else await page.waitForFunction(previous => {
+      const current = [...document.querySelectorAll('.search-result')].map(link => link.getAttribute('href'));
+      return current.length && JSON.stringify(current) !== JSON.stringify(previous);
+    }, expected.get('robot'));
     expected.set(query, await linkPaths(page));
   }
   assert.notDeepEqual(expected.get('robot'), expected.get('信息'));
@@ -226,7 +262,7 @@ try {
     await p.keyboard.press('Enter');
     assert.equal(await field.evaluate(e => e === document.activeElement), true, 'Retry disappearing keeps useful input focus');
     if (scenario === 'cleared') {
-      assert.equal(await p.locator('[data-search-status]').textContent(), '');
+      assert.equal(await p.locator('[data-search-announcement]').textContent(), '');
       assert.equal(await p.locator('.search-result').count(), 0);
       assert.equal(await p.locator('[data-search-message-title]').textContent(), 'Find a project or a note');
     } else if (scenario === 'edited' || scenario === 'success') {
@@ -250,7 +286,7 @@ try {
           await p.evaluate(() => new Promise(r => requestAnimationFrame(r)));
           assert.equal(await p.locator('.search-result').count(), 0);
           assert.equal(await field.inputValue(), '');
-          assert.equal(await p.locator('[data-search-status]').textContent(), '');
+          assert.equal(await p.locator('[data-search-announcement]').textContent(), '');
           await p.close();
           console.log('Real coordinator Retry scenario passed: ' + scenario);
           continue;
@@ -264,14 +300,14 @@ try {
         if (scenario === 'close') await p.waitForFunction(() => !document.querySelector('[data-search-dialog]').open && document.body.style.overflow !== 'hidden');
         await p.evaluate(() => window.hc256Transport.release(false));
         if (scenario === 'close') {
-          await waitResults(p, 'robot');
           await p.locator('[data-search-trigger]').first().click();
-          assert.equal(await field.inputValue(), 'robot');
+          assert.equal(await field.inputValue(), '');
+          assert.equal(await p.locator('.search-result').count(), 0);
         } else {
           await p.evaluate(() => new Promise(r => requestAnimationFrame(r)));
           assert.equal(await p.locator('.search-result').count(), 0);
           assert.equal(await field.inputValue(), '');
-          assert.equal(await p.locator('[data-search-status]').textContent(), '');
+          assert.equal(await p.locator('[data-search-announcement]').textContent(), '');
         }
       }
     }

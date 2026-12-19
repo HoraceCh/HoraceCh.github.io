@@ -2,7 +2,16 @@
 import Layout from '../layouts/Layout.astro';
 import Hero from '../components/home/EditorialHero.astro';
 import IndexJumps from '../components/IndexJumps.astro';
+import content from '../data/home-v2.json';
+import awardsEn from '../data/about-honors.en.json';
 import '../styles/about-v3.css';
+
+const honors = content.honors.toSorted((a, b) => a.order - b.order).map(entry => {
+  const translation = awardsEn[entry.id as keyof typeof awardsEn];
+  if (!translation) throw new Error(`Missing English honor: ${entry.id}`);
+  return { date: entry.date, ...translation };
+});
+const awardMonth = new Intl.DateTimeFormat('en', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 
 // Both the preload and the picture must omit the damaged 600w rendition.
 const portraitAvif = "/images/home/owner-approved-portrait-delivery-480.avif 480w, /images/home/owner-approved-portrait-delivery-768.avif 768w";
@@ -13,33 +22,39 @@ const portraitSizes = "(max-width: 750px) clamp(72px, 28vw, 148px), clamp(180px,
   <link slot="head" rel="preload" as="image" type="image/avif" fetchpriority="high"
     imagesrcset={portraitAvif} imagesizes={portraitSizes} />
   <article class="identity-page about-page">
-    <div class="about-portrait">
-      <Hero about description="" portrait={{
-        src: "/images/home/owner-approved-portrait-delivery-768.webp",
-        width: 768, height: 960,
-        alt: "Horace Chan, owner-approved color ink portrait.",
-        srcset: "/images/home/owner-approved-portrait-delivery-480.webp 480w, /images/home/owner-approved-portrait-delivery-768.webp 768w",
-        avifSrcset: portraitAvif,
-        sizes: portraitSizes
-      }}>
-        <nav slot="about-actions" class="about-actions" aria-label="Résumé and contact">
-          <a href="/resume/">
-            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 2h8l4 4v12H4zM12 2v5h4M7 10h6m-6 4h5" /></svg>
-            R&eacute;sum&eacute;
-          </a>
-          <a href="/contact/">
-            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="16" height="12" rx="2" /><path d="m3 6 7 5 7-5" /></svg>
-            Contact
-          </a>
+    <div class="about-rail">
+      <div class="about-rail__inner">
+        <div class="about-portrait">
+          <Hero about description="" portrait={{
+            src: "/images/home/owner-approved-portrait-delivery-768.webp",
+            width: 768, height: 960,
+            alt: "Horace Chan, owner-approved color ink portrait.",
+            srcset: "/images/home/owner-approved-portrait-delivery-480.webp 480w, /images/home/owner-approved-portrait-delivery-768.webp 768w",
+            avifSrcset: portraitAvif,
+            sizes: portraitSizes
+          }}>
+            <p slot="about-name" class="about-alternate-name">Horace Chan</p>
+            <nav slot="about-actions" class="about-actions" aria-label="Résumé and contact">
+              <a href="/resume/">
+                <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 2h8l4 4v12H4zM12 2v5h4M7 10h6m-6 4h5" /></svg>
+                R&eacute;sum&eacute;
+              </a>
+              <a href="/contact/">
+                <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="16" height="12" rx="2" /><path d="m3 6 7 5 7-5" /></svg>
+                Contact
+              </a>
+            </nav>
+          </Hero>
+        </div>
+        <nav class="about-index" aria-label="On this page">
+          <a href="#overview">Overview</a>
+          <a href="#education">Education</a>
+          <a href="#experience">Experience</a>
+          <a href="#honors">Honors</a>
+          <a href="#elsewhere">Elsewhere</a>
         </nav>
-      </Hero>
+      </div>
     </div>
-    <nav class="about-index" aria-label="On this page">
-      <a href="#overview">Overview</a>
-      <a href="#education">Education</a>
-      <a href="#experience">Experience</a>
-      <a href="#elsewhere">Elsewhere</a>
-    </nav>
     <div class="about-reading">
       <section class="about-section about-overview" aria-labelledby="overview">
         <h2 class="about-section__heading" id="overview">Overview</h2>
@@ -54,10 +69,13 @@ const portraitSizes = "(max-width: 750px) clamp(72px, 28vw, 148px), clamp(180px,
         <div class="about-education">
           <span class="about-education__mark" aria-hidden="true"></span>
           <div class="about-education__body">
-            <h3 lang="zh-CN"><a href="https://www.cup.edu.cn/">中国石油大学（北京） (CUP)</a></h3>
+            <h3><a href="https://www.cup.edu.cn/">China University of Petroleum, Beijing (CUP)</a></h3>
             <p>Robotics Engineering · Undergraduate</p>
           </div>
-          <p class="about-education__dates"><time datetime="2025-09">Sep 2025</time> – <time datetime="2029-06">Jun 2029</time><span class="about-education__expected"> (expected)</span></p>
+          <div class="about-education__meta">
+            <p class="about-education__dates"><time datetime="2025-09">Sep. 2025</time> — <time datetime="2029-06">Jun. 2029</time><span class="about-education__expected"> (expected)</span></p>
+            <p class="about-education__location">Beijing</p>
+          </div>
         </div>
       </section>
       <section class="about-section about-experience" aria-labelledby="experience">
@@ -68,12 +86,28 @@ const portraitSizes = "(max-width: 750px) clamp(72px, 28vw, 148px), clamp(180px,
               <img src="/images/about/spr-logo.jpeg" width="640" height="640" alt="" decoding="async" loading="lazy" />
             </span>
             <div class="about-experience__body">
-              <h3 lang="zh-CN">SPR 机器人协会<span class="about-experience__separator">，</span><span class="about-experience__school">中国石油大学（北京） (CUP)</span></h3>
-              <p class="about-experience__team" lang="zh-CN">机械组</p>
-              <p>Society of Petroleum Robot</p>
+              <h3>Society of Petroleum Robot (SPR)</h3>
+              <p class="about-experience__school">China University of Petroleum, Beijing (CUP)</p>
+              <p class="about-experience__team">Mechanical Team</p>
             </div>
-            <p class="about-experience__dates" lang="zh-CN"><time datetime="2025-12">2025.12</time> 至今</p>
+            <p class="about-experience__dates"><time datetime="2025-12">Dec. 2025</time></p>
           </li>
+        </ul>
+      </section>
+      <section class="about-section about-honors" aria-labelledby="honors">
+        <h2 class="about-section__heading" id="honors">Honors &amp; Awards</h2>
+        <ul class="about-honors__list" role="list">
+          {honors.map(entry => (
+            <li class="about-honors__entry">
+              {entry.date.includes('—') ? <span class="about-honors__date">{entry.date}</span> : (
+                <time class="about-honors__date" datetime={entry.date}>{awardMonth.format(new Date(entry.date + '-01T00:00:00Z'))}</time>
+              )}
+              <div class="about-honors__body">
+                <h3>{entry.title}</h3>
+                <p>{entry.detail}</p>
+              </div>
+            </li>
+          ))}
         </ul>
       </section>
       <section class="about-section about-elsewhere" aria-labelledby="elsewhere">

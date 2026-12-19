@@ -51,7 +51,12 @@ const notes = defineCollection({
 });
 
 const projects = defineCollection({
-  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/projects' }),
+  loader: glob({
+    pattern: '**/*.{md,mdx}',
+    base: './src/content/projects',
+    // Keep both files visible to publication checks even when their slugs collide.
+    generateId: ({ entry }) => entry,
+  }),
   schema: z.object({
     id: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(64),
     slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(80),

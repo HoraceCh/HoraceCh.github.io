@@ -9,6 +9,13 @@ This is a deterministic discovery view generated from canonical event files. It 
 
 | Event ID | Occurred | Kind | Category | Status | Risk | Summary |
 | --- | --- | --- | --- | --- | --- | --- |
+| [WEB-20261219-0004](events/WEB-20261219-0004.md) | 2026-12-19T12:53:01.816Z | change | site-structure | completed | low | Stabilize the Header search surface and keyboard controls. |
+| [WEB-20261219-0003](events/WEB-20261219-0003.md) | 2026-12-19T02:45:40.904Z | change | site-structure | completed | low | Refine the shared navigation material and align Search with the header. |
+| [WEB-20261219-0002](events/WEB-20261219-0002.md) | 2026-12-19T02:36:51.286Z | change | content-publication | completed | high | Bind the private Notes admission gate to a disabled GitHub transfer adapter and an independent continuity proof. |
+| [WEB-20261219-0001](events/WEB-20261219-0001.md) | 2026-12-19T02:17:55.542Z | change | content-publication | completed | low | Add the 2025–2026 National Scholarship to Home and Resume. |
+| [WEB-20261218-0002](events/WEB-20261218-0002.md) | 2026-12-18T08:23:43.064Z | change | content-publication | completed | high | Bind private Notes rehearsal to real strict sync and independently computed validation evidence. |
+| [WEB-20261218-0001](events/WEB-20261218-0001.md) | 2026-12-18T02:26:07.911Z | change | content-publication | completed | high | Add a private Notes admission gate and synthetic pre-upload checks while keeping delivery frozen. |
+| [WEB-20261217-0001](events/WEB-20261217-0001.md) | 2026-12-17T16:50:05.904Z | change | content-publication | completed | medium | Establish the managed Project v1 producer contract and preserve duplicate slugs for validation. |
 | [WEB-20261216-0022](events/WEB-20261216-0022.md) | 2026-12-16T08:02:03.917Z | operation | deployment-release | completed | low | 整体审查 #44 候选版本，确认 WEB-20261216-0020 所列校徽的公开展示前置条件。 |
 | [WEB-20261216-0021](events/WEB-20261216-0021.md) | 2026-12-16T07:56:26.244Z | change | site-structure | completed | low | About 与 Notes 正文自适应横向留白 |
 | [WEB-20261216-0020](events/WEB-20261216-0020.md) | 2026-12-16T07:39:24.468Z | change | site-structure | completed | low | About：补全中国石油大学（北京）本科教育经历及官方校徽预览 |

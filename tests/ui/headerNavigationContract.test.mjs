@@ -17,7 +17,8 @@ test('native disclosure exposes all accepted Home destinations and unchanged uni
 test('Home opts into region navigation while internal pages retain their own navigation state', async () => {
   const home = await readFile('dist/index.html','utf8');
   assert.match(home, /<header[^>]*data-home-v2="true"/);
-  assert.equal((home.match(/data-header-region/g) ?? []).length, 3);
+  // Count actual links, not an occurrence in an inlined bundle.
+  assert.equal((home.match(/<a\b[^>]*\sdata-header-region(?=[\s=>])/g) ?? []).length, 3);
   for (const page of ['dist/about/index.html','dist/projects/index.html','dist/projects/ai-retrieval-tool/index.html','dist/notes/index.html','dist/notes/c-arrays/index.html','dist/notes/archive/index.html']) {
     const html=await readFile(page,'utf8');
     assert.doesNotMatch(html,/<header[^>]*data-home-v2="true"|<a[^>]*data-header-region/);

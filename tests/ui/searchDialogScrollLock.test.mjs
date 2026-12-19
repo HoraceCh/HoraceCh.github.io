@@ -20,7 +20,7 @@ class Target {
   }
 }
 
-const harness = ({ innerWidth = 1707, clientWidth = 1692, gutter = '', computedGutter = 'auto', overflow = '' } = {}) => {
+const harness = ({ innerWidth = 390, clientWidth = 375, gutter = '', computedGutter = 'auto', overflow = '' } = {}) => {
   const document = new Target();
   document.querySelector = () => null;
   document.body = { style: { overflow } };
@@ -41,7 +41,8 @@ const harness = ({ innerWidth = 1707, clientWidth = 1692, gutter = '', computedG
     '[data-search-results]': results, '[data-search-status]': status,
   })[selector];
   dialog.querySelectorAll = () => ['en', 'zh-CN'].map(language => ({ dataset: { pagefindLanguage: language } }));
-  dialog.showModal = () => { dialog.open = true; dialog.emit('toggle'); };
+  dialog.showModal = () => { dialog.open = true; dialog.shownAs = 'modal'; dialog.emit('toggle'); };
+  dialog.show = () => { dialog.open = true; dialog.shownAs = 'nonmodal'; dialog.emit('toggle'); };
   dialog.close = () => { dialog.open = false; dialog.emit('close'); dialog.emit('toggle'); };
   const window = new Target();
   window.innerWidth = innerWidth;
@@ -75,7 +76,7 @@ test('Search reserves classic scrollbar space only during the scroll lock and re
 });
 
 test('Search does not introduce gutter space without a classic scrollbar', () => {
-  const h = harness({ innerWidth: 1707, clientWidth: 1707 });
+  const h = harness({ innerWidth: 390, clientWidth: 390 });
   h.open();
   assert.equal(h.document.documentElement.style.scrollbarGutter, '');
   h.dialog.close();
@@ -125,4 +126,20 @@ test('leaving a page releases Search before the native back/forward cache can fr
   h.open();
   assert.equal(h.dialog.open, true);
   assert.equal(h.document.body.style.overflow, 'hidden');
+});
+
+test('Desktop Search keeps the page scrolling and closes without cancelling a click outside', () => {
+  const h = harness({ innerWidth: 1440, clientWidth: 1425, overflow: 'auto' });
+  h.open();
+  assert.equal(h.dialog.shownAs, 'nonmodal');
+  assert.equal(h.document.body.style.overflow, 'auto');
+  assert.equal(h.document.documentElement.style.scrollbarGutter, '');
+  h.dialog.contains = () => false;
+  h.trigger.closest = () => null;
+  let prevented = false;
+  h.trigger.focus();
+  h.document.emit('click', { target: h.trigger, button: 0, preventDefault() { prevented = true; } });
+  assert.equal(h.dialog.open, false);
+  assert.equal(prevented, false);
+  assert.equal(h.document.activeElement, h.trigger);
 });

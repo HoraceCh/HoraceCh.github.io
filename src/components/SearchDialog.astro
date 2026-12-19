@@ -6,16 +6,18 @@ interface Props {
 const { openOnLoad = false } = Astro.props;
 ---
 
-<dialog data-search-dialog data-search-open-on-load={openOnLoad ? 'true' : 'false'} class="site-search" aria-labelledby="site-search-title" data-pagefind-ignore>
+<dialog data-search-dialog data-search-open-on-load={openOnLoad ? 'true' : 'false'} class="site-search" aria-label="Search" data-pagefind-ignore>
   <div class="site-search__surface">
     <header class="site-search__header">
-      <h2 id="site-search-title">Search</h2>
-      <button class="site-search__close" data-search-close type="button" aria-label="Close search">Close <span aria-hidden="true">×</span></button>
       <label class="site-search__field" for="site-search-input"><span class="visually-hidden">Search the public site</span>
-        <input id="site-search-input" data-search-input type="search" aria-describedby="site-search-control-guidance site-search-dismiss-guidance" autocomplete="off" placeholder="Search projects and notes…" />
+        <svg class="site-search__lens" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" /></svg>
+        <input id="site-search-input" data-search-input type="search" aria-describedby="site-search-control-guidance site-search-dismiss-guidance" autocomplete="off" placeholder="Search notes and projects" />
       </label>
+      <button class="site-search__clear" data-search-clear type="button" aria-label="Clear search" hidden>Clear</button>
+      <button class="site-search__close" data-search-close type="button" aria-label="Close search"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
     </header>
-    <p class="site-search__status" data-search-status role="status" aria-live="polite" aria-atomic="true" hidden></p>
+    <p class="site-search__status" data-search-status hidden><span data-search-status-label aria-hidden="true"></span><span class="site-search__count" data-search-count aria-hidden="true" hidden><span data-search-count-value></span><span data-search-count-caption>results shown</span></span></p>
+    <span class="site-search__sr-only" data-search-announcement role="status" aria-live="polite" aria-atomic="true"></span>
     <div class="site-search__body">
       <section class="site-search__message" data-search-message>
         <h3 data-search-message-title>Find a project or a note</h3>
@@ -26,9 +28,13 @@ const { openOnLoad = false } = Astro.props;
       <ol class="site-search__results" data-search-results aria-label="Search results" hidden></ol>
     </div>
     <div class="site-search__footer">
-      <span id="site-search-result-guidance" data-result-guidance hidden><kbd aria-hidden="true">↑</kbd><kbd aria-hidden="true">↓</kbd><span class="visually-hidden">Up and Down arrows</span> Move <span class="site-search__enter"><kbd>Enter</kbd> Open</span></span>
-      <span id="site-search-control-guidance" data-control-guidance><kbd>Tab</kbd> Navigate</span>
-      <span id="site-search-dismiss-guidance" data-dismiss-guidance><kbd>Esc</kbd> <span data-dismiss-action>Close</span></span>
+      <span id="site-search-result-guidance" class="site-search__hint-group" data-result-guidance hidden>
+        <span class="site-search__sr-only">Up and Down arrows to move. Enter to open.</span>
+        <span class="site-search__hint" aria-hidden="true"><span class="site-search__key-pair"><kbd>&#8593;</kbd><kbd>&#8595;</kbd></span><span>Move</span></span>
+        <span class="site-search__hint" aria-hidden="true"><kbd>Enter</kbd><span>Open</span></span>
+      </span>
+      <span id="site-search-control-guidance" class="site-search__hint" data-control-guidance><kbd>Tab</kbd><span>Navigate</span></span>
+      <span id="site-search-dismiss-guidance" class="site-search__hint" data-dismiss-guidance><kbd>Esc</kbd><span data-dismiss-action>Close</span></span>
     </div>
   </div>
   <iframe data-search-context data-pagefind-language="en" data-search-source="/search/pagefind-en/" title="English search index" tabindex="-1"></iframe>

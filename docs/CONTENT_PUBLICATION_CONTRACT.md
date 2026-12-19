@@ -12,6 +12,38 @@ Each Project requires an explicit lowercase kebab-case `id` (at most 64 characte
 
 Duplicate IDs, slugs, or public routes fail Project model construction with `ProjectPublicationContractError`, as do missing or invalid required publication fields. An `id` must not be reused after deletion or archival. A published slug change is a migration requiring collision and reference review plus a redirect plan; until redirect support exists, the Admin must reject it or obtain a separately approved migration.
 
+### Managed Project profile `horace-project-managed/v1`
+
+W is actual Website document acceptance through the Project glob, Markdown processor and schema. A is the supported Admin reader target. M is document eligibility for the existing `project-publication-pr/v1` exact-token change. V1 sets M = A ⊆ W. Neither result authorizes an operation. Reject an unsupported snapshot as a whole. Keep authorization, approved path, exact head, no-op rejection, confirmation, provider, backup, lease and delivery checks independent. Change only the single published token, preserving comments, line endings, omitted fields and body bytes. Never reuse an ID or migrate an ID or slug through this operation. Repository content is public even when omitted from the site.
+
+The loader uses the relative source filename as its internal store key so duplicate slugs reach the publication model. Neither this key nor the filename defines a public route or administrative identity. Check uniqueness across the entire collection, including unpublished files.
+
+| Field | Managed v1 rule | Website behavior |
+| --- | --- | --- |
+| id, slug, published | Required as above. Exactly one top-level plain `published: true` or `published: false` token, optional trailing comment | Typed boolean, including explicit YAML bool tag |
+| title | Required trimmed nonempty string ≤200, no C0/C1 controls or DEL | Required string |
+| description, category | Required trimmed strings ≤4000, empty allowed | Required strings |
+| date | Required trimmed scalar ≤4000, real Gregorian YYYY-MM-DD or that date plus T, HH:mm, optional :ss and fractional seconds, and Z or ±HH:mm. Hours 00–23, minutes and seconds 00–59. Validate the source date before coercion | Required coercible date. February 30 can roll into March |
+| status | planned, in-progress, completed, archived | Default planned |
+| portfolioArea | ai-workflow, robotics, mechanical-design, embodied-ai, knowledge-system, course-project, other | Default other |
+| maturity | portfolio-ready, in-progress, learning-system, planned, archive | Default in-progress |
+| visibility | public, secondary, hidden | Default public |
+| role, timeframe, problem, contribution, outcome | Trimmed strings ≤4000 | Optional strings |
+| order | Signed safe integer in decimal notation, including negative values | Optional number including fractions |
+| stack, tools, tags | String sequences, each string ≤500 | Default empty arrays |
+| featured | Boolean | Default false |
+| images | Sequence of exact maps with required trimmed nonempty src ≤2000 and string alt ≤500 (empty for decoration). No string conversion, asset fetch or rewrite | Default empty array. Empty src passes W. Public ProjectMedia and PhotoSwipe remain separate |
+| evidence | Sequence of exact maps with required trimmed nonempty label ≤500 and url ≤2000. Optional type is repository, demo, documentation, image, note or other | Default empty array, type defaults to other |
+| links | Exact map with optional github and demo HTTP(S) URLs ≤2000 and optional trimmed nonempty notes ≤2000. No fetch | Default empty map. URL syntax permits other schemes |
+
+Rows after date are optional. Defaults describe Website reads only. Lengths use JavaScript string units. Use UTF-8 Markdown with LF or CRLF, standalone `---` fences, a block root mapping and unique known string keys at every depth. Nested flow collections are allowed. Reject YAML errors, warnings, tags, aliases, anchors, merges and nonliteral booleans. Quote timestamp-like text outside date. Accept quoted dates and plain date scalars, including the unquoted calendar dates used by the current corpus. Reject unsupported representations without normalizing them. W strips unknown object keys and rejects duplicate YAML keys.
+
+### Executable producer handoff
+
+[Original V1.3 fixtures](../tests/fixtures/projects/v1/project-fixtures.json) retain SHA-256 `c03f31f0bb0313935c77a1028bd186528e0b1daf728c5ae60a871f32c1b690de`. Use the [adjudicated v1 matrix](../tests/fixtures/projects/v1/adjudicated.json) for A01, SHA-256 `82c68814019d1dca65905e3f29e7dddb25859a70340e0eea25a21fbf5c76f2e4`. Only the explanatory note and eight null Website expectations changed. Each case contains identical Markdown, actual W in `website` and targets in `adminReader` and `mutationDocumentEligible`.
+
+Run `node --test tests/publication/projectContract.test.mjs` from the checkout. PR validation already runs this suite. It uses Astro sync in a disposable root with isolated inputs and the real Project loader, plus a test-only managed policy check. Never point it at untrusted executable source. The V1.3 policy checker compares evidence only. Record the exact clean Website commit, schema blob, version, matrix digest and per-ID W results after rerunning on that commit. A01 must bind both actual parser runs to that Website commit and digest before incompatible content activation. No Admin result is implied by producer tests. W01 delivery does not depend on A01 completion.
+
 ## Note Identity and Override Artifact
 
 The Note publication key is the final generated slug used by `/notes/<slug>/`. The Website derives it from the content entry ID with `noteSlug`; the sync pipeline owns its upstream slug/permalink/filename rules. `sourcePath` is diagnostic provenance, not a retargeting key. A sync revision can support concurrency checks but is not a public identity.

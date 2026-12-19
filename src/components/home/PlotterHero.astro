@@ -12,10 +12,10 @@ import '../../styles/plotter.css';
         </svg>
       </button>
       <span class="plotter-entry" data-still>Plotter / Kinematic Study</span>
-      <h1 id="home-v2-title">Horace <span>Chan<span class="plotter-ink">.</span></span></h1>
-      <p>Robotics, in motion. Explore my engineering work and the notes behind it.</p>
+      <h1 id="home-v2-title" data-home-weight aria-label="Horace Chan.">Horace <span>Chan<span class="plotter-ink">.</span></span></h1>
+      <p data-home-lens>Robotics, in motion. Explore my engineering work and the notes behind it.</p>
       <div class="home-v2-hero__actions">
-        <a class="home-v2-action home-v2-action--primary" href="/projects/">Explore projects <span aria-hidden="true">↗</span></a>
+        <a class="home-v2-action home-v2-action--primary" data-plotter-magnet href="/projects/"><span data-magnetic-label>Explore projects <span aria-hidden="true">↗</span></span></a>
         <a class="home-v2-action" href="/notes/">Read notes</a>
       </div>
       <div class="plotter-cue">
@@ -38,3 +38,7 @@ import '../../styles/plotter.css';
     })();
   </script>
 </section>
+  <style is:global>
+    [data-home-lens] .home-lens-word { display: inline-block; }
+    [data-home-weight] .home-weight-letter { display: inline; -webkit-text-stroke-color: currentColor; }
+  </style>

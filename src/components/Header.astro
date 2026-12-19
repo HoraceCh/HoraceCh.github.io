@@ -32,7 +32,7 @@ const isCurrent = (href: string) => Astro.url.pathname === href || Astro.url.pat
         <SearchCommandButton />
         <ThemeToggle />
         <details class="hc-header__disclosure">
-          <summary aria-controls="header-mobile-navigation" data-current-section={links.some(link => isCurrent(link.href)) ? true : undefined}><span class="hc-header__nav-label">Menu</span> <svg viewBox="0 0 18 18" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor"><path d="m4 7 5 5 5-5" /></svg></summary>
+          <summary aria-controls="header-mobile-navigation" data-current-section={links.some(link => isCurrent(link.href)) ? true : undefined}><span class="hc-header__nav-label">Menu</span> <svg class="hc-header__menu-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2.5 8h11" /><path d="M2.5 8h11" /></svg></summary>
           <nav id="header-mobile-navigation" class="hc-header__panel" aria-label="Mobile navigation">
             <div class="hc-header__panel-scroll">
             {links.map(link => <a href={link.href} aria-current={isCurrent(link.href) ? 'page' : undefined}><span class="hc-header__nav-label">{link.label}</span><span aria-hidden="true">↗</span></a>)}

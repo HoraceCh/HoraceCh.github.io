@@ -12,6 +12,7 @@ const { openOnLoad = false } = Astro.props;
       <label class="site-search__field" for="site-search-input"><span class="visually-hidden">Search the public site</span>
         <svg class="site-search__lens" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" /></svg>
         <input id="site-search-input" data-search-input type="search" aria-describedby="site-search-control-guidance site-search-dismiss-guidance" autocomplete="off" placeholder="Search notes and projects" />
+        <span class="site-search__decode" data-search-decode aria-hidden="true"></span>
       </label>
       <button class="site-search__clear" data-search-clear type="button" aria-label="Clear search" hidden>Clear</button>
       <button class="site-search__close" data-search-close type="button" aria-label="Close search"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
@@ -42,6 +43,38 @@ const { openOnLoad = false } = Astro.props;
 </dialog>
 
 <style>
+  .site-search__field > .site-search__decode { display: none; }
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .site-search[data-search-decoding] input:placeholder-shown::placeholder { opacity: 0; }
+    .site-search[data-search-decoding] .site-search__field > input:placeholder-shown + .site-search__decode {
+      display: block;
+      inset-block-start: 50%;
+      inset-inline: 42px 12px;
+      inline-size: auto;
+      block-size: auto;
+      clip-path: none;
+      transform: translateY(-50%);
+      pointer-events: none;
+      color: var(--muted);
+      font: inherit;
+      font-size: 16px;
+      line-height: 1.5;
+      text-overflow: ellipsis;
+    }
+  }
+
+  /* Keep the placeholder's real glyph widths while replacing only what is painted. */
+  .site-search__decode :global(.site-search__decode-word) { display: inline-block; }
+  .site-search__decode :global(.site-search__decode-cell) { position: relative; }
+  .site-search__decode :global(.site-search__decode-ghost) {
+    display: none; position: absolute; inset: 0; text-align: center;
+    font-family: var(--mono); font-size: .82em;
+  }
+  .site-search__decode :global([data-decode="carrier"] .site-search__decode-ghost) { display: inline; opacity: .65; }
+  .site-search__decode :global([data-decode="read"] .site-search__decode-ghost) { display: inline; color: var(--accent); }
+  .site-search__decode :global(:is([data-decode="carrier"],[data-decode="read"]) .site-search__decode-letter) { visibility: hidden; }
+  .site-search__decode :global([data-decode="lock"] .site-search__decode-letter) { color: var(--accent); }
+
   /* Keep the same compact layout without hiding the keyboard hints from AT. */
   @media (max-height:360px), (pointer:coarse) and (max-width:720px) {
     .site-search__footer {
@@ -60,12 +93,14 @@ const { openOnLoad = false } = Astro.props;
 
 <script>
   import { installSearchDialog } from '../scripts/searchDialog';
+  import { installSearchHintMotion } from '../scripts/searchHintMotion';
 
   const install = () => {
     const dialog = document.querySelector<HTMLDialogElement>('[data-search-dialog]');
     if (dialog && dialog.dataset.searchInitialized !== 'true') {
       dialog.dataset.searchInitialized = 'true';
       installSearchDialog(dialog, dialog.dataset.searchOpenOnLoad === 'true');
+      installSearchHintMotion(dialog);
     }
   };
 

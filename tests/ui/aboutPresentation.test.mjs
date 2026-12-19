@@ -114,11 +114,11 @@ test('About renders English awards with dates from the shared data and preserves
   const awardsEn = JSON.parse(await readFile('src/data/about-honors.en.json', 'utf8'));
   const archived = JSON.parse(await readFile('src/data/about.zh-CN.json', 'utf8'));
   assert.equal(archived.experience.team, '机械组');
-  assert.doesNotMatch(article, /\p{Script=Han}|lang="zh-CN"/u);
+  assert.doesNotMatch(article.replace(/<a href="\/zh\/about\/"[^>]*><span class="locale-switch__label">[^<]*<\/span><\/a>/u, ''), /\p{Script=Han}|lang="zh-CN"/u);
   assert.deepEqual(Object.keys(awardsEn).sort(), content.honors.map(award => award.id).sort());
   const section = article.match(/<section class="about-section about-honors" aria-labelledby="honors">([\s\S]*?)<\/section>/)?.[1];
   assert.ok(section);
-  const entries = [...section.matchAll(/<li class="about-honors__entry">([\s\S]*?)<\/li>/g)].map(([, entry]) => entry);
+  const entries = [...section.matchAll(/<li class="about-honors__entry"[^>]*>([\s\S]*?)<\/li>/g)].map(([, entry]) => entry);
   assert.equal(entries.length, content.honors.length);
   for (const [index, award] of content.honors.toSorted((a, b) => a.order - b.order).entries()) {
     const entry = entries[index];

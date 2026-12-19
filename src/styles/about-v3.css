@@ -1,28 +1,28 @@
-/* About proof only. Local Latin cuts from Google Fonts; notices in /fonts/about/.
-   The rest of the site retains its own identity, reading and navigation roles. */
+/* About only. Local Latin cuts with notices in /fonts/about/. Preload them,
+   but if the connection is slow, keep the first painted face for this visit. */
 @font-face {
   font-family: "About Serif";
   src: url("/fonts/about/sourceserif4.woff2") format("woff2");
   font-weight: 600;
-  font-display: swap;
+  font-display: optional;
 }
 @font-face {
   font-family: "About Hand";
   src: url("/fonts/about/caveat.woff2") format("woff2");
   font-weight: 700;
-  font-display: swap;
+  font-display: optional;
 }
 @font-face {
   font-family: "About Sans";
   src: url("/fonts/about/outfit-400.woff2") format("woff2");
   font-weight: 400;
-  font-display: swap;
+  font-display: optional;
 }
 @font-face {
   font-family: "About Sans";
   src: url("/fonts/about/outfit-500.woff2") format("woff2");
   font-weight: 500;
-  font-display: swap;
+  font-display: optional;
 }
 
 /* Unlike hidden, clip does not make body a scroll container for sticky rails. */
@@ -46,6 +46,7 @@ body:has(.about-page) { overflow-x: clip; }
   --about-gutter-inset: clamp(0px, calc(7cqi - 1.05rem), 1.5rem);
   --about-step: clamp(1.75rem, 3.35cqi, 2.75rem);
   --about-offset: calc(var(--header-frame-height, 90px) + .75rem);
+  position: relative;
   display: grid;
   --about-rail-width: clamp(12rem, 23cqi, 16.25rem);
   grid-template-columns: var(--about-rail-width) minmax(0, 1fr);
@@ -82,7 +83,7 @@ body:has(.about-page) { overflow-x: clip; }
   @container about-layout (width > 43rem) {
     .about-rail__inner {
       /* Use the grid for horizontal alignment while pinning the rail to the viewport. */
-      --about-rail-top: calc(var(--header-frame-height, 90px) + var(--about-top-space));
+      --about-rail-top: calc(var(--header-frame-height, 90px) + var(--locale-top-space, var(--about-top-space)) + var(--locale-row-size, 0px));
       --about-rail-room: calc(100svh - var(--about-rail-top) - 8rem);
       display: block;
       position: fixed;
@@ -101,7 +102,7 @@ body:has(.about-page) { overflow-x: clip; }
 }
 @media screen and (40rem <= height <= 50rem) {
   @container about-layout (width > 43rem) {
-    .about-rail__inner { --about-rail-top: calc(var(--header-frame-height, 90px) + 1rem); }
+    .about-rail__inner { --about-rail-top: calc(var(--header-frame-height, 90px) + var(--locale-top-space, 1rem) + var(--locale-row-size, 0px)); }
     .about-rail .about-portrait .home-v2-hero__inner {
       display: grid;
       grid-template-columns: 3.75rem minmax(0, 1fr);
@@ -427,4 +428,57 @@ body:has(.about-page) { overflow-x: clip; }
   .about-index { display: none; }
   :root.dark .about-education__mark { background-image: url("/images/about/cup-emblem-blue.gif"); }
   .about-experience__mark, :root.dark .about-experience__mark { filter: none; mix-blend-mode: normal; }
+}
+
+body[data-pilot-locale="zh"] .about-page {
+  --about-sans: var(--zh-sans);
+}
+body[data-pilot-locale="zh"] .about-page .about-section__heading { font-family: var(--zh-sans); font-size: clamp(1.3rem, 4.5cqi, 1.625rem); }
+body[data-pilot-locale="zh"] .about-page .about-overview .intro { line-height: 1.8; }
+/* Native fragment highlighting if the shared chapter tracker has not started. */
+body[data-pilot-locale="zh"] .about-page:not(:has(.about-index [aria-current], .about-section__heading:target)) .about-index a[href="#overview"],
+body[data-pilot-locale="zh"] .about-page:not(:has(.about-index [aria-current])):has(#overview:target) .about-index a[href="#overview"],
+body[data-pilot-locale="zh"] .about-page:not(:has(.about-index [aria-current])):has(#education:target) .about-index a[href="#education"],
+body[data-pilot-locale="zh"] .about-page:not(:has(.about-index [aria-current])):has(#experience:target) .about-index a[href="#experience"],
+body[data-pilot-locale="zh"] .about-page:not(:has(.about-index [aria-current])):has(#honors:target) .about-index a[href="#honors"],
+body[data-pilot-locale="zh"] .about-page:not(:has(.about-index [aria-current])):has(#elsewhere:target) .about-index a[href="#elsewhere"] {
+  color: var(--about-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--about-rule);
+  text-underline-offset: .22em;
+}
+body[data-pilot-locale="zh"] .about-education__expected { display: block; }
+
+/* The shared anchor grid uses the real English translation as its intrinsic
+   measure, not fixed heights for particular phones. Chinese may freely grow.
+   Only the translated copy is read, found, selected, or clickable. */
+.about-overview__pair { display: grid; }
+.about-overview__pair > * { grid-area: 1 / 1; align-self: start; min-inline-size: 0; }
+.about-page .about-overview__measure {
+  --about-sans: "About Sans", var(--zh-sans);
+  visibility: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+.about-page .about-overview__measure .about-measure-link { font-weight: 500; }
+body[data-pilot-locale="zh"] .about-page .about-overview__measure .intro { line-height: 1.7; }
+.about-page .about-section__heading { min-block-size: calc(1.12 * clamp(1.75rem, 5.5cqi, 2rem)); }
+
+/* Keep the shorter rail and card labels on the same baseline; never clamp text. */
+@media screen and (40rem <= height <= 50rem) {
+  @container about-layout (width > 43rem) {
+    .about-rail .home-v2-hero__lead { min-block-size: 2lh; }
+  }
+}
+.about-page .about-honors__entry:not(:first-child) .about-honors__body h3 { min-block-size: 2lh; }
+@container about-reading (max-width: 38rem) {
+  .about-page .about-education__body h3,
+  .about-page .about-experience__school { min-block-size: 2lh; }
+  .about-education__expected, body[data-pilot-locale="zh"] .about-education__expected { display: block; }
+}
+@container about-reading (max-width: 24rem) {
+  .about-page .about-honors__entry:not(:first-child) .about-honors__body h3 { min-block-size: 3lh; }
+}
+@container about-reading (max-width: 18rem) {
+  .about-page .about-honors__entry:nth-child(n+4) .about-honors__body h3 { min-block-size: 4lh; }
 }

@@ -1,0 +1,63 @@
+<a class="footer-top" href="#page-top" data-back-to-top aria-label="Back to top">
+  <span class="top-idle" aria-hidden="true">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 13V3m-4 4 4-4 4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Back to top
+  </span>
+  <span class="top-wait" aria-hidden="true"></span>
+  <span class="top-done" aria-hidden="true">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="m3.5 8 3 3L12.5 5" pathLength="1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    At the top
+  </span>
+</a>
+
+<style>
+  .footer-top {
+    --top-success-bg:#34d17a; --top-success-ink:#04140a;
+    position:relative; display:inline-grid; place-items:center;
+    inline-size:8.6rem; block-size:44px; box-sizing:border-box;
+    border:1px solid var(--chrome-edge,var(--line)); border-radius:999px;
+    color:var(--text); background:var(--chrome-solid,var(--bg));
+    text-decoration:none; font:550 .875rem/1 var(--portfolio-display); overflow:hidden;
+  }
+  :global(.back-to-top-fallback:has(.footer-top:not([data-state]))) { text-align:center; padding-block-end:1rem; }
+  .footer-top:focus-visible { outline:2px solid currentColor; outline-offset:3px; }
+  .footer-top:hover { border-color:color-mix(in srgb,var(--chrome-edge,var(--line)) 75%,var(--text)); }
+  .top-idle, .top-done { display:flex; align-items:center; gap:.45rem; white-space:nowrap; }
+  .top-wait, .top-done { display:none; }
+  .footer-top[data-state] {
+    position:fixed; z-index:65; inset-inline-start:50%;
+    inset-block-start:calc(var(--header-frame-height,90px) + .5rem);
+    transform:translateX(-50%); box-shadow:var(--chrome-elevation);
+    visibility:hidden; pointer-events:none; opacity:0;
+  }
+  .footer-top[data-state]:not([data-state="hidden"]) { visibility:visible; pointer-events:auto; opacity:1; }
+  .footer-top[data-state="loading"], .footer-top[data-state="success"] { pointer-events:none; }
+  .footer-top[data-state="loading"] { inline-size:44px; }
+  .footer-top[data-state="success"] { inline-size:7.75rem; background:var(--top-success-bg); color:var(--top-success-ink); border-color:transparent; }
+  .footer-top[data-state="loading"] .top-idle { position:absolute; opacity:0; }
+  .footer-top[data-state="success"] .top-idle { display:none; }
+  [data-state="loading"] .top-wait {
+    display:block; inline-size:17px; block-size:17px;
+    border:2px solid var(--line); border-block-start-color:currentColor; border-radius:50%;
+    animation:top-spin .72s linear infinite;
+  }
+  [data-state="success"] .top-done { display:flex; }
+  [data-state="success"] .top-done path { stroke-dasharray:1; }
+  :global(body:has([data-search-dialog][open])) .footer-top[data-state] { visibility:hidden; pointer-events:none; opacity:0; }
+  @media (max-width:700px) {
+    :global(body:has(.hc-header__disclosure[open])) .footer-top[data-state] { visibility:hidden; pointer-events:none; opacity:0; }
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    .footer-top[data-state="ready"] { animation:top-appear .18s ease-out both; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    [data-state="loading"] .top-wait { animation:none; }
+  }
+  @media print { .footer-top { display:none; } }
+  @keyframes top-appear { from { opacity:0; transform:translate(-50%, -.3rem); } }
+  @keyframes top-spin { to { transform:rotate(360deg); } }
+</style>
+
+<script>
+  import '../../scripts/backToTop';
+</script>

@@ -1,6 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import PlotterHero from '../components/home/PlotterHero.astro';
+import MotionDesk from '../components/home/motion-desk/MotionDesk.astro';
+import ResearchDirections from '../components/home/ResearchDirections.astro';
 import News from '../components/home/RecentNews.astro';
 import Works from '../components/home/SelectedWorks.astro';
 import Honors from '../components/home/HonorsIndex.astro';
@@ -32,6 +34,9 @@ const media = {
   <PlotterHero />
   <News entries={content.news} />
   <Works model={model} ids={content.workIds} media={media} />
+  <ResearchDirections />
+  <MotionDesk />
   <Honors entries={content.honors} />
   <Footer slot="footer" />
 </Layout>
+<script>import '../scripts/homeEditorialMotion.js';</script>

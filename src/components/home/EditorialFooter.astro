@@ -1,24 +1,38 @@
 ---
+import BackToTop from './BackToTop.astro';
 const year = new Date().getFullYear();
+const explore = [['/about/', 'About'], ['/projects/', 'Projects'], ['/notes/', 'Notes'], ['/resume/', 'Resume']];
+const connect = [['/contact/', 'Contact'], ['/links/', 'Links'], ['https://github.com/HoraceCh', 'GitHub']];
+const groups = [{title: 'Explore', links: explore}, {title: 'Connect', links: connect}];
 ---
 <footer class="home-footer home-v2-frame">
   <div class="footer-columns">
     <div><p class="brand">Horace Chan.</p><p class="direction">Robotics & Embodied AI</p></div>
-    <nav aria-label="Home footer explore"><h2>Explore</h2><a href="/about/">About</a><a href="/projects/">Projects</a><a href="/notes/">Notes</a><a href="/resume/">Resume</a></nav>
-    <nav aria-label="Home footer connect"><h2>Connect</h2><a href="/contact/">Contact</a><a href="/links/">Links</a><a href="https://github.com/HoraceCh" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a></nav>
+    {groups.map(({title, links}) => <nav aria-label={`Home footer ${title.toLowerCase()}`}>
+      <h2>{title}</h2>
+      {links.map(([href, label]) => <a href={href} target={href.startsWith('https:') ? '_blank' : undefined} rel={href.startsWith('https:') ? 'noopener noreferrer' : undefined} data-home-roll-link><span class="home-link-clip"><span class="home-link-stack"><span>{label}</span><span aria-hidden="true">{label}</span></span></span>{href.startsWith('https:') && <span aria-hidden="true"> ↗</span>}</a>)}
+    </nav>)}
   </div>
-  <div class="footer-bottom"><p>© {year} Horace Chan.</p><a href="#main-content">Back to top <span aria-hidden="true">↑</span></a></div>
+  <div class="footer-bottom">
+    <p>© {year} Horace Chan.</p>
+    <BackToTop />
+  </div>
 </footer>
 <style>
-  footer { margin-block-start:104px; padding-block:40px 32px; border-block-start:1px solid var(--line); }
-  .footer-columns { display:grid; grid-template-columns:2fr 1fr 1fr; gap:40px; }
-  .brand { color:var(--text); font-size:1.25rem; font-weight:700; margin:0 0 8px; }
-  .direction { color:var(--muted); margin:0; font-size:.875rem; }
-  h2 { font-size:.75rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase; margin:0 0 16px; color:var(--muted); }
-  nav a { display:table; margin-block:8px; }
-  a { color:var(--text); font-size:.875rem; text-decoration:underline; text-underline-offset:.2em; }
-  a:focus-visible { outline:2px solid var(--text); outline-offset:4px; }
-  .footer-bottom { display:flex; flex-wrap:wrap; justify-content:space-between; gap:16px; padding-block-start:40px; }
-  .footer-bottom p { color:var(--muted); font-size:.8125rem; margin:0; }
-  @media(max-width:620px) { .footer-columns { grid-template-columns:1fr 1fr; gap:32px; } .footer-columns > div { grid-column:1 / -1; } footer { margin-block-start:72px; } }
+  footer { margin-block-start:clamp(4rem, 9vw, 6.5rem); padding-block:clamp(1.75rem, 4vw, 3rem) 1.5rem; border-block-start:1px solid var(--line); }
+  .footer-columns { display:grid; grid-template-columns:minmax(0, 2fr) repeat(2, minmax(0, 1fr)); gap:clamp(1.25rem, 4vw, 3.5rem); }
+  .brand { color:var(--text); font:650 clamp(1.8rem, 3vw, 2.65rem)/1.04 var(--portfolio-display); letter-spacing:-.045em; margin:0 0 .55rem; }
+  .direction { color:var(--muted); margin:0; font:400 .95rem/1.5 var(--portfolio-copy); }
+  h2 { font:500 .76rem/1.4 var(--portfolio-mono); letter-spacing:.035em; margin:0 0 .45rem; color:var(--muted); }
+  nav a { display:flex; width:fit-content; align-items:center; gap:.32em; min-height:44px; }
+  a { color:var(--text); font:540 1.02rem/1.4 var(--portfolio-display); text-decoration:none; }
+  .home-link-clip { display: inline-block; vertical-align: bottom; overflow: hidden; height: 1.4em; line-height: 1.4em; }
+  .home-link-stack, .home-link-stack > span { display: block; }
+  .home-link-stack > span { line-height: 1.4em; }
+  [data-roll-state="1"] .home-link-stack { transform: translateY(-50%); }
+  nav a:is(:hover,:focus-visible) { text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.25em; }
+  a:focus-visible { outline:2px solid var(--text); outline-offset:4px; border-radius:3px; }
+  .footer-bottom { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.55rem 1rem; margin-block-start:clamp(1.5rem, 4vw, 2.75rem); padding-block-start:.85rem; border-block-start:1px solid var(--line); }
+  .footer-bottom p { color:var(--muted); font:400 .76rem/1.5 var(--portfolio-mono); margin:0; }
+  @media(max-width:620px) { .footer-columns { grid-template-columns:repeat(2, minmax(0, 1fr)); } .footer-columns > div { grid-column:1 / -1; } }
 </style>

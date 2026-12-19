@@ -1,0 +1,141 @@
+<script is:inline>
+      (() => {
+        const root = document.documentElement;
+        const otherLocale = raw => {
+          if (!raw) return false;
+          const here = new URL(location.href);
+          const other = new URL(raw);
+          const key = url => url.pathname.replace(/^\/zh(?=\/)/, '').replace(/\/$/, '');
+          return other.origin === here.origin && key(here) === key(other) &&
+            here.pathname.startsWith('/zh/') !== other.pathname.startsWith('/zh/');
+        };
+        const aboutPair = /^\/(?:zh\/)?about\/?$/.test(location.pathname);
+        const activation = window.navigation?.activation;
+        if (aboutPair && activation?.navigationType === 'push' && otherLocale(activation.from?.url)) {
+          root.classList.add('about-locale-arrival');
+          window.addEventListener('pagehide', () => root.classList.remove('about-locale-arrival'), { once: true });
+        }
+        const mark = transition => {
+          // Keep the fixed profile rail and header out of a two-snapshot blend.
+          // Native navigation/position restoration still happen on this pair.
+          if (aboutPair) {
+            // An intentional skip rejects the ready promise.
+            transition?.ready.catch(() => {});
+            transition?.skipTransition();
+            return;
+          }
+          root.classList.add('locale-crossfade');
+          if (transition) {
+            const reset = () => root.classList.remove('locale-crossfade');
+            transition.finished.then(reset, reset);
+          }
+        };
+        // Pass reading position only for a plain click on the paired language link.
+        // The URL, native navigation and history scroll restoration stay untouched.
+        const positionKey = 'hc-locale-reading-position';
+        const sections = () => [...document.querySelectorAll('.about-reading > section[aria-labelledby], .resume-page > section[data-locale-section]')];
+        const sectionKey = section => section.dataset.localeSection ?? section.getAttribute('aria-labelledby');
+        const items = section => [...section.querySelectorAll('[data-locale-item]')];
+        const line = () => Math.min(innerHeight * .42, (document.querySelector('.locale-switch')?.getBoundingClientRect().bottom ?? 100) + 14);
+        const fraction = (element, y) => {
+          const { top, height } = element.getBoundingClientRect();
+          return Math.max(0, Math.min(1, (y - top) / Math.max(1, height)));
+        };
+        document.addEventListener('click', event => {
+          if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
+              event.altKey || event.shiftKey || !(event.target instanceof Element)) return;
+          const link = event.target.closest('.locale-switch a');
+          if (!link || !otherLocale(link.href)) return;
+          const y = line();
+          const all = sections();
+          const upcoming = all.find(el => {
+            const top = el.getBoundingClientRect().top;
+            return top > y && top - y <= 40;
+          });
+          const section = scrollY > 2 ? upcoming ?? all.filter(el => el.getBoundingClientRect().top <= y).at(-1) : null;
+          const item = section && items(section).find(el => {
+            const box = el.getBoundingClientRect();
+            return box.top <= y && box.bottom > y;
+          });
+          const last = section && all.at(-1) === section;
+          const footer = aboutPair && document.querySelector('.site-shell footer');
+          const position = {
+            from: location.pathname, to: new URL(link.href).pathname, time: Date.now(),
+            y: scrollY, section: section && sectionKey(section), part: section ? fraction(section, y) : 0,
+            lead: section && section === upcoming ? section.getBoundingClientRect().top - y : 0,
+            item: item?.dataset.localeItem, itemPart: item ? fraction(item, y) : 0,
+            footerEdge: footer ? footer.getBoundingClientRect().bottom - innerHeight : null,
+            bottom: (aboutPair ? scrollY > 2 : last) && scrollY + innerHeight >= document.documentElement.scrollHeight - 2,
+          };
+          try { sessionStorage.setItem(positionKey, JSON.stringify(position)); } catch {}
+        });
+        let arrival;
+        const place = saved => {
+          const all = sections();
+          if (!all.length) return;
+          const section = all.find(el => sectionKey(el) === saved.section) ??
+            (saved.section === 'experience' ? all.find(el => sectionKey(el) === 'education') : null);
+          const item = section && saved.item && items(section).find(el => el.dataset.localeItem === saved.item);
+          const element = item || section;
+          let top = saved.y;
+          if (saved.bottom) {
+            // The no-JS return link lives below the real footer until enhanced.
+            // Its temporary 60px must not pull a translated page down then back.
+            const footer = aboutPair && document.querySelector('.site-shell footer');
+            top = footer && Number.isFinite(saved.footerEdge)
+              ? scrollY + footer.getBoundingClientRect().bottom - innerHeight - saved.footerEdge
+              : document.documentElement.scrollHeight - innerHeight;
+          }
+          else if (element) {
+            const box = element.getBoundingClientRect();
+            top = scrollY + box.top + box.height * (item ? saved.itemPart : saved.part) - line() - (item ? 0 : (saved.lead || 0));
+          }
+          top = Math.max(0, Math.min(top, document.documentElement.scrollHeight - innerHeight));
+          if (Math.abs(scrollY - top) >= 1) window.scrollTo({ top, behavior: 'instant' });
+        };
+        function restore(layoutReady = false) {
+          if (arrival || (!layoutReady && document.readyState === 'loading') || document.prerendering || location.hash ||
+              performance.getEntriesByType('navigation')[0]?.type !== 'navigate') return;
+          try {
+            const raw = sessionStorage.getItem(positionKey);
+            if (!raw) return;
+            const saved = JSON.parse(raw);
+            const activation = window.navigation?.activation;
+            if (activation?.navigationType === 'traverse') return;
+            sessionStorage.removeItem(positionKey);
+            if (saved.to !== location.pathname || Date.now() - saved.time > 15000 ||
+                !otherLocale(new URL(saved.from, location.origin).href) ||
+                (activation && (activation.navigationType !== 'push' ||
+                  !activation.from?.url || new URL(activation.from.url).pathname !== saved.from))) return;
+            arrival = saved;
+            place(saved);
+          } catch {}
+        }
+        // Commit the position synchronously before the first visible frame.
+        // Some history sequences reset the earlier DOMContentLoaded position.
+        document.addEventListener('about:geometry-ready', () => restore(true), { once: true });
+        document.addEventListener('readystatechange', () => restore());
+        document.addEventListener('DOMContentLoaded', () => restore(), { once: true });
+        window.addEventListener('pageshow', event => {
+          if (event.persisted) { arrival = undefined; return; }
+          restore();
+          if (arrival) place(arrival);
+          // pagereveal may still follow pageshow on a fresh navigation.
+          requestAnimationFrame(() => { arrival = undefined; });
+        });
+        for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
+          window.addEventListener(type, () => { arrival = undefined; }, { passive: true });
+        }
+        // Register before deferred scripts and style/image loads.
+        if (otherLocale(window.navigation?.activation?.from?.url)) mark();
+        window.addEventListener('pageswap', event => {
+          if (event.viewTransition && otherLocale(event.activation?.entry?.url)) mark(event.viewTransition);
+        });
+        window.addEventListener('pagereveal', event => {
+          restore();
+          if (arrival) place(arrival);
+          if (event.viewTransition && otherLocale(window.navigation?.activation?.from?.url)) mark(event.viewTransition);
+          else root.classList.remove('locale-crossfade');
+        });
+      })();
+</script>

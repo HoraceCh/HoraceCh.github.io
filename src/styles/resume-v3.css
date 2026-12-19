@@ -64,3 +64,14 @@
   .resume-page a { color: black !important; text-decoration: underline; }
   .resume-page .print-url { display: inline; font-size: 9pt; overflow-wrap: anywhere; }
 }
+
+.resume-kicker-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin-block-end: 12px; }
+.resume-kicker-row .kicker { margin: 0; }
+body[data-pilot-locale="zh"] .resume-page { font-family: var(--zh-sans); }
+body[data-pilot-locale="zh"] .resume-page .kicker { font-family: inherit; }
+body[data-pilot-locale="zh"] .resume-page :is(.intro,.resume-record p) { line-height: 1.72; }
+@media print {
+  .resume-kicker-row { display: block; }
+  body[data-pilot-locale="zh"] .resume-page,
+  body[data-pilot-locale="zh"] .resume-page :is(p,.intro,.resume-record p) { font-family: var(--zh-sans); font-size: 10pt; line-height: 1.55; }
+}

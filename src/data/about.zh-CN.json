@@ -1,12 +1,28 @@
 {
   "education": {
     "location": "北京",
-    "institution": "中国石油大学（北京） (CUP)"
+    "institution": "中国石油大学（北京）",
+    "program": "机器人工程本科",
+    "start": "2025-09",
+    "end": "2029-06",
+    "startLabel": "2025 年 9 月入学",
+    "endLabel": "预计 2029 年 6 月毕业"
   },
   "experience": {
     "organization": "SPR 机器人协会",
-    "institution": "中国石油大学（北京） (CUP)",
+    "institution": "中国石油大学（北京）",
     "team": "机械组",
-    "ongoingLabel": "至今"
+    "start": "2025-12",
+    "startLabel": "2025 年 12 月"
+  },
+  "identity": {
+    "name": "Hao Chen",
+    "alternateName": "Horace Chan",
+    "lead": "机器人与具身智能",
+    "overview": [
+      "我是 Hao Chen（Horace Chan），机器人工程专业本科生。",
+      "我参与过机械设计和机器人整机集成，目前在学习具身智能、视觉—语言—动作（VLA）模型和机器人控制。我也在探索如何用 AI 辅助阅读论文、做学术检索和整理技术笔记。",
+      "这个网站记录我的工程项目、技术笔记和学习进展。"
+    ]
   }
 }

@@ -160,3 +160,38 @@ body:has([data-header]) .skip-link { position:fixed; z-index:90; }
   -webkit-backdrop-filter:none;backdrop-filter:none;
  }
 }
+/* Keep the Header stationary: the two axes reveal an absolute overlay, not layout. */
+@property --mobile-menu-width { syntax:"<number>"; inherits:false; initial-value:0; }
+@property --mobile-menu-height { syntax:"<number>"; inherits:false; initial-value:0; }
+@property --mobile-menu-icon { syntax:"<number>"; inherits:true; initial-value:0; }
+@property --mobile-menu-row { syntax:"<number>"; inherits:false; initial-value:0; }
+.hc-header__menu-icon { flex:none; }
+.hc-header__menu-icon path { transform-origin:8px 8px; }
+.hc-header__menu-icon path:first-child { transform:translateY(-3px); }
+.hc-header__menu-icon path:last-child { transform:translateY(3px); }
+.hc-header__disclosure[open] .hc-header__menu-icon path:first-child { transform:rotate(45deg); }
+.hc-header__disclosure[open] .hc-header__menu-icon path:last-child { transform:rotate(-45deg); }
+@media (max-width:700px) and (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  .hc-header__disclosure[data-menu-visual-open] summary { --mobile-menu-icon:1; }
+  .hc-header__disclosure[data-menu-moving] .hc-header__menu-icon path:first-child {
+    transform:translateY(calc(-3px + 3px * var(--mobile-menu-icon))) rotate(calc(45deg * var(--mobile-menu-icon)));
+  }
+  .hc-header__disclosure[data-menu-moving] .hc-header__menu-icon path:last-child {
+    transform:translateY(calc(3px - 3px * var(--mobile-menu-icon))) rotate(calc(-45deg * var(--mobile-menu-icon)));
+  }
+  .hc-header__disclosure[data-menu-visual-open] .hc-header__panel { --mobile-menu-width:1; --mobile-menu-height:1; }
+  .hc-header__disclosure[data-menu-visual-open] .hc-header__panel a { --mobile-menu-row:1; }
+  .hc-header__disclosure[data-menu-moving] .hc-header__panel {
+    clip-path:inset(
+      0 0
+      clamp(0%, calc(100% * (1 - var(--mobile-menu-height))), 100%)
+      clamp(0%, calc(77% * (1 - var(--mobile-menu-width))), 77%)
+      round var(--chrome-radius));
+  }
+  .hc-header__disclosure[data-menu-moving] .hc-header__panel a {
+    opacity:clamp(0, var(--mobile-menu-row), 1);
+    transform:translateY(calc(8px * (1 - var(--mobile-menu-row))));
+  }
+  .hc-header__disclosure[data-menu-closing]::details-content { content-visibility:visible; }
+  .hc-header__disclosure[data-menu-closing] .hc-header__panel { pointer-events:none; }
+}

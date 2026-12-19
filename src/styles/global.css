@@ -3499,3 +3499,11 @@ li {
 .site-search__hint {gap:6px;white-space:nowrap}
 .site-search__key-pair {gap:3px}
 [data-dismiss-guidance] {margin-inline-start:auto}
+
+/* Localized pilot document wrappers preserve the English shell layout. */
+.pilot-english-shell { display: contents; }
+body[data-pilot-locale="zh"] :is(.about-page,.resume-page):lang(zh-CN) {
+  font-synthesis-style: none;
+  line-break: strict;
+  overflow-wrap: break-word;
+}

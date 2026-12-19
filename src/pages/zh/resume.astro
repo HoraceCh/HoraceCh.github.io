@@ -1,0 +1,68 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import profile from '../../data/about.zh-CN.json';
+import content from '../../data/home-v2.json';
+import '../../styles/resume-v3.css';
+const { identity, education, experience } = profile;
+---
+<Layout lang="zh-CN" title="简历" description="Hao Chen（Horace Chan）的教育、工程项目、个人贡献、工具与荣誉。">
+  <article class="identity-page resume-page">
+    <div class="resume-kicker-row"><p class="kicker">简历</p></div>
+    <h1 lang="en">{identity.name}</h1>
+    <p class="intro">{education.program}</p>
+    <div class="identity-line">
+      <a href="mailto:horacebuddle@gmail.com">horacebuddle@gmail.com</a>
+      <a href="https://github.com/HoraceCh" lang="en">GitHub · HoraceCh</a>
+      <span class="print-url">github.com/HoraceCh</span>
+    </div>
+    <section data-locale-section="education">
+      <h2>教育经历</h2>
+      <p>{education.institution} · {education.program}</p>
+      <p><time datetime={education.start}>{education.startLabel}</time> · <time datetime={education.end}>{education.endLabel}</time></p>
+    </section>
+    <section data-locale-section="experience">
+      <h2>个人经历</h2>
+      <p>{experience.organization} · {experience.team}</p>
+      <p>{experience.institution} · <time datetime={experience.start}>{experience.startLabel}</time></p>
+    </section>
+    <section data-locale-section="projects">
+      <h2>精选项目与个人贡献</h2>
+      <div data-locale-item="ai-retrieval" class="resume-record">
+        <h3><a href="/projects/ai-retrieval-tool/" lang="en">AI Retrieval Tool</a></h3>
+        <p class="record-meta">独立开发 · 开发中</p>
+        <p>用 TypeScript 和 Vite 开发工具，辅助起草学术数据库的布尔检索式。</p>
+        <p class="muted">示例、评估记录与局限仍在整理；不宣称检索效果已验证，也不保证数据库覆盖范围。</p>
+        <span class="print-url">HoraceCh.github.io/projects/ai-retrieval-tool/</span>
+      </div>
+      <div data-locale-item="robomaster-2026" class="resume-record">
+        <h3><a href="/projects/robomaster-2026-engineering-robot/">RoboMaster 2026 工程机器人</a></h3>
+        <p class="record-meta">主力队员 · 技术文档整理中</p>
+        <p>参与轮组设计、装配和整机集成。参赛已结束，技术文档仍在整理。</p>
+        <p class="muted">团队的固件与其他工程成果不列作个人贡献。</p>
+        <span class="print-url">HoraceCh.github.io/projects/robomaster-2026-engineering-robot/</span>
+      </div>
+    </section>
+    <section data-locale-section="skills">
+      <h2>项目中使用的技能</h2>
+      <div class="skills-used">
+        <div><h3>机械实践</h3><p>SolidWorks、机械设计、轮组设计、装配和整机集成。</p></div>
+        <div><h3>软件实践</h3><p>TypeScript、Vite、学术检索流程设计。</p></div>
+      </div>
+    </section>
+    <section data-locale-section="learning">
+      <h2>当前学习方向</h2>
+      <p>具身智能、视觉—语言—动作（VLA）模型、机器人控制和 AI 辅助学术研究流程。</p>
+    </section>
+    <section data-locale-section="honors">
+      <h2>荣誉与奖项</h2>
+      <p>个人奖学金与团队奖项，团队参赛角色随条目保留。</p>
+      {content.honors.map(entry => (
+        <div class="resume-record honor-record" data-locale-item={entry.id}>
+          <h3>{entry.title}</h3>
+          <p class="record-meta">{entry.date.includes('—') ? entry.date : <time datetime={entry.date}>{entry.date}</time>} · {entry.level} · {entry.participation}</p>
+          {entry.issuer && <p>{entry.issuer}</p>}
+        </div>
+      ))}
+    </section>
+  </article>
+</Layout>

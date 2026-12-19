@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import AboutOverviewCopy from '../components/AboutOverviewCopy.astro';
 import Hero from '../components/home/EditorialHero.astro';
 import IndexJumps from '../components/IndexJumps.astro';
 import content from '../data/home-v2.json';
@@ -9,7 +10,7 @@ import '../styles/about-v3.css';
 const honors = content.honors.toSorted((a, b) => a.order - b.order).map(entry => {
   const translation = awardsEn[entry.id as keyof typeof awardsEn];
   if (!translation) throw new Error(`Missing English honor: ${entry.id}`);
-  return { date: entry.date, ...translation };
+  return { id: entry.id, date: entry.date, ...translation };
 });
 const awardMonth = new Intl.DateTimeFormat('en', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 
@@ -58,11 +59,7 @@ const portraitSizes = "(max-width: 750px) clamp(72px, 28vw, 148px), clamp(180px,
     <div class="about-reading">
       <section class="about-section about-overview" aria-labelledby="overview">
         <h2 class="about-section__heading" id="overview">Overview</h2>
-        <p class="intro">I’m <strong>Hao Chen</strong>, a Robotics Engineering undergraduate. My engineering experience includes <a href="/projects/robomaster-2026-engineering-robot/">mechanical design and robot integration</a>.</p>
-        <div class="biography">
-          <p>I am studying <strong>embodied AI</strong>, Vision-Language-Action models, and robot control. I am interested in AI-assisted workflows for paper reading, <a href="/projects/ai-retrieval-tool/">academic retrieval</a>, and organizing technical notes.</p>
-          <p>I use this site to document projects, technical notes, and learning as the work develops.</p>
-        </div>
+        <AboutOverviewCopy />
       </section>
       <section class="about-section" aria-labelledby="education">
         <h2 class="about-section__heading" id="education">Education</h2>
@@ -98,7 +95,7 @@ const portraitSizes = "(max-width: 750px) clamp(72px, 28vw, 148px), clamp(180px,
         <h2 class="about-section__heading" id="honors">Honors &amp; Awards</h2>
         <ul class="about-honors__list" role="list">
           {honors.map(entry => (
-            <li class="about-honors__entry">
+            <li class="about-honors__entry" data-locale-item={entry.id}>
               {entry.date.includes('—') ? <span class="about-honors__date">{entry.date}</span> : (
                 <time class="about-honors__date" datetime={entry.date}>{awardMonth.format(new Date(entry.date + '-01T00:00:00Z'))}</time>
               )}

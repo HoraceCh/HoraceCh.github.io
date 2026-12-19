@@ -12,8 +12,8 @@ test('current Home keeps one identity, native actions and naturally flowing lowe
   assert.equal((html.match(/class="home-v2-hero__copy"/g) ?? []).length, 1);
   assert.doesNotMatch(html, /identity-plate|Profile snapshot|focus-strip|home-approach|home-hub/);
   assert.match(hero, /Robotics, in motion/);
-  assert.match(hero, /href="\/projects\/">Explore projects/);
-  assert.match(hero, /href="\/notes\/">Read notes/);
+  assert.match(hero, /<a [^>]*data-plotter-magnet href="\/projects\/"><span data-magnetic-label>Explore projects/);
+  assert.match(hero, /<a class="home-v2-action" href="\/notes\/">Read notes<\/a>/);
   let previous = -1;
   for (const id of ['home-v2-title', 'recent-news', 'selected-works', 'honors']) {
     const current = html.indexOf('id="' + id + '"');

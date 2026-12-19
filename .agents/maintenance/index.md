@@ -9,6 +9,15 @@ This is a deterministic discovery view generated from canonical event files. It 
 
 | Event ID | Occurred | Kind | Category | Status | Risk | Summary |
 | --- | --- | --- | --- | --- | --- | --- |
+| [WEB-20261219-0013](events/WEB-20261219-0013.md) | 2026-12-19T16:32:27.867Z | change | site-structure | completed | low | Melt rotating research titles without moving the reading layout |
+| [WEB-20261219-0012](events/WEB-20261219-0012.md) | 2026-12-19T16:18:44.427Z | change | site-structure | completed | low | Add research title weight motion and a magnetic primary Hero link |
+| [WEB-20261219-0011](events/WEB-20261219-0011.md) | 2026-12-19T16:03:08.633Z | change | site-structure | completed | low | Promote Research Directions to a full homepage chapter |
+| [WEB-20261219-0010](events/WEB-20261219-0010.md) | 2026-12-19T15:56:18Z | change | site-structure | completed | low | Hold the first About render until the saved reading position can be applied. |
+| [WEB-20261219-0009](events/WEB-20261219-0009.md) | 2026-12-19T15:46:58Z | change | site-structure | completed | low | Use a shorter research direction cycle and a bounded ink reveal. |
+| [WEB-20261219-0008](events/WEB-20261219-0008.md) | 2026-12-19T15:03:19.880Z | change | site-structure | completed | low | Reveal the homepage return-to-top control on upward scroll and restore the localized About scroll tracker. |
+| [WEB-20261219-0007](events/WEB-20261219-0007.md) | 2026-12-19T14:57:26.107Z | change | site-structure | completed | low | Refine homepage footer typography, research-direction rotation and Header search hint pacing. |
+| [WEB-20261219-0006](events/WEB-20261219-0006.md) | 2026-12-19T14:40:42.791Z | change | site-structure | completed | low | Unify the language switch position across About and Resume, reduce navigation motion, and put five selected motion studies in context. |
+| [WEB-20261219-0005](events/WEB-20261219-0005.md) | 2026-12-19T14:10:49.092Z | change | site-structure | completed | low | Integrate the bilingual About and Resume pilot, the narrow Header menu, and optional homepage motion studies in one candidate. |
 | [WEB-20261219-0004](events/WEB-20261219-0004.md) | 2026-12-19T12:53:01.816Z | change | site-structure | completed | low | Stabilize the Header search surface and keyboard controls. |
 | [WEB-20261219-0003](events/WEB-20261219-0003.md) | 2026-12-19T02:45:40.904Z | change | site-structure | completed | low | Refine the shared navigation material and align Search with the header. |
 | [WEB-20261219-0002](events/WEB-20261219-0002.md) | 2026-12-19T02:36:51.286Z | change | content-publication | completed | high | Bind the private Notes admission gate to a disabled GitHub transfer adapter and an independent continuity proof. |

@@ -42,7 +42,7 @@ button.plotter-entry:hover { text-decoration: underline; text-underline-offset: 
   margin: .1em 0 .17em -.042em;
   overflow-wrap: anywhere;
 }
-.plotter h1 > span { display: block; }
+.plotter h1 > span:not(.home-weight-letter) { display: block; }
 .plotter .home-v2-hero__copy > p {
   font-size: clamp(1.05rem, 1.44vw, 1.41rem);
   margin: 0 0 1.3em;
@@ -120,4 +120,35 @@ html:has(.plotter-study[open]) { overflow-y: hidden; }
 @media (forced-colors: active) {
   .plotter-ink { color: CanvasText; }
   .plotter-picks [aria-pressed="true"] { outline: 2px solid Highlight; }
+}
+
+/* The real link and outline stay put; only its painted pill and label move. */
+.home-v2 .plotter [data-plotter-magnet] {
+  position: relative;
+  isolation: isolate;
+  border-color: transparent;
+  background: transparent;
+}
+.home-v2 .plotter [data-plotter-magnet]::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 1px solid var(--home-v2-ink);
+  border-radius: inherit;
+  background: var(--mag-bg, transparent);
+  transform: translate(var(--mag-x, 0px), var(--mag-y, 0px)) scale(var(--mag-scale, 1));
+  pointer-events: none;
+  z-index: -1;
+}
+.home-v2 .plotter .home-v2-action--primary[data-plotter-magnet] { --mag-bg: var(--home-v2-ink); }
+.home-v2 .plotter [data-magnetic-label] {
+  display: inline-flex;
+  align-items: center;
+  gap: inherit;
+  transform: translate(var(--label-x, 0px), var(--label-y, 0px));
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce), (hover: none), (pointer: coarse) {
+  .home-v2 .plotter [data-plotter-magnet]::before,
+  .home-v2 .plotter [data-magnetic-label] { transform: none; }
 }

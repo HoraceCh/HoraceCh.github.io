@@ -1,24 +1,25 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import content from '../data/home-v2.json';
+import awardsEn from '../data/about-honors.en.json';
 import '../styles/resume-v3.css';
 ---
 
 <Layout title="Resume" description="Education, engineering contributions, projects, tools used, and honors for HAO CHEN (Horace Chan).">
   <article class="identity-page resume-page">
-<p class="kicker">Resume</p>
+<div class="resume-kicker-row"><p class="kicker">Resume</p></div>
 <h1>HAO CHEN</h1>
 <p class="intro">Robotics Engineering undergraduate</p>
 <div class="identity-line"><a href="mailto:horacebuddle@gmail.com">horacebuddle@gmail.com</a> <a href="https://github.com/HoraceCh">GitHub · HoraceCh</a>
 <span class="print-url">github.com/HoraceCh</span>
 </div>
-<section>
+<section data-locale-section="education">
 <h2>Education</h2>
 <p>Undergraduate study in Robotics Engineering.</p>
 </section>
-<section>
+<section data-locale-section="projects">
 <h2>Selected projects and contributions</h2>
-<div class="resume-record">
+<div data-locale-item="ai-retrieval" class="resume-record">
 <h3><a href="/projects/ai-retrieval-tool/">AI_RETRIEVAL_X / Information-Retrieval-Tool</a>
 </h3>
 <p class="record-meta">Solo developer · In progress</p>
@@ -26,7 +27,7 @@ import '../styles/resume-v3.css';
 <p class="muted">Examples, evaluation notes, and limitations are still being documented. No retrieval-quality benchmark or database-coverage guarantee is claimed.</p>
 <span class="print-url">HoraceCh.github.io/projects/ai-retrieval-tool/</span>
 </div>
-<div class="resume-record">
+<div data-locale-item="robomaster-2026" class="resume-record">
 <h3><a href="/projects/robomaster-2026-engineering-robot/">RoboMaster 2026 Engineering Robot</a>
 </h3>
 <p class="record-meta">Core team member · Documentation in progress</p>
@@ -35,7 +36,7 @@ import '../styles/resume-v3.css';
 <span class="print-url">HoraceCh.github.io/projects/robomaster-2026-engineering-robot/</span>
 </div>
 </section>
-<section>
+<section data-locale-section="skills">
 <h2>Skills used in projects</h2>
 <div class="skills-used">
 <div>
@@ -48,18 +49,21 @@ import '../styles/resume-v3.css';
 </div>
 </div>
 </section>
-<section>
+<section data-locale-section="learning">
 <h2>Current learning</h2>
 <p>Embodied AI, Vision-Language-Action models, robot control, and AI-assisted research workflows.</p>
 </section>
-<section>
+<section data-locale-section="honors">
 <h2>Honors</h2>
-<p>Individual scholarship and team awards.</p>{content.honors.map(honor => (
-      <div class="resume-record honor-record" lang="zh-CN">
-        <h3>{honor.title}</h3>
-        <p class="record-meta">{honor.date.includes('—') ? honor.date + '学年度' : <time datetime={honor.date}>{honor.date}</time>} · {honor.level} · {honor.participation}</p>
-        {honor.issuer && <p>{honor.issuer}</p>}
-      </div>
-    ))}</section>
+<p>Individual scholarship and team awards.</p>{content.honors.map(honor => {
+      const label = awardsEn[honor.id as keyof typeof awardsEn];
+      if (!label) throw new Error('Missing English honor: ' + honor.id);
+      return (
+        <div class="resume-record honor-record" data-locale-item={honor.id}>
+          <h3>{label.title}</h3>
+          <p class="record-meta">{honor.date.includes('—') ? honor.date : <time datetime={honor.date}>{honor.date}</time>} · {label.detail}</p>
+        </div>
+      );
+    })}</section>
 </article>
 </Layout>

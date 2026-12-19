@@ -43,6 +43,7 @@ export function installHeader(header: HTMLElement) {
   };
   try {
     summary.setAttribute('aria-expanded', String(disclosure.open));
+    headerMenuMotion(disclosure, summary, mobile, signal);
     updateSurface();
     // Keep repeated activation from selecting the summary word or disclosure paragraph.
     summary.addEventListener('mousedown', event => {
@@ -135,4 +136,83 @@ export function installHeader(header: HTMLElement) {
     summary.removeAttribute('aria-expanded');
     throw error;
   }
+}
+
+// DesignBookmark Dynamic menu reference: match the four live spring pairs,
+// but reveal the existing overlay instead of animating document geometry.
+function headerMenuMotion(disclosure: HTMLDetailsElement, summary: HTMLElement, mobile: MediaQueryList, signal: AbortSignal) {
+  const panel = disclosure.querySelector<HTMLElement>('.hc-header__panel');
+  if (!panel || typeof panel.animate !== 'function' || typeof CSS === 'undefined' ||
+      typeof CSS.registerProperty !== 'function' || !CSS.supports('selector(::details-content)')) return;
+  const links = [...panel.querySelectorAll('a')];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const forced = matchMedia('(forced-colors: active)');
+  const tick = (t: number, k: number, c: number) => {
+    const h = c / 2, w = Math.sqrt(k - h * h);
+    return 1 - Math.exp(-h * t) * (Math.cos(w * t) + h / w * Math.sin(w * t));
+  };
+  const sample = (from: number, to: number, t: number, k: number, c: number) =>
+    String(t === .6 ? to : from + (to - from) * tick(t, k, c));
+  const duration = 600;
+  const frames = (f: (t: number) => Keyframe) => Array.from({ length: 31 }, (_, i) => f(i / 50));
+  const value = (element: HTMLElement, prop: string) => Number(getComputedStyle(element).getPropertyValue(prop)) || 0;
+  let generation = 0;
+  let running: Animation[] = [];
+  let previous = disclosure.open;
+  let openSettled = previous;
+  const cancel = () => {
+    generation++;
+    running.forEach(a => a.cancel());
+    running = [];
+  };
+  const settle = () => {
+    cancel();
+    previous = disclosure.open;
+    openSettled = previous;
+    disclosure.toggleAttribute('data-menu-visual-open', previous);
+    disclosure.removeAttribute('data-menu-moving');
+    disclosure.removeAttribute('data-menu-closing');
+    panel.inert = !previous;
+  };
+  const onToggle = () => {
+    const next = disclosure.open;
+    if (!mobile.matches || reduce.matches || forced.matches) { settle(); return; }
+    if (next === previous) return;
+    const fromWidth = value(panel, '--mobile-menu-width');
+    const fromHeight = value(panel, '--mobile-menu-height');
+    const fromIcon = value(summary, '--mobile-menu-icon');
+    const fromLinks = links.map(link => value(link, '--mobile-menu-row'));
+    const animateFromFull = !next && !running.length && openSettled;
+    cancel();
+    const current = generation;
+    const target = next ? 1 : 0;
+    previous = next;
+    openSettled = false;
+    panel.inert = !next;
+    disclosure.toggleAttribute('data-menu-closing', !next);
+    disclosure.setAttribute('data-menu-moving', '');
+    disclosure.toggleAttribute('data-menu-visual-open', next);
+    running = [
+      panel.animate(frames(t => ({
+        '--mobile-menu-width': sample(animateFromFull ? 1 : fromWidth, target, t, 320, 26),
+        '--mobile-menu-height': sample(animateFromFull ? 1 : fromHeight, target, t, 240, 22),
+      })), { duration, fill: 'backwards' }),
+      summary.animate(frames(t => ({
+        '--mobile-menu-icon': sample(fromIcon, target, t, 380, 24),
+      })), { duration, fill: 'backwards' }),
+      ...links.map((link, i) => link.animate(frames(t => ({
+        '--mobile-menu-row': sample(animateFromFull ? 1 : fromLinks[i], target, t, 260, 22),
+      })), { duration, delay: next ? 80 + 50 * i : 30 * (links.length - 1 - i), fill: 'backwards' })),
+    ];
+    Promise.all(running.map(animation => animation.finished)).then(() => {
+      if (generation === current) settle();
+    }, () => { /* A reversal takes over the visible spring values. */ });
+  };
+  settle();
+  disclosure.addEventListener('toggle', onToggle, { signal });
+  panel.addEventListener('focusin', event => {
+    if (running.length && event.target instanceof Element && event.target.matches(':focus-visible')) settle();
+  }, { signal });
+  for (const query of [mobile, reduce, forced]) query.addEventListener('change', settle, { signal });
+  signal.addEventListener('abort', () => { settle(); panel.inert = false; }, { once: true });
 }

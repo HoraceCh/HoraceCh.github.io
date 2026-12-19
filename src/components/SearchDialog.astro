@@ -6,14 +6,15 @@ interface Props {
 const { openOnLoad = false } = Astro.props;
 ---
 
-<dialog data-search-dialog data-search-open-on-load={openOnLoad ? 'true' : 'false'} class="site-search" aria-labelledby="site-search-title" data-pagefind-ignore>
+<dialog data-search-dialog data-search-open-on-load={openOnLoad ? 'true' : 'false'} class="site-search" aria-label="Search" data-pagefind-ignore>
   <div class="site-search__surface">
     <header class="site-search__header">
-      <h2 id="site-search-title">Search</h2>
-      <button class="site-search__close" data-search-close type="button" aria-label="Close search">Close <span aria-hidden="true">×</span></button>
       <label class="site-search__field" for="site-search-input"><span class="visually-hidden">Search the public site</span>
-        <input id="site-search-input" data-search-input type="search" aria-describedby="site-search-control-guidance site-search-dismiss-guidance" autocomplete="off" placeholder="Search projects and notes…" />
+        <svg class="site-search__lens" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" /></svg>
+        <input id="site-search-input" data-search-input type="search" aria-describedby="site-search-control-guidance site-search-dismiss-guidance" autocomplete="off" placeholder="Search notes and projects" />
       </label>
+      <button class="site-search__clear" data-search-clear type="button" aria-label="Clear search" hidden>Clear</button>
+      <button class="site-search__close" data-search-close type="button" aria-label="Close search"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
     </header>
     <p class="site-search__status" data-search-status role="status" aria-live="polite" aria-atomic="true" hidden></p>
     <div class="site-search__body">

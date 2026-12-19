@@ -48,7 +48,7 @@ try {
       const results = p.locator('.search-result');
       await assertSearchDescription(p, false);
       const footer = p.locator('.site-search__footer');
-      assert.equal(await footer.evaluate(e => getComputedStyle(e).clipPath === 'inset(50%)'), compact);
+      assert.equal(await footer.evaluate(e => getComputedStyle(e).clipPath === 'inset(50%)'), true);
 
       await field.fill('robot');
       await results.first().waitFor();
@@ -70,6 +70,23 @@ try {
   }
   console.log('Search AX descriptions and focus passed at desktop, short and touch viewports.');
   const page = await browser.newPage();
+  const pointerPage = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const searchOrigin = process.env.SEARCH_ORIGIN || 'http://127.0.0.1:4321/';
+  await pointerPage.goto(new URL('/notes/', searchOrigin).href);
+  const pointerTrigger = pointerPage.locator('[data-search-trigger]:visible').first();
+  const pointerDialog = pointerPage.locator('[data-search-dialog]');
+  await pointerTrigger.click();
+  assert.equal(await pointerDialog.evaluate(e => e.open && !e.matches(':modal')), true);
+  await pointerPage.mouse.click(12, 250);
+  await pointerPage.waitForFunction(() => !document.querySelector('[data-search-dialog]').open);
+  await pointerTrigger.click();
+  await Promise.all([
+    pointerPage.waitForURL('**/projects/'),
+    pointerPage.locator('.hc-header__desktop a[href="/projects/"]').click(),
+  ]);
+  await pointerPage.close();
+  console.log('Desktop outside-click dismissal and single-click navigation passed.');
+
   const trustedEscapes = [];
   await page.exposeFunction('recordEscape', trusted => trustedEscapes.push(trusted));
   await page.addInitScript(() => document.addEventListener('keydown', e => { if (e.key === 'Escape') window.recordEscape(e.isTrusted); }, true));
@@ -85,7 +102,7 @@ try {
       assert.equal(await page.locator('[data-search-input]').evaluate(e => e === document.activeElement && !e.value), true);
       assert.equal(await page.locator('[data-search-results] a').count(), 0);
       assert.equal(await page.locator('[data-search-status]').textContent(), '');
-      assert.equal(await page.evaluate(() => document.body.style.overflow), 'hidden');
+      assert.equal(await page.evaluate(() => document.body.style.overflow), '');
       await assertSearchDescription(page, false);
       await page.keyboard.down('Escape'); // Held key must not clear and then close.
       assert.equal(await page.locator('[data-search-dialog]').evaluate(e => e.open), true);
@@ -286,7 +303,12 @@ try {
     assert.deepEqual(await p.locator('.site-search__header').boundingBox(), header);
     assert.deepEqual(await p.locator('.site-search__footer').boundingBox(), footer);
     await p.keyboard.press('Tab');
-    assert.equal(await p.locator('[data-search-close]').evaluate(e => e === document.activeElement), true);
+    if (size.width <= 720) {
+      assert.equal(await p.locator('[data-search-input]').evaluate(e => e === document.activeElement), true);
+    } else {
+      // Desktop Search is not a focus trap; Tab is allowed to leave it.
+      assert.equal(await p.locator('[data-search-close]').evaluate(e => e === document.activeElement), false);
+    }
     await p.close();
   }
   console.log('14 trusted Arrow focus bounds, tall rows and stationary header/footer passed.');

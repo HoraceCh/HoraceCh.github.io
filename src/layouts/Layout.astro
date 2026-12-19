@@ -89,7 +89,7 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
         <slot />
       </main>
       <Footer homeV2={homeV2}><slot name="footer" /></Footer>
-      <SearchDialog openOnLoad={Astro.url.pathname === '/search/'} />
     </div>
+    <SearchDialog openOnLoad={Astro.url.pathname === '/search/'} />
   </body>
 </html>

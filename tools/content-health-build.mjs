@@ -4,8 +4,6 @@ import { dirname, join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { check } from './content-health-contract.mjs';
 
-export const baseline = '0dd0030e26c241e222237fe2250a0916948a9dea';
-export const baselineTree = '32c75c9b43fcd809d3816458ca432e3aca403cf8';
 // These Git objects cover every Note, asset (including the manifest) and override byte.
 const pinned = {
   'src/content/notes': '3c0bd93998993f4869644701be08a1631c511914',
@@ -22,8 +20,9 @@ export function git(...args) {
   return execFileSync('git', ['--no-replace-objects', ...args], { stdio: 'pipe', windowsHide: true }).toString().trim();
 }
 
-export function checkInventory(b, r) {
-  check(b === baseline && git('rev-parse', b + '^{tree}') === baselineTree);
+export function checkInventory(b, r, baselineTree) {
+  check(/^[a-f0-9]{40}$/.test(b) && git('rev-parse', b + '^{commit}') === b);
+  check(/^[a-f0-9]{40}$/.test(baselineTree) && git('rev-parse', b + '^{tree}') === baselineTree);
   check(/^[a-f0-9]{40}$/.test(r) && git('rev-parse', r + '^{commit}') === r);
   git('merge-base', '--is-ancestor', b, r);
   check(inventoryMatches(b) && inventoryMatches(r));

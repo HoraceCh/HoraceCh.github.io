@@ -83,7 +83,7 @@ body:has(.about-page) { overflow-x: clip; }
   @container about-layout (width > 43rem) {
     .about-rail__inner {
       /* Use the grid for horizontal alignment while pinning the rail to the viewport. */
-      --about-rail-top: calc(var(--header-frame-height, 90px) + var(--locale-top-space, var(--about-top-space)) + var(--locale-row-size, 0px));
+      --about-rail-top: calc(var(--header-frame-height, 90px) + var(--locale-top-space) + var(--locale-row-size));
       --about-rail-room: calc(100svh - var(--about-rail-top) - 8rem);
       display: block;
       position: fixed;
@@ -102,7 +102,6 @@ body:has(.about-page) { overflow-x: clip; }
 }
 @media screen and (40rem <= height <= 50rem) {
   @container about-layout (width > 43rem) {
-    .about-rail__inner { --about-rail-top: calc(var(--header-frame-height, 90px) + var(--locale-top-space, 1rem) + var(--locale-row-size, 0px)); }
     .about-rail .about-portrait .home-v2-hero__inner {
       display: grid;
       grid-template-columns: 3.75rem minmax(0, 1fr);

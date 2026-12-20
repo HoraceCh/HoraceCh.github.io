@@ -31,11 +31,6 @@
   isolation: isolate;
   display: inline-grid;
   grid-template-columns: repeat(2, minmax(44px, 1fr));
-  align-items: stretch;
-  justify-self: start;
-  align-self: center;
-  gap: 0;
-  min-block-size: 44px;
   padding: 2px;
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -43,19 +38,13 @@
   color: var(--text);
   white-space: nowrap;
   font: 600 .8125rem/1 var(--sans, system-ui);
-  vertical-align: middle;
 }
 .locale-switch > :is(a, .locale-switch__current) {
   display: grid;
   place-items: center;
   min-block-size: 44px;
-  border: none;
   border-radius: inherit;
-  padding: 0;
-  color: var(--text);
-  font: inherit;
-  background: transparent;
-  box-shadow: none;
+  color: inherit;
   text-decoration: none;
 }
 .locale-switch > :is(a, span):lang(zh-CN) { font-family: var(--zh-sans); }
@@ -76,17 +65,14 @@
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   .about-locale-arrival .locale-switch[data-pair="about"] .locale-switch__ink {
     --ink-from: 100%;
-    --ink-to: 0%;
     animation: about-locale-ink 280ms ease-out both;
     animation-timing-function: linear(0, .024, .078, .154, .243, .34, .438, .534, .625, .709, .784, .849, .905, .951, .989, 1);
   }
   .about-locale-arrival .locale-switch[data-pair="about"][data-locale="zh"] .locale-switch__ink {
     --ink-from: 0%;
-    --ink-to: 100%;
   }
   @keyframes about-locale-ink {
     from { transform: translateX(var(--ink-from)); }
-    to { transform: translateX(var(--ink-to)); }
   }
 }
 @media (forced-colors: active) {
@@ -99,12 +85,11 @@
   block-size: 1px;
   overflow: hidden;
   clip-path: inset(50%);
-  white-space: nowrap;
 }
-.locale-switch__feedback { display: none; place-items: center; }
+.locale-switch__feedback { display: none; }
 .locale-switch[data-locale="en"][data-motion="pending"] .locale-switch__feedback,
 .locale-switch[data-locale="zh"][data-motion="done"] .locale-switch__feedback { inset-inline-start: 50%; }
-.locale-switch[data-motion] .locale-switch__feedback { display: grid; align-items: end; justify-items: center; padding-block-end: 5px; }
+.locale-switch[data-motion] .locale-switch__feedback { display: grid; place-items: end center; padding-block-end: 5px; }
 .locale-switch__feedback > * { grid-area: 1 / 1; opacity: 0; }
 .locale-switch__spinner > span,
 .locale-switch__settle { display: block; inline-size: 5px; block-size: 5px; border-radius: 999px; background: var(--accent); }
@@ -115,6 +100,5 @@
   .locale-switch[data-motion] .locale-switch__feedback { display: none; }
 }
 @media print {
-  .site-main > .locale-side,
-  .locale-switch { display: none !important; }
+  .locale-side { display: none !important; }
 }

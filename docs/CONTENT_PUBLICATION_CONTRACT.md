@@ -90,3 +90,29 @@ git diff --check origin/main...HEAD
 ```
 
 The PR validation workflow runs the first three commands on pull requests targeting `main`; deployment runs only from `main`. Record the exact proposed commit, command exit statuses, Project and Note route presence/absence for affected slugs, and the PR validation result. A passing build demonstrates the current Website consumer checks, including error-severity rejection. It does not replace the stricter HC-16 admission check for generated Note ownership, current registry state, and stable Project identities and slugs.
+
+## Offline Content Health projection (HC-311, RC2-DG2)
+
+The sole handoff is a private local file named `content-health.v1.json`. No static route, download, site integration or deployment step is added. W02 remains disabled. This read-only scope cannot attest private continuity, transfer approval, deletion, completeness or orphan status.
+
+### Trust inputs
+
+Run only audited committed code on a trusted host with the approved locked toolchain, a full Git history, private OS temp outside source and isolated exclusive output. Check GitHub independently before each handoff. Verify the latest successful github-pages deployment is 8593748049 for HoraceCh/HoraceCh.github.io at B = `0dd0030e26c241e222237fe2250a0916948a9dea`, [workflow 49752191826](https://github.com/HoraceCh/HoraceCh.github.io/actions/runs/49752191826), tree `32c75c9b43fcd809d3816458ca432e3aca403cf8`. The offline receipt parameter records this operator check. It cannot discover a new deployment. If stale or uncertain, revoke any previous receipt, discard the previous artifact and stop pending reviewed re-attestation. Verify the exact R and producer code independently. R must be the clean tracked HEAD. Only Git blobs enter the private snapshots. Local untracked files are never candidate inputs.
+
+The producer pins the complete Notes source and asset trees (including the manifest) and override blob. It builds B and R separately with Astro, using the same installed dependencies. An ephemeral collection probe writes a private projection outside its static output. Both builds must produce the canonical detail HTML for every eligible node. Notes come from discoverable and Projects from listed. Resolve existing outgoing backlinks and Note related slugs with the original models before filtering. Unknown, ambiguous, invalid, self or unresolved targets invalidate the export. Preserve all existing publication errors. Drop known ineligible endpoints and incident edges. Intersect typed nodes and edges by public route identity across revisions. No Project edges or inferred relationships.
+
+### Closed bytes and receipt
+
+Exactly these ordered keys are permitted. `version` is `horace-content-health/v1`, `scope` is `verified-public-baseline`, `baselineRevision` and `revision` are lowercase 40-hex B and R, then `nodes` and `edges`. Each node contains only kind (note or project) and canonical lowercase kebab slug. Each edge contains only kind (link or related), from and to (distinct included note:slug keys). Collapse repeated resolved links. Reject duplicate nodes, duplicate encoded edges, unknown fields, alternate encodings and invalid Unicode. Sort by (kind,slug) and (kind,from,to) ordinal UTF-8. Compact JSON.stringify, no BOM and one final LF. [Golden bytes](../tests/fixtures/content-health/v1/golden.json) use synthetic revisions and SHA-256 `a4597ba451470c96f6d1cdb746a66ce50247050a09298640c68493d00f87f11f`.
+
+Prepare an empty, private, non-synced `.horace-content-health` directory under the operator home. No links or other writers. Testing may use a private mkdtemp directory directly under OS temp with prefix horace-health-. Generation replaces only this dedicated output and invalidates the previous file before verification. A failed or interrupted process invalidates all prior success. Do not use pending files.
+
+```powershell
+$B = '0dd0030e26c241e222237fe2250a0916948a9dea'
+$R = rtk proxy git rev-parse HEAD
+$dir = Join-Path $HOME '.horace-content-health'
+rtk proxy node tools/content-health.mjs generate $B $R pages:8593748049:49752191826 $dir
+rtk proxy node tools/content-health.mjs verify $B $R pages:8593748049:49752191826 $dir $trustedDigest
+```
+
+Obtain `$trustedDigest` from the independent exact-revision receipt, never the untrusted file. Verify raw bytes before loading. Bind repo, B, R, deployment, inventory, schema, scope, fixture and artifact digests, independent QA and owner approval out of band. A02 must suppress cached results on missing file (missing), changed revision (stale), malformed data or integrity error (invalid), unavailable trust or unsupported contract (unknown). Never infer mutation authority. No Admin consumption before owner G2. Rebind after any change to the producer revision. Roll back by revoking the receipt and removing only the dedicated artifact. Keep real Notes transfer frozen.

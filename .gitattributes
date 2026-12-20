@@ -4,3 +4,4 @@ config/central-registry-r1.approval.json text eol=lf
 config/central-registry-r1.latest.json text eol=lf
 config/central-registry-r1.release.json text eol=lf
 tests/fixtures/projects/v1/*.json text eol=lf
+tests/fixtures/content-health/v1/*.json text eol=lf

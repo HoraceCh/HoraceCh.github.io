@@ -9,6 +9,7 @@ This is a deterministic discovery view generated from canonical event files. It 
 
 | Event ID | Occurred | Kind | Category | Status | Risk | Summary |
 | --- | --- | --- | --- | --- | --- | --- |
+| [WEB-20261220-0001](events/WEB-20261220-0001.md) | 2026-12-20T00:29:01.076Z | change | content-publication | completed | high | Generate a private revision-bound intersection of verified public Astro routes and relations. |
 | [WEB-20261219-0013](events/WEB-20261219-0013.md) | 2026-12-19T16:32:27.867Z | change | site-structure | completed | low | Melt rotating research titles without moving the reading layout |
 | [WEB-20261219-0012](events/WEB-20261219-0012.md) | 2026-12-19T16:18:44.427Z | change | site-structure | completed | low | Add research title weight motion and a magnetic primary Hero link |
 | [WEB-20261219-0011](events/WEB-20261219-0011.md) | 2026-12-19T16:03:08.633Z | change | site-structure | completed | low | Promote Research Directions to a full homepage chapter |

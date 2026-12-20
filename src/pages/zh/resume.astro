@@ -2,8 +2,10 @@
 import Layout from '../../layouts/Layout.astro';
 import profile from '../../data/about.zh-CN.json';
 import content from '../../data/home-v2.json';
+import '../../styles/locale-switch.css';
 import '../../styles/resume-v3.css';
 const { identity, education, experience } = profile;
+const honors = content.honors.toSorted((a, b) => a.order - b.order);
 ---
 <Layout lang="zh-CN" title="简历" description="Hao Chen（Horace Chan）的教育、工程项目、个人贡献、工具与荣誉。">
   <article class="identity-page resume-page">
@@ -56,7 +58,7 @@ const { identity, education, experience } = profile;
     <section data-locale-section="honors">
       <h2>荣誉与奖项</h2>
       <p>个人奖学金与团队奖项，团队参赛角色随条目保留。</p>
-      {content.honors.map(entry => (
+      {honors.map(entry => (
         <div class="resume-record honor-record" data-locale-item={entry.id}>
           <h3>{entry.title}</h3>
           <p class="record-meta">{entry.date.includes('—') ? entry.date : <time datetime={entry.date}>{entry.date}</time>} · {entry.level} · {entry.participation}</p>

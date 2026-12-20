@@ -2,7 +2,10 @@
 import Layout from '../layouts/Layout.astro';
 import content from '../data/home-v2.json';
 import awardsEn from '../data/about-honors.en.json';
+import '../styles/locale-switch.css';
 import '../styles/resume-v3.css';
+
+const honors = content.honors.toSorted((a, b) => a.order - b.order);
 ---
 
 <Layout title="Resume" description="Education, engineering contributions, projects, tools used, and honors for HAO CHEN (Horace Chan).">
@@ -15,7 +18,13 @@ import '../styles/resume-v3.css';
 </div>
 <section data-locale-section="education">
 <h2>Education</h2>
-<p>Undergraduate study in Robotics Engineering.</p>
+<p>China University of Petroleum, Beijing (CUP) · Undergraduate study in Robotics Engineering.</p>
+<p><time datetime="2025-09">Sep. 2025</time> — <time datetime="2029-06">Jun. 2029</time> (expected)</p>
+</section>
+<section data-locale-section="experience">
+<h2>Experience</h2>
+<p>Society of Petroleum Robot (SPR) · Mechanical Team</p>
+<p>China University of Petroleum, Beijing (CUP) · <time datetime="2025-12">Dec. 2025</time></p>
 </section>
 <section data-locale-section="projects">
 <h2>Selected projects and contributions</h2>
@@ -55,13 +64,14 @@ import '../styles/resume-v3.css';
 </section>
 <section data-locale-section="honors">
 <h2>Honors</h2>
-<p>Individual scholarship and team awards.</p>{content.honors.map(honor => {
+<p>Individual scholarship and team awards.</p>{honors.map(honor => {
       const label = awardsEn[honor.id as keyof typeof awardsEn];
       if (!label) throw new Error('Missing English honor: ' + honor.id);
       return (
         <div class="resume-record honor-record" data-locale-item={honor.id}>
           <h3>{label.title}</h3>
           <p class="record-meta">{honor.date.includes('—') ? honor.date : <time datetime={honor.date}>{honor.date}</time>} · {label.detail}</p>
+          {'issuer' in label && label.issuer && <p>{label.issuer}</p>}
         </div>
       );
     })}</section>

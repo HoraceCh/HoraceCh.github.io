@@ -145,7 +145,7 @@ test('paired pages expose matching reading-position keys for translated entries'
     assert.equal(enItems.length, pair === '/about/' ? 5 : 7);
     assert.equal(new Set(enItems).size, enItems.length);
     assert.deepEqual(attributes(zh, 'data-locale-item'), enItems);
-    assert.deepEqual(attributes(zh, 'data-locale-section').filter(key => key !== 'experience'), attributes(en, 'data-locale-section'));
+    assert.deepEqual(attributes(zh, 'data-locale-section'), attributes(en, 'data-locale-section'));
   }
 });
 
@@ -163,6 +163,10 @@ test('About pairs keep an intrinsic, noninteractive layout measure without dupli
   assert.deepEqual(select(measure, tags('p')).map(getText), select(copy, tags('p')).map(getText));
   const visible = select(zh, klass('about-overview__copy')).find(n => !klass('about-overview__measure')(n));
   assert.equal(select(visible, tags('p')).length, 3);
+  assert.deepEqual(select(visible, tags('a')).map(a => a.properties.href), [
+    '/projects/robomaster-2026-engineering-robot/',
+    '/projects/ai-retrieval-tool/',
+  ]);
   const html = await read(distPath('/zh/about/'));
   const dispatch = html.indexOf("document.dispatchEvent(new Event('about:geometry-ready'))");
   assert.ok(dispatch > html.indexOf('</footer>') && dispatch < html.indexOf('</body>'));
@@ -214,5 +218,20 @@ test('only About holds the first render until the reading position can be restor
   }
   for (const route of ['/resume/', '/zh/resume/', '/']) {
     assert.doesNotMatch(await read(distPath(route)), /about-first-frame/);
+  }
+});
+
+test('LocaleSwitch styles stay scoped to pilot routes and do not leak into sitewide Layout CSS', async () => {
+  const stylesFor = async (route) => {
+    const html = await read(distPath(route));
+    const sheets = [...html.matchAll(/<link rel="stylesheet" href="(\/[^"]+\.css)"/g)];
+    const inline = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)].map(([, css]) => css);
+    return [...(await Promise.all(sheets.map(([, href]) => read(join('dist', href))))), ...inline].join('\n');
+  };
+  for (const route of ['/about/', '/zh/about/', '/resume/', '/zh/resume/']) {
+    assert.match(await stylesFor(route), /\.locale-switch__ink\b/, route);
+  }
+  for (const route of ['/', '/notes/', '/projects/']) {
+    assert.doesNotMatch(await stylesFor(route), /\.locale-switch__ink\b|\.locale-switch__feedback\b/, route);
   }
 });

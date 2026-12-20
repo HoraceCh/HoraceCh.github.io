@@ -4,7 +4,27 @@ import AboutOverviewCopy from '../../components/AboutOverviewCopy.astro';
 import IndexJumps from '../../components/IndexJumps.astro';
 import profile from '../../data/about.zh-CN.json';
 import content from '../../data/home-v2.json';
+import '../../styles/locale-switch.css';
 import '../../styles/about-v3.css';
+
+const overviewLinks: [string, string][] = [
+  ['机械设计和机器人整机集成', '/projects/robomaster-2026-engineering-robot/'],
+  ['学术检索', '/projects/ai-retrieval-tool/'],
+];
+const overviewParts = (paragraph: string) => {
+  const tokens: Array<string | { label: string; href: string }> = [paragraph];
+  for (const [label, href] of overviewLinks) {
+    for (let i = 0; i < tokens.length; i++) {
+      const part = tokens[i];
+      if (typeof part !== 'string') continue;
+      const at = part.indexOf(label);
+      if (at < 0) continue;
+      tokens.splice(i, 1, ...(at ? [part.slice(0, at)] : []), { label, href }, ...(at + label.length < part.length ? [part.slice(at + label.length)] : []));
+      break;
+    }
+  }
+  return tokens;
+};
 
 const { identity, education, experience } = profile;
 const honors = content.honors.toSorted((a, b) => a.order - b.order);
@@ -58,7 +78,9 @@ const portraitSizes = '(max-width: 750px) clamp(72px, 28vw, 148px), clamp(180px,
           <AboutOverviewCopy measure />
           <div class="about-overview__copy">
             <p class="intro">{identity.overview[0]}</p>
-            <div class="biography">{identity.overview.slice(1).map(paragraph => <p>{paragraph}</p>)}</div>
+            <div class="biography">{identity.overview.slice(1).map(paragraph => (
+              <p>{overviewParts(paragraph).map(part => typeof part === 'string' ? part : <a href={part.href}>{part.label}</a>)}</p>
+            ))}</div>
           </div>
         </div>
       </section>

@@ -5,6 +5,7 @@ import Hero from '../components/home/EditorialHero.astro';
 import IndexJumps from '../components/IndexJumps.astro';
 import content from '../data/home-v2.json';
 import awardsEn from '../data/about-honors.en.json';
+import '../styles/locale-switch.css';
 import '../styles/about-v3.css';
 
 const honors = content.honors.toSorted((a, b) => a.order - b.order).map(entry => {

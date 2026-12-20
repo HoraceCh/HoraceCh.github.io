@@ -10,15 +10,19 @@ test('Resume preserves exact approved C2 facts, limitations and the scholarship 
   assert.ok(article);
   const englishLabels = JSON.parse(await readFile('src/data/about-honors.en.json', 'utf8'));
   const sourceData = JSON.parse(await readFile('src/data/home-v2.json', 'utf8'));
+  const sortedHonors = sourceData.honors.toSorted((a, b) => a.order - b.order);
   const paragraphs = [...article.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map(([,value]) => text(value));
-  assert.deepEqual(paragraphs.slice(0, 13), ["Resume","Robotics Engineering undergraduate","Undergraduate study in Robotics Engineering.","Solo developer · In progress","Designed and implemented a TypeScript/Vite tool that drafts Boolean search queries for academic databases.","Examples, evaluation notes, and limitations are still being documented. No retrieval-quality benchmark or database-coverage guarantee is claimed.","Core team member · Documentation in progress","Contributed to wheel design, assembly, and robot integration. Competition participation is complete; engineering documentation remains in progress.","The team’s wider firmware and engineering artifacts are not presented as my individual work.","SolidWorks, mechanical design, wheel design, assembly, and robot integration.","TypeScript, Vite, and academic query-workflow design.","Embodied AI, Vision-Language-Action models, robot control, and AI-assisted research workflows.","Individual scholarship and team awards."]);
-  assert.deepEqual(paragraphs.slice(13), sourceData.honors.map(award => award.date + ' · ' + englishLabels[award.id].detail));
+  assert.deepEqual(paragraphs.slice(0, 16), ["Resume","Robotics Engineering undergraduate","China University of Petroleum, Beijing (CUP) · Undergraduate study in Robotics Engineering.","Sep. 2025 — Jun. 2029 (expected)","Society of Petroleum Robot (SPR) · Mechanical Team","China University of Petroleum, Beijing (CUP) · Dec. 2025","Solo developer · In progress","Designed and implemented a TypeScript/Vite tool that drafts Boolean search queries for academic databases.","Examples, evaluation notes, and limitations are still being documented. No retrieval-quality benchmark or database-coverage guarantee is claimed.","Core team member · Documentation in progress","Contributed to wheel design, assembly, and robot integration. Competition participation is complete; engineering documentation remains in progress.","The team’s wider firmware and engineering artifacts are not presented as my individual work.","SolidWorks, mechanical design, wheel design, assembly, and robot integration.","TypeScript, Vite, and academic query-workflow design.","Embodied AI, Vision-Language-Action models, robot control, and AI-assisted research workflows.","Individual scholarship and team awards."]);
+  assert.deepEqual(paragraphs.slice(16), sortedHonors.flatMap(award => {
+    const label = englishLabels[award.id];
+    return [award.date + ' · ' + label.detail, ...(label.issuer ? [label.issuer] : [])];
+  }));
   const headings = [...article.matchAll(/<h([1-6])\b[^>]*>(.*?)<\/h\1>/g)].map(([,level,value]) => [level,text(value)]);
-  assert.deepEqual(headings.slice(0, 10), [["1","HAO CHEN"],["2","Education"],["2","Selected projects and contributions"],["3","AI_RETRIEVAL_X / Information-Retrieval-Tool"],["3","RoboMaster 2026 Engineering Robot"],["2","Skills used in projects"],["3","Mechanical practice"],["3","Software practice"],["2","Current learning"],["2","Honors"]]);
-  assert.deepEqual(headings.slice(10), sourceData.honors.map(award => ["3", englishLabels[award.id].title]));
+  assert.deepEqual(headings.slice(0, 11), [["1","HAO CHEN"],["2","Education"],["2","Experience"],["2","Selected projects and contributions"],["3","AI_RETRIEVAL_X / Information-Retrieval-Tool"],["3","RoboMaster 2026 Engineering Robot"],["2","Skills used in projects"],["3","Mechanical practice"],["3","Software practice"],["2","Current learning"],["2","Honors"]]);
+  assert.deepEqual(headings.slice(11), sortedHonors.map(award => ["3", englishLabels[award.id].title]));
   assert.doesNotMatch(article.replace(/<a href="\/zh\/resume\/"[^>]*><span class="locale-switch__label">[^<]*<\/span><\/a>/u, ''), /lang="zh-CN"|\p{Script=Han}/u);
-  assert.deepEqual([...article.matchAll(/<time datetime="([^"]+)"/g)].map(([,value]) => value), ['2026-08', '2026-06', '2026-06', '2026-06']);
-  assert.doesNotMatch(article, /China University|GPA|Horace Chen|Mechanical Engineering|optimized|proficien|download|<script|<form|<iframe|astro-island/i);
+  assert.deepEqual([...article.matchAll(/<time datetime="([^"]+)"/g)].map(([,value]) => value), ['2025-09', '2029-06', '2025-12', '2026-08', '2026-06', '2026-06', '2026-06']);
+  assert.doesNotMatch(article, /GPA|Horace Chen|Mechanical Engineering|optimized|proficien|download|<script|<form|<iframe|astro-island/i);
 });
 
 test('Resume provides exact native project and contact links without a download control', () => {
@@ -39,7 +43,7 @@ test('Resume keeps one semantic factual body for web and print', async () => {
   const css = await readFile('src/styles/resume-v3.css', 'utf8');
   assert.equal((html.match(/<article class="identity-page resume-page">/g) || []).length, 1);
   assert.match(source, /import content from '..\/data\/home-v2.json'/);
-  assert.match(source, /content.honors.map/);
+  assert.match(source, /content\.honors\.toSorted\(/);
   assert.match(css, /@page\s*\{\s*size:\s*auto;\s*margin:\s*14mm/);
   assert.match(css, /@media print/);
   assert.match(css, /break-inside:\s*avoid/);

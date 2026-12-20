@@ -5,18 +5,22 @@
   },
   "rm2026-national-third": {
     "title": "RoboMaster 2026 University Championship: National Third Prize",
-    "detail": "Core team member"
+    "detail": "Core team member",
+    "issuer": "Organizing Committee of the National University Robot Competition"
   },
   "rm2026-east-regional-second": {
     "title": "RoboMaster 2026 University Championship: East Region Second Prize",
-    "detail": "Core team member"
+    "detail": "Core team member",
+    "issuer": "Organizing Committee of the National University Robot Competition"
   },
   "zhixin2026-undergraduate-second": {
     "title": "2026 Beijing “Zhixin Cup” University AI and Information Literacy Competition: Undergraduate Second Prize",
-    "detail": "Team captain"
+    "detail": "Team captain",
+    "issuer": "Beijing Higher Education Library Work Committee and Library Research Branch, Beijing Association of Higher Education"
   },
   "challenge-cup2026-special-bronze": {
     "title": "2026 Beijing “Challenge Cup” University Entrepreneurship Competition: Special Track Bronze Award",
-    "detail": "Team member"
+    "detail": "Team member",
+    "issuer": "Beijing Municipal Committee of the Communist Youth League, Beijing Municipal Education Commission, and four co-organizing institutions"
   }
 }

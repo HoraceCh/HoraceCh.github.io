@@ -5,6 +5,7 @@ import { access, copyFile, mkdir, readdir, readFile, rm, stat, writeFile } from 
 import path from 'node:path';
 import process from 'node:process';
 import GithubSlugger, { slug as githubSlug } from 'github-slugger';
+import { makeNoteSummary } from './note-summary.mjs';
 import { selectSyncTarget, planTargetSync, applyTargetCleanup, writeTargetManifest } from './notes-sync-target.mjs';
 
 const GENERATED_MARKER =
@@ -148,6 +149,12 @@ async function main() {
     },
   };
 
+  if (options.completeBatch) {
+    if (!options.strict || options.target || vault || options.clean || !options.copyAssets) {
+      throw new Error('A complete batch requires an isolated strict full sync');
+    }
+    options.requireReadyFrontmatter = true;
+  }
   const records = await readSourceNotes({
     source,
     warnings,
@@ -155,6 +162,7 @@ async function main() {
     requireReadyFrontmatter: options.requireReadyFrontmatter,
   });
 
+  if (options.completeBatch && skipped.length) throw new Error('Incomplete Notes batch');
   if (records.length === 0) {
     throw new Error(`No Markdown files found in ${source}`);
   }
@@ -253,6 +261,9 @@ function parseArgs(argv) {
     switch (arg) {
       case '--assets':
         options.assets = readArgValue(argv, ++index, arg);
+        break;
+      case '--complete-batch':
+        options.completeBatch = true;
         break;
       case '--clean':
         options.clean = true;
@@ -1356,110 +1367,6 @@ function normalizeCodeFenceInfoStrings(body) {
     .join('\n');
 }
 
-function normalizeReadableMath(body, file, warnings) {
-  const lines = body.split('\n');
-  const output = [];
-  let activeFence = null;
-  let prose = [];
-
-  const flushProse = () => {
-    if (prose.length > 0) {
-      output.push(normalizeMathOutsideInlineCode(prose.join('\n'), file, warnings));
-      prose = [];
-    }
-  };
-
-  for (const line of lines) {
-    if (activeFence?.blockquoteDepth > blockquoteDepth(line)) {
-      activeFence = null;
-    }
-
-    if (activeFence) {
-      flushProse();
-      output.push(line);
-      if (isClosingFence(line, activeFence)) {
-        activeFence = null;
-      }
-      continue;
-    }
-
-    const opening = line.match(CODE_FENCE_OPENING_PATTERN);
-    if (opening) {
-      flushProse();
-      output.push(line);
-      activeFence = {
-        char: opening[2][0],
-        length: opening[2].length,
-        blockquoteDepth: blockquoteDepth(opening[1]),
-      };
-      continue;
-    }
-
-    prose.push(line);
-  }
-
-  flushProse();
-  return output.join('\n');
-}
-
-function normalizeMathOutsideInlineCode(value, file, warnings) {
-  const destinations = [];
-  const protectedValue = value.replace(/(!?\[[^\]\n]*\]\()([^)\n]+)(\))/g, (_match, opening, destination, closing) => {
-    const token = `\uE000${destinations.length}\uE001`;
-    destinations.push(destination);
-    return `${opening}${token}${closing}`;
-  });
-  let output = '';
-  let proseStart = 0;
-  let index = 0;
-
-  while (index < protectedValue.length) {
-    if (protectedValue[index] !== '`') {
-      index += 1;
-      continue;
-    }
-
-    let runLength = 1;
-    while (protectedValue[index + runLength] === '`') {
-      runLength += 1;
-    }
-    const delimiter = '`'.repeat(runLength);
-    const closing = protectedValue.indexOf(delimiter, index + runLength);
-    if (closing < 0) {
-      break;
-    }
-
-    output += normalizeMathDelimiters(protectedValue.slice(proseStart, index), file, warnings);
-    output += protectedValue.slice(index, closing + runLength);
-    index = closing + runLength;
-    proseStart = index;
-  }
-
-  output += normalizeMathDelimiters(protectedValue.slice(proseStart), file, warnings);
-  output = output.replace(/\uE000(\d+)\uE001/g, (_match, destinationIndex) => destinations[Number(destinationIndex)]);
-
-  const originalLines = value.split('\n');
-  const outputLines = output.split('\n');
-  if (originalLines.length === outputLines.length) {
-    output = outputLines
-      .map((line, lineIndex) => {
-        return line !== originalLines[lineIndex] && / {2,}$/.test(originalLines[lineIndex])
-          ? line.replace(/[ \t]+$/, '\\')
-          : line;
-      })
-      .join('\n');
-  }
-  return output;
-}
-
-function normalizeMathDelimiters(value, file, warnings) {
-  return value
-    .replace(/\$\$([\s\S]*?)\$\$/g, (_match, expression) => readableMathExpression(expression, file, warnings))
-    .replace(/(^|[^\\$])\$([^\n$]+?)\$/g, (_match, prefix, expression) => {
-      return `${prefix}${readableMathExpression(expression, file, warnings)}`;
-    });
-}
-
 function readableMathExpression(value, file, warnings) {
   const supportedCommands = new Map([
     ['ge', '≥'],
@@ -2396,17 +2303,19 @@ async function readJson(file) {
 }
 
 function normalizeDescription(value, body, warnings, file) {
-  const candidates = [stringValue(value), ...descriptionParagraphs(body)];
-
-  for (const [candidateIndex, candidate] of candidates.entries()) {
-    const candidateWarnings = candidateIndex === 0 ? warnings : [];
-    const description = plainTextDescription(normalizeReadableMath(candidate, file, candidateWarnings));
-    if (description) {
-      return description.slice(0, 240);
-    }
-  }
-
-  return 'Working note synced from Obsidian Publish.';
+  const resolveWikiLabel = (rawTarget) => {
+    const target = parseObsidianLink(rawTarget);
+    return target.alias || target.heading || path.basename(target.path) || '';
+  };
+  const explicit = makeNoteSummary(stringValue(value), {
+    resolveWikiLabel,
+    formatMath: (expression) => readableMathExpression(expression, file, warnings),
+  });
+  return explicit || makeNoteSummary(body, {
+    firstBlock: true,
+    resolveWikiLabel,
+    formatMath: (expression) => readableMathExpression(expression, file, []),
+  }) || 'Working note synced from Obsidian Publish.';
 }
 
 function normalizeStatus(value, warnings, file) {
@@ -2658,39 +2567,6 @@ function linkKey(value) {
 
 function stripMarkdownExtension(value) {
   return slash(String(value)).replace(/\.mdx?$/i, '');
-}
-
-function descriptionParagraphs(body) {
-  return String(body)
-    .replace(/^(?:[ \t]{0,3})(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1[ \t]*$/gm, '')
-    .split(/\n\s*\n/)
-    .map((paragraph) => paragraph.trim())
-    .filter(Boolean);
-}
-
-function plainTextDescription(value) {
-  return collapseWhitespace(
-    String(value || '')
-      .replace(/%%[\s\S]*?%%/g, ' ')
-      .replace(/!\[\[[^\]]+\]\]/g, ' ')
-      .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
-      .replace(/\[\[([^\]]+)\]\]/g, (_match, rawTarget) => {
-        const target = parseObsidianLink(rawTarget);
-        return target.alias || target.heading || path.basename(target.path) || '';
-      })
-      .replace(/\[([^\]]+)]\([^)]*\)/g, '$1')
-      .replace(/<[^>]+>/g, ' ')
-      .replace(/==([^=\n]+)==/g, '$1')
-      .replace(/^\s*(?:>\s*)*#{1,6}\s+.*$/gm, ' ')
-      .replace(/^\s*(?:>\s*)*[-*+]\s+/gm, '')
-      .replace(/^\s*(?:>\s*)*\[![^\]]+\][+-]?\s*/gim, '')
-      .replace(/^\s*(?:>\s*)+/gm, '')
-      .replace(/^\s*\|?(?:\s*:?-{3,}:?\s*\|)+\s*$/gm, ' ')
-      .replace(/\s*\|\s*/g, ' ')
-      .replace(/[`*_~]/g, '')
-      .replace(/\\([A-Za-z]+)/g, '$1')
-      .replace(/\$/g, ''),
-  );
 }
 
 function collapseWhitespace(value) {

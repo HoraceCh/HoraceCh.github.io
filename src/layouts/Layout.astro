@@ -1,8 +1,14 @@
 ---
 import plotterIcon from '../assets/plotter/mark.svg?url&no-inline';
 import Header from '../components/Header.astro';
+import LocaleSwitch from '../components/LocaleSwitch.astro';
+import LocaleTransitionHead from '../components/LocaleTransitionHead.astro';
+import LocaleMotion from '../components/LocaleMotion.astro';
 import Footer from '../components/Footer.astro';
+import BackToTop from '../components/home/BackToTop.astro';
 import SearchDialog from '../components/SearchDialog.astro';
+import { locales } from '../i18n/locales';
+import { alternateLinks, otherLocale, pairAt } from '../i18n/routing';
 import '../styles/global.css';
 import '../styles/portfolio-type.css';
 
@@ -21,7 +27,14 @@ const {
   homeV2 = false,
 } = Astro.props;
 const pageTitle = title === siteTitle ? siteTitle : `${title} | ${siteTitle}`;
-const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
+const pilot = pairAt(Astro.url.pathname);
+const chinesePilot = pilot?.locale === 'zh';
+const canonicalUrl = new URL(pilot ? pilot.pair[pilot.locale] : Astro.url.pathname, Astro.site);
+const alternates = pilot && Astro.site ? alternateLinks(pilot.id, Astro.site) : [];
+const localeMeta = pilot ? {
+  value: locales[pilot.locale].ogLocale,
+  alternate: locales[otherLocale(pilot.locale)].ogLocale,
+} : undefined;
 ---
 
 <!doctype html>
@@ -35,6 +48,11 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
         @view-transition { navigation: auto; }
       }
     </style>
+    {pilot && <LocaleTransitionHead />}
+    {pilot?.id === 'about' && <link rel="expect" href="#about-first-frame" blocking="render" />}
+    {pilot?.id === 'about' && ['sourceserif4', 'caveat', 'outfit-400', 'outfit-500'].map(face =>
+      <link rel="preload" href={'/fonts/about/' + face + '.woff2'} as="font" type="font/woff2" crossorigin="anonymous" />
+    )}
     <meta
       name="theme-color"
       content="#f5f5f5"
@@ -69,6 +87,7 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
+    {alternates.map(item => <link rel="alternate" {...item} />)}
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" media="(prefers-color-scheme: light)" />
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon-dark.png" media="(prefers-color-scheme: dark)" />
     <link rel="icon" type="image/svg+xml" sizes="any" href={plotterIcon} />
@@ -77,19 +96,32 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
+    {localeMeta && <>
+      <meta property="og:locale" content={localeMeta.value} />
+      <meta property="og:locale:alternate" content={localeMeta.alternate} />
+    </>}
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:description" content={description} />
   </head>
-  <body>
-    <a class="skip-link" href="#main-content">Skip to content</a>
+  <body id="page-top" data-pilot-locale={pilot?.locale}>
+    <a class="skip-link" href="#main-content">{chinesePilot ? '跳到正文' : 'Skip to content'}</a>
     <!-- The Header uses the viewport even before enhancement; reading width is independent. -->
-    <Header homeV2={homeV2} />
+    {chinesePilot ? <div class="pilot-english-shell" lang="en"><Header homeV2={homeV2} /></div> : <Header homeV2={homeV2} />}
     <div class:list={["site-shell", { "home-v2-shell": homeV2 }]} style={homeV2 ? 'display: flow-root' : undefined}>
       <main class:list={["site-main", { "home-v2": homeV2 }]} id="main-content">
+        {pilot && <div class="locale-side"><LocaleSwitch pair={pilot.id} locale={pilot.locale} /></div>}
         <slot />
       </main>
-      <Footer homeV2={homeV2}><slot name="footer" /></Footer>
-      <SearchDialog openOnLoad={Astro.url.pathname === '/search/'} />
+      {chinesePilot ? <div class="pilot-english-shell" lang="en"><Footer homeV2={homeV2}><slot name="footer" /></Footer></div> : <Footer homeV2={homeV2}><slot name="footer" /></Footer>}
     </div>
+    {chinesePilot ? <div class="pilot-english-shell" lang="en"><SearchDialog openOnLoad={false} /></div> : <SearchDialog openOnLoad={Astro.url.pathname === '/search/'} />}
+    {!homeV2 && <div class="back-to-top-fallback" lang={chinesePilot ? "en" : undefined}><BackToTop /></div>}
+    {pilot?.id === 'about' && <script is:inline>
+      // The full static content and footer are now parsed. Restore before any
+      // deferred module, first animation frame, or late portrait decoding.
+      document.dispatchEvent(new Event('about:geometry-ready'));
+    </script>}
+    {pilot?.id === 'about' && <span id="about-first-frame" hidden></span>}
+    {pilot && <LocaleMotion />}
   </body>
 </html>

@@ -1,0 +1,29 @@
+---
+import { locales, type Locale } from '../i18n/locales';
+import { pairs, type PairId } from '../i18n/pairs';
+import { otherLocale } from '../i18n/routing';
+
+interface Props {
+  pair: PairId;
+  locale: Locale;
+}
+const { pair, locale } = Astro.props;
+const target = otherLocale(locale);
+---
+
+<span class="locale-switch" data-locale={locale} data-pair={pair} data-pagefind-ignore="all">
+  <span class="locale-switch__ink" aria-hidden="true"></span>
+  {(['en', 'zh'] as const).map(code => code === locale ? (
+    <span class="locale-switch__current" aria-current="page" lang={locales[code].htmlLang}>{locales[code].label}</span>
+  ) : (
+    <a href={pairs[pair][target]} hreflang={locales[code].hreflang} lang={locales[code].htmlLang}
+      aria-label={locales[code].name} data-astro-prefetch="viewport"><span class="locale-switch__label">{locales[code].label}</span></a>
+  ))}
+  <span class="locale-switch__feedback" aria-hidden="true">
+    <span class="locale-switch__spinner"><span></span></span>
+    <span class="locale-switch__settle"></span>
+  </span>
+  <span class="locale-switch__status" role="status"
+    data-pending={locale === 'zh' ? '正在切换至英文' : 'Switching to Chinese'}
+    data-done={locale === 'zh' ? '已切换至中文' : 'Switched to English'}></span>
+</span>

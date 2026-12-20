@@ -1,0 +1,243 @@
+---
+const directions = [
+  {
+    name: 'Robotics control',
+    question: 'How can feedback help a robot follow a planned motion when the model and the real machine disagree?',
+  },
+  {
+    name: 'Embodied AI',
+    question: 'What can a robot learn from acting in the physical world that it cannot learn from observing alone?',
+  },
+  {
+    name: 'Vision–language–action models',
+    question: 'How can a robot turn what it sees and what it is asked to do into the next physical action?',
+  },
+];
+---
+<section class="home-v2-frame home-research" id="research-directions" aria-labelledby="home-research-label" data-home-research>
+  <svg class="research-filter-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs><filter id="research-title-melt" color-interpolation-filters="sRGB">
+      <feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 255 -140"/>
+    </filter></defs>
+  </svg>
+  <header class="research-intro">
+    <h2 id="home-research-label">Research directions</h2>
+    <p>How do robots move, learn from what they do, and act on instructions? These are the questions I’m exploring.</p>
+  </header>
+  <div class="research-spread">
+    <ol class="research-topics" role="list">
+      {directions.map(({name, question}, i) => (
+        <li class="research-topic" id={`research-topic-${i}`} data-home-term>
+          <h3 aria-label={name} data-research-weight>
+            <span aria-hidden="true" data-research-title-ink>{name.match(/[^\s\u2013]+\u2013?|\s+/gu)?.map(part => (
+              part.trim() ? <><span class="research-weight-word">{Array.from(part).map(character => (
+                <span class="research-weight-glyph" data-research-glyph={character}><span>{character}</span></span>
+              ))}</span>{part.endsWith('\u2013') && <wbr/>}</> : ' '
+            ))}</span>
+          </h3>
+          <p>{question}</p>
+        </li>
+      ))}
+    </ol>
+    <div class="research-rail" data-research-rail hidden data-pagefind-ignore>
+      <div class="research-index" role="group" aria-label="Choose a research direction">
+        {directions.map(({name}, i) => (
+          <button type="button" data-research-pick={i} aria-controls={`research-topic-${i}`} aria-pressed="false">
+            <span class="research-number" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <span>{name}</span>
+          </button>
+        ))}
+      </div>
+      <button type="button" class="research-toggle" data-research-toggle>
+        <span class="research-toggle-fill" data-research-toggle-fill aria-hidden="true"></span>
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+          <path data-research-shackle d="M7 9V6.5a3 3 0 0 1 6 0V9" />
+          <rect x="5.5" y="9" width="9" height="7" rx="1.75" />
+        </svg>
+        <span data-research-control-text>Hold to pause</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .home-research {
+    --research-pad: clamp(1.25rem, 4.1vw, 3.75rem);
+    --research-rule: color-mix(in srgb, var(--muted) 37%, var(--surface));
+    --research-quiet: color-mix(in srgb, var(--muted) 84%, var(--text));
+    --research-mark: #a6331b;
+    margin-block: clamp(4rem, 9vw, 8rem) clamp(3.5rem, 7vw, 6.5rem);
+  }
+  :global(.dark) .home-research { --research-mark: #ff9a76; }
+  .research-intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    align-items: end;
+    gap: clamp(1rem, 3vw, 3.5rem);
+    margin-block-end: clamp(1.25rem, 3.2vw, 2.5rem);
+  }
+  h2 {
+    color: var(--text);
+    font: 650 clamp(2.1rem, 4.15vw, 4rem)/.99 var(--portfolio-display);
+    letter-spacing: -.051em;
+    margin: 0;
+    text-wrap: balance;
+  }
+  .research-intro p {
+    max-inline-size: 37ch;
+    justify-self: end;
+    color: var(--research-quiet);
+    font: 400 clamp(1rem, 1.42vw, 1.19rem)/1.55 var(--portfolio-copy);
+    margin: 0;
+    text-wrap: pretty;
+  }
+  .research-spread {
+    --research-within: clamp(1.1rem, 3vw, 2.6rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    border: 1px solid var(--research-rule);
+    border-radius: clamp(.5rem, 1.15vw, 1rem);
+    background: var(--surface);
+  }
+  .research-topics {
+    display: grid;
+    gap: clamp(1.25rem, 3vw, 2.25rem);
+    align-content: center;
+    min-inline-size: 0;
+    margin: 0;
+    padding: var(--research-pad);
+    list-style: none;
+  }
+  .research-topic { min-inline-size: 0; }
+  .research-topic h3 {
+    color: var(--text);
+    font: 650 clamp(2rem, 5.15vw, 4.7rem)/1.03 var(--portfolio-display);
+    letter-spacing: -.043em;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+    margin: 0;
+  }
+  .research-filter-defs { position: absolute; pointer-events: none; }
+  .research-topic h3 { position: relative; }
+  [data-research-title-ink] { display: block; }
+  [data-research-title-ink][data-outgoing] { position: absolute; inset: 0 0 auto; pointer-events: none; }
+  .research-weight-word { display: inline-block; }
+  .research-weight-glyph { position: relative; display: inline-block; }
+  .research-weight-glyph::before { content: attr(data-research-glyph); visibility: hidden; }
+  .research-weight-glyph > span { position: absolute; inset: 0 auto auto 0; font-weight: var(--research-weight, 650); }
+  .research-topic p {
+    max-inline-size: 44ch;
+    color: var(--research-quiet);
+    font: 400 clamp(1rem, 1.3vw, 1.22rem)/1.55 var(--portfolio-copy);
+    margin: clamp(.65rem, 2vw, 1.4rem) 0 0;
+    text-wrap: pretty;
+  }
+  .research-rail {
+    display: grid;
+    align-content: center;
+    gap: clamp(.45rem, 2vw, 1.25rem);
+    min-inline-size: 0;
+    padding: clamp(1rem, 2.8vw, 2.5rem) var(--research-pad);
+    border-block-start: 1px solid var(--research-rule);
+  }
+  .research-rail[hidden] { display: none; }
+  .research-index { display: grid; min-inline-size: 0; }
+  .research-index button {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(.6rem, 1.5vw, 1.05rem);
+    min-block-size: clamp(2.75rem, 4.8vw, 3.45rem);
+    inline-size: 100%;
+    border: 0;
+    border-block-end: 1px solid var(--research-rule);
+    background: transparent;
+    color: var(--research-quiet);
+    padding: .45rem .28rem;
+    font: 550 clamp(.92rem, 1.16vw, 1.08rem)/1.35 var(--portfolio-display);
+    text-align: start;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+  .research-index button:first-child { border-block-start: 1px solid var(--research-rule); }
+  .research-index button[aria-pressed="true"] {
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: var(--research-mark);
+    text-underline-offset: .25em;
+  }
+  .research-index button:is(:hover,:focus-visible), .research-toggle:is(:hover,:focus-visible) { color: var(--text); background: var(--accent-soft); }
+  .research-number { font: 500 .75rem/1.2 var(--portfolio-mono); font-variant-numeric: tabular-nums; }
+  .research-index button[aria-pressed="true"] .research-number { color: var(--research-mark); }
+  .research-toggle {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    inline-size: 9.5rem;
+    max-inline-size: 100%;
+    justify-content: center;
+    gap: .45rem;
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    padding: .45rem .42rem;
+    margin-inline-start: -.14rem;
+    border: 1px solid var(--research-rule);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--research-quiet);
+    font: 550 .86rem/1.3 var(--portfolio-copy);
+    cursor: pointer;
+  }
+  .research-toggle {
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .research-toggle-fill {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: color-mix(in srgb, var(--research-mark) 21%, var(--surface));
+    border-inline-end: 2px solid var(--research-mark);
+    transform-origin: left;
+    transform: scaleX(0);
+    pointer-events: none;
+  }
+  .research-toggle[data-holding] { border-color: var(--research-mark); }
+  .research-toggle[data-paused] { border-color: var(--research-mark); color: var(--text); }
+  .research-toggle:not([data-paused]) [data-research-shackle] { transform: translateY(-2px); }
+  @media (prefers-reduced-motion: reduce) {
+    .research-weight-glyph > span { font-weight: 650; }
+  }
+  button:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+  [data-term] .research-topics { min-block-size: clamp(12rem, 26vw, 20rem); }
+  [data-term] .research-topic { grid-area: 1 / 1; align-self: start; opacity: 0; pointer-events: none; }
+  [data-term="0"] .research-topic:nth-child(1), [data-term="1"] .research-topic:nth-child(2), [data-term="2"] .research-topic:nth-child(3) {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  @supports (grid-template-rows: subgrid) {
+    /* Keep the question on one baseline even if one direction wraps onto two rows. */
+    [data-term] .research-topics { row-gap: 0; }
+    [data-term] .research-topic { display: grid; grid-row: 1 / span 2; grid-template-rows: subgrid; align-self: stretch; }
+    [data-term] .research-topic p { align-self: start; }
+  }
+  @media (min-width: 54rem) {
+    [data-term] .research-spread { grid-template-columns: minmax(0, 2.05fr) minmax(0, 1fr); }
+    .research-rail { border-block-start: 0; border-inline-start: 1px solid var(--research-rule); }
+  }
+  @media (max-width: 53.99rem) {
+    .research-intro { grid-template-columns: minmax(0, 1fr); }
+    .research-intro p { justify-self: start; max-inline-size: 45ch; }
+    .research-rail { padding-block-end: .5rem; }
+  }
+  @media (forced-colors: active) {
+    .research-index button, .research-spread, .research-rail { border-color: CanvasText; }
+    .research-index button[aria-pressed="true"] { text-decoration-color: CanvasText; }
+    .research-toggle-fill { background: transparent; border-inline-end-color: Highlight; }
+    button:focus-visible { outline-color: Highlight; }
+  }
+</style>

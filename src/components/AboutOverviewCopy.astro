@@ -1,0 +1,12 @@
+---
+interface Props { measure?: boolean }
+const { measure = false } = Astro.props;
+const Link = measure ? 'span' : 'a';
+---
+<div class:list={['about-overview__copy', measure && 'about-overview__measure']} lang="en" aria-hidden={measure || undefined} inert={measure || undefined} data-pagefind-ignore={measure ? 'all' : undefined}>
+<p class="intro">I’m <strong>Hao Chen</strong>, a Robotics Engineering undergraduate. My engineering experience includes <Link class={measure ? "about-measure-link" : undefined} href={measure ? undefined : "/projects/robomaster-2026-engineering-robot/"}>mechanical design and robot integration</Link>.</p>
+        <div class="biography">
+          <p>I am studying <strong>embodied AI</strong>, Vision-Language-Action models, and robot control. I am interested in AI-assisted workflows for paper reading, <Link class={measure ? "about-measure-link" : undefined} href={measure ? undefined : "/projects/ai-retrieval-tool/"}>academic retrieval</Link>, and organizing technical notes.</p>
+          <p>I use this site to document projects, technical notes, and learning as the work develops.</p>
+        </div>
+</div>

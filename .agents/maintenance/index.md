@@ -9,6 +9,26 @@ This is a deterministic discovery view generated from canonical event files. It 
 
 | Event ID | Occurred | Kind | Category | Status | Risk | Summary |
 | --- | --- | --- | --- | --- | --- | --- |
+| [WEB-20261220-0004](events/WEB-20261220-0004.md) | 2026-12-20T12:41:00Z | change | content-publication | completed | high | Replace the single historic deployment receipt with a short-lived, exact, independently provisioned Pages receipt. The unchanged public inventory and artifact contract still restrict what the producer can export. |
+| [WEB-20261220-0003](events/WEB-20261220-0003.md) | 2026-12-20T02:35:00Z | change | site-structure | completed | low | Align English/Chinese factual parity across the bilingual About and Resume pilot and move `LocaleSwitch` CSS out of the sitewide `Layout.css` bundle into a pilot-only stylesheet. |
+| [WEB-20261220-0002](events/WEB-20261220-0002.md) | 2026-12-20T00:58:46.006Z | change | notes-pipeline | completed | low | Preserve technical notation and safe boundaries in generated Note summaries. |
+| [WEB-20261220-0001](events/WEB-20261220-0001.md) | 2026-12-20T00:29:01.076Z | change | content-publication | completed | high | Generate a private revision-bound intersection of verified public Astro routes and relations. |
+| [WEB-20261219-0013](events/WEB-20261219-0013.md) | 2026-12-19T16:32:27.867Z | change | site-structure | completed | low | Melt rotating research titles without moving the reading layout |
+| [WEB-20261219-0012](events/WEB-20261219-0012.md) | 2026-12-19T16:18:44.427Z | change | site-structure | completed | low | Add research title weight motion and a magnetic primary Hero link |
+| [WEB-20261219-0011](events/WEB-20261219-0011.md) | 2026-12-19T16:03:08.633Z | change | site-structure | completed | low | Promote Research Directions to a full homepage chapter |
+| [WEB-20261219-0010](events/WEB-20261219-0010.md) | 2026-12-19T15:56:18Z | change | site-structure | completed | low | Hold the first About render until the saved reading position can be applied. |
+| [WEB-20261219-0009](events/WEB-20261219-0009.md) | 2026-12-19T15:46:58Z | change | site-structure | completed | low | Use a shorter research direction cycle and a bounded ink reveal. |
+| [WEB-20261219-0008](events/WEB-20261219-0008.md) | 2026-12-19T15:03:19.880Z | change | site-structure | completed | low | Reveal the homepage return-to-top control on upward scroll and restore the localized About scroll tracker. |
+| [WEB-20261219-0007](events/WEB-20261219-0007.md) | 2026-12-19T14:57:26.107Z | change | site-structure | completed | low | Refine homepage footer typography, research-direction rotation and Header search hint pacing. |
+| [WEB-20261219-0006](events/WEB-20261219-0006.md) | 2026-12-19T14:40:42.791Z | change | site-structure | completed | low | Unify the language switch position across About and Resume, reduce navigation motion, and put five selected motion studies in context. |
+| [WEB-20261219-0005](events/WEB-20261219-0005.md) | 2026-12-19T14:10:49.092Z | change | site-structure | completed | low | Integrate the bilingual About and Resume pilot, the narrow Header menu, and optional homepage motion studies in one candidate. |
+| [WEB-20261219-0004](events/WEB-20261219-0004.md) | 2026-12-19T12:53:01.816Z | change | site-structure | completed | low | Stabilize the Header search surface and keyboard controls. |
+| [WEB-20261219-0003](events/WEB-20261219-0003.md) | 2026-12-19T02:45:40.904Z | change | site-structure | completed | low | Refine the shared navigation material and align Search with the header. |
+| [WEB-20261219-0002](events/WEB-20261219-0002.md) | 2026-12-19T02:36:51.286Z | change | content-publication | completed | high | Bind the private Notes admission gate to a disabled GitHub transfer adapter and an independent continuity proof. |
+| [WEB-20261219-0001](events/WEB-20261219-0001.md) | 2026-12-19T02:17:55.542Z | change | content-publication | completed | low | Add the 2025–2026 National Scholarship to Home and Resume. |
+| [WEB-20261218-0002](events/WEB-20261218-0002.md) | 2026-12-18T08:23:43.064Z | change | content-publication | completed | high | Bind private Notes rehearsal to real strict sync and independently computed validation evidence. |
+| [WEB-20261218-0001](events/WEB-20261218-0001.md) | 2026-12-18T02:26:07.911Z | change | content-publication | completed | high | Add a private Notes admission gate and synthetic pre-upload checks while keeping delivery frozen. |
+| [WEB-20261217-0001](events/WEB-20261217-0001.md) | 2026-12-17T16:50:05.904Z | change | content-publication | completed | medium | Establish the managed Project v1 producer contract and preserve duplicate slugs for validation. |
 | [WEB-20261216-0022](events/WEB-20261216-0022.md) | 2026-12-16T08:02:03.917Z | operation | deployment-release | completed | low | 整体审查 #44 候选版本，确认 WEB-20261216-0020 所列校徽的公开展示前置条件。 |
 | [WEB-20261216-0021](events/WEB-20261216-0021.md) | 2026-12-16T07:56:26.244Z | change | site-structure | completed | low | About 与 Notes 正文自适应横向留白 |
 | [WEB-20261216-0020](events/WEB-20261216-0020.md) | 2026-12-16T07:39:24.468Z | change | site-structure | completed | low | About：补全中国石油大学（北京）本科教育经历及官方校徽预览 |

@@ -1,0 +1,142 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import AboutOverviewCopy from '../../components/AboutOverviewCopy.astro';
+import IndexJumps from '../../components/IndexJumps.astro';
+import profile from '../../data/about.zh-CN.json';
+import content from '../../data/home-v2.json';
+import '../../styles/locale-switch.css';
+import '../../styles/about-v3.css';
+
+const overviewLinks: [string, string][] = [
+  ['机械设计和机器人整机集成', '/projects/robomaster-2026-engineering-robot/'],
+  ['学术检索', '/projects/ai-retrieval-tool/'],
+];
+const overviewParts = (paragraph: string) => {
+  const tokens: Array<string | { label: string; href: string }> = [paragraph];
+  for (const [label, href] of overviewLinks) {
+    for (let i = 0; i < tokens.length; i++) {
+      const part = tokens[i];
+      if (typeof part !== 'string') continue;
+      const at = part.indexOf(label);
+      if (at < 0) continue;
+      tokens.splice(i, 1, ...(at ? [part.slice(0, at)] : []), { label, href }, ...(at + label.length < part.length ? [part.slice(at + label.length)] : []));
+      break;
+    }
+  }
+  return tokens;
+};
+
+const { identity, education, experience } = profile;
+const honors = content.honors.toSorted((a, b) => a.order - b.order);
+const month = new Intl.DateTimeFormat('zh-CN', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const portraitAvif = '/images/home/owner-approved-portrait-delivery-480.avif 480w, /images/home/owner-approved-portrait-delivery-768.avif 768w';
+const portraitSizes = '(max-width: 750px) clamp(72px, 28vw, 148px), clamp(180px, 20vw, 244px)';
+---
+<Layout lang="zh-CN" title="关于" description="Hao Chen（Horace Chan）的机器人工程学习背景、项目贡献与具身智能学习方向。">
+  <link slot="head" rel="preload" as="image" type="image/avif" fetchpriority="high" imagesrcset={portraitAvif} imagesizes={portraitSizes} />
+  <article class="identity-page about-page">
+    <div class="about-rail">
+      <div class="about-rail__inner">
+        <div class="about-portrait">
+          <section class="home-v2-hero home-v2-hero--portrait" aria-labelledby="home-v2-title">
+            <div class="home-v2-frame home-v2-hero__inner">
+              <div class="home-v2-hero__portrait">
+                <picture>
+                  <source type="image/avif" srcset={portraitAvif} sizes={portraitSizes} />
+                  <img src="/images/home/owner-approved-portrait-delivery-768.webp" alt="Hao Chen 的水墨肖像"
+                    width="768" height="960" loading="eager" decoding="async" fetchpriority="high"
+                    srcset="/images/home/owner-approved-portrait-delivery-480.webp 480w, /images/home/owner-approved-portrait-delivery-768.webp 768w" sizes={portraitSizes} />
+                </picture>
+              </div>
+              <div class="home-v2-hero__copy">
+                <h1 class="about-identity" id="home-v2-title" lang="en">{identity.name}</h1>
+                <p class="about-alternate-name" lang="en">{identity.alternateName}</p>
+                <p class="home-v2-hero__lead">{identity.lead}</p>
+                <div class="home-v2-hero__actions">
+                  <nav class="about-actions" aria-label="简历与联系方式">
+                    <a href="/zh/resume/">
+                      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 2h8l4 4v12H4zM12 2v5h4M7 10h6m-6 4h5" /></svg> 简历
+                    </a>
+                    <a href="/contact/">
+                      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="16" height="12" rx="2" /><path d="m3 6 7 5 7-5" /></svg> 联系方式
+                    </a>
+                  </nav>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+        <nav class="about-index" aria-label="本页目录">
+          <a href="#overview">简介</a><a href="#education">教育</a><a href="#experience">经历</a><a href="#honors">荣誉</a><a href="#elsewhere">更多</a>
+        </nav>
+      </div>
+    </div>
+    <div class="about-reading">
+      <section class="about-section about-overview" aria-labelledby="overview">
+        <h2 class="about-section__heading" id="overview">简介</h2>
+        <div class="about-overview__pair">
+          <AboutOverviewCopy measure />
+          <div class="about-overview__copy">
+            <p class="intro">{identity.overview[0]}</p>
+            <div class="biography">{identity.overview.slice(1).map(paragraph => (
+              <p>{overviewParts(paragraph).map(part => typeof part === 'string' ? part : <a href={part.href}>{part.label}</a>)}</p>
+            ))}</div>
+          </div>
+        </div>
+      </section>
+      <section class="about-section" aria-labelledby="education">
+        <h2 class="about-section__heading" id="education">教育经历</h2>
+        <div class="about-education">
+          <span class="about-education__mark" aria-hidden="true"></span>
+          <div class="about-education__body">
+            <h3><a href="https://www.cup.edu.cn/">{education.institution}</a></h3>
+            <p>{education.program}</p>
+          </div>
+          <div class="about-education__meta">
+            <p class="about-education__dates">
+              <time datetime={education.start}>{education.startLabel}</time>
+              <span class="about-education__expected"><time datetime={education.end}>{education.endLabel}</time></span>
+            </p>
+            <p class="about-education__location">{education.location}</p>
+          </div>
+        </div>
+      </section>
+      <section class="about-section about-experience" aria-labelledby="experience">
+        <h2 class="about-section__heading" id="experience">个人经历</h2>
+        <ul class="about-experience__list" role="list">
+          <li class="about-experience__entry">
+            <span class="about-experience__mark" aria-hidden="true">
+              <img src="/images/about/spr-logo.jpeg" width="640" height="640" alt="" decoding="async" loading="lazy" />
+            </span>
+            <div class="about-experience__body">
+              <h3>{experience.organization}</h3>
+              <p class="about-experience__school">{experience.institution}</p>
+              <p class="about-experience__team">{experience.team}</p>
+            </div>
+            <p class="about-experience__dates"><time datetime={experience.start}>{experience.startLabel}</time></p>
+          </li>
+        </ul>
+      </section>
+      <section class="about-section about-honors" aria-labelledby="honors">
+        <h2 class="about-section__heading" id="honors">荣誉与奖项</h2>
+        <ul class="about-honors__list" role="list">
+          {honors.map(entry => (
+            <li class="about-honors__entry" data-locale-item={entry.id}>
+              {entry.date.includes('—') ? <span class="about-honors__date">{entry.date}</span> : (
+                <time class="about-honors__date" datetime={entry.date}>{month.format(new Date(entry.date + '-01T00:00:00Z'))}</time>
+              )}
+              <div class="about-honors__body"><h3>{entry.title}</h3><p>{entry.level} · {entry.participation}</p></div>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section class="about-section about-elsewhere" aria-labelledby="elsewhere">
+        <h2 class="about-section__heading" id="elsewhere">更多内容</h2>
+        <IndexJumps label="项目与学习" links={[{ href: '/projects/', label: '项目' }, { href: '/notes/', label: '笔记' }]} />
+      </section>
+    </div>
+  </article>
+  <script>
+    import '../../scripts/aboutIndex';
+  </script>
+</Layout>

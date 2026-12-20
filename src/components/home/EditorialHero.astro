@@ -25,7 +25,8 @@ const {
     )}
     <div class="home-v2-hero__copy">
       {!about && <p class="home-v2-hero__eyebrow">Robotics &amp; Embodied AI</p>}
-      {about ? <h1 class="about-identity" id="home-v2-title"><span>Horace</span> <span>Chan.</span></h1> : <h1 id="home-v2-title"><span>Horace</span> <span>Chan.</span></h1>}
+      {about ? <h1 class="about-identity" id="home-v2-title"><span>Hao</span> <span>Chen</span></h1> : <h1 id="home-v2-title"><span>Horace</span> <span>Chan.</span></h1>}
+      {about && <slot name="about-name" />}
       <p class="home-v2-hero__lead">Robotics &amp; Embodied AI</p>
       {description && <p class="home-v2-hero__description">{description}</p>}
       <div class="home-v2-hero__actions">

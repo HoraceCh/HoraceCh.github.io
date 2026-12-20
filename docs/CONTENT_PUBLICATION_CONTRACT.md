@@ -12,6 +12,38 @@ Each Project requires an explicit lowercase kebab-case `id` (at most 64 characte
 
 Duplicate IDs, slugs, or public routes fail Project model construction with `ProjectPublicationContractError`, as do missing or invalid required publication fields. An `id` must not be reused after deletion or archival. A published slug change is a migration requiring collision and reference review plus a redirect plan; until redirect support exists, the Admin must reject it or obtain a separately approved migration.
 
+### Managed Project profile `horace-project-managed/v1`
+
+W is actual Website document acceptance through the Project glob, Markdown processor and schema. A is the supported Admin reader target. M is document eligibility for the existing `project-publication-pr/v1` exact-token change. V1 sets M = A ⊆ W. Neither result authorizes an operation. Reject an unsupported snapshot as a whole. Keep authorization, approved path, exact head, no-op rejection, confirmation, provider, backup, lease and delivery checks independent. Change only the single published token, preserving comments, line endings, omitted fields and body bytes. Never reuse an ID or migrate an ID or slug through this operation. Repository content is public even when omitted from the site.
+
+The loader uses the relative source filename as its internal store key so duplicate slugs reach the publication model. Neither this key nor the filename defines a public route or administrative identity. Check uniqueness across the entire collection, including unpublished files.
+
+| Field | Managed v1 rule | Website behavior |
+| --- | --- | --- |
+| id, slug, published | Required as above. Exactly one top-level plain `published: true` or `published: false` token, optional trailing comment | Typed boolean, including explicit YAML bool tag |
+| title | Required trimmed nonempty string ≤200, no C0/C1 controls or DEL | Required string |
+| description, category | Required trimmed strings ≤4000, empty allowed | Required strings |
+| date | Required trimmed scalar ≤4000, real Gregorian YYYY-MM-DD or that date plus T, HH:mm, optional :ss and fractional seconds, and Z or ±HH:mm. Hours 00–23, minutes and seconds 00–59. Validate the source date before coercion | Required coercible date. February 30 can roll into March |
+| status | planned, in-progress, completed, archived | Default planned |
+| portfolioArea | ai-workflow, robotics, mechanical-design, embodied-ai, knowledge-system, course-project, other | Default other |
+| maturity | portfolio-ready, in-progress, learning-system, planned, archive | Default in-progress |
+| visibility | public, secondary, hidden | Default public |
+| role, timeframe, problem, contribution, outcome | Trimmed strings ≤4000 | Optional strings |
+| order | Signed safe integer in decimal notation, including negative values | Optional number including fractions |
+| stack, tools, tags | String sequences, each string ≤500 | Default empty arrays |
+| featured | Boolean | Default false |
+| images | Sequence of exact maps with required trimmed nonempty src ≤2000 and string alt ≤500 (empty for decoration). No string conversion, asset fetch or rewrite | Default empty array. Empty src passes W. Public ProjectMedia and PhotoSwipe remain separate |
+| evidence | Sequence of exact maps with required trimmed nonempty label ≤500 and url ≤2000. Optional type is repository, demo, documentation, image, note or other | Default empty array, type defaults to other |
+| links | Exact map with optional github and demo HTTP(S) URLs ≤2000 and optional trimmed nonempty notes ≤2000. No fetch | Default empty map. URL syntax permits other schemes |
+
+Rows after date are optional. Defaults describe Website reads only. Lengths use JavaScript string units. Use UTF-8 Markdown with LF or CRLF, standalone `---` fences, a block root mapping and unique known string keys at every depth. Nested flow collections are allowed. Reject YAML errors, warnings, tags, aliases, anchors, merges and nonliteral booleans. Quote timestamp-like text outside date. Accept quoted dates and plain date scalars, including the unquoted calendar dates used by the current corpus. Reject unsupported representations without normalizing them. W strips unknown object keys and rejects duplicate YAML keys.
+
+### Executable producer handoff
+
+[Original V1.3 fixtures](../tests/fixtures/projects/v1/project-fixtures.json) retain SHA-256 `c03f31f0bb0313935c77a1028bd186528e0b1daf728c5ae60a871f32c1b690de`. Use the [adjudicated v1 matrix](../tests/fixtures/projects/v1/adjudicated.json) for A01, SHA-256 `82c68814019d1dca65905e3f29e7dddb25859a70340e0eea25a21fbf5c76f2e4`. Only the explanatory note and eight null Website expectations changed. Each case contains identical Markdown, actual W in `website` and targets in `adminReader` and `mutationDocumentEligible`.
+
+Run `node --test tests/publication/projectContract.test.mjs` from the checkout. PR validation already runs this suite. It uses Astro sync in a disposable root with isolated inputs and the real Project loader, plus a test-only managed policy check. Never point it at untrusted executable source. The V1.3 policy checker compares evidence only. Record the exact clean Website commit, schema blob, version, matrix digest and per-ID W results after rerunning on that commit. A01 must bind both actual parser runs to that Website commit and digest before incompatible content activation. No Admin result is implied by producer tests. W01 delivery does not depend on A01 completion.
+
 ## Note Identity and Override Artifact
 
 The Note publication key is the final generated slug used by `/notes/<slug>/`. The Website derives it from the content entry ID with `noteSlug`; the sync pipeline owns its upstream slug/permalink/filename rules. `sourcePath` is diagnostic provenance, not a retargeting key. A sync revision can support concurrency checks but is not a public identity.
@@ -58,3 +90,43 @@ git diff --check origin/main...HEAD
 ```
 
 The PR validation workflow runs the first three commands on pull requests targeting `main`; deployment runs only from `main`. Record the exact proposed commit, command exit statuses, Project and Note route presence/absence for affected slugs, and the PR validation result. A passing build demonstrates the current Website consumer checks, including error-severity rejection. It does not replace the stricter HC-16 admission check for generated Note ownership, current registry state, and stable Project identities and slugs.
+
+## Offline Content Health projection (HC-311, RC2-DG2)
+
+The sole handoff is a private local file named `content-health.v1.json`. No static route, download, site integration or deployment step is added. W02 remains disabled. This read-only scope cannot attest private continuity, transfer approval, deletion, completeness or orphan status.
+
+### Trust inputs
+
+Use audited committed code, the approved toolchain, full history, private OS temp and one writer. B is the **latest independently verified successful production Pages deployment**; R is the exact owner-reviewed clean tracked candidate (or the actual delivered commit in post-merge verification, where B can equal R). The PR CI test-merge, a branch name or a previous successful deploy is not a receipt. Do not precompute the next deployment identity.
+
+**Two inputs with independent provenance.** A release authority outside the producer checks GitHub before each issuance: canonical repository, latest successful active deployment to `github-pages`, completed successful **deploy job** of the matching `.github/workflows/deploy.yml` main run, deployment ID, run ID, and identical deployed commit B and tree. Verify the candidate R/tree independently, the reviewed tool bytes, scope, public inventory and golden fixture. Missing/ambiguous links between run and deployment, drift, no independent authority or uncertain time: stop. A later Linear accounting error alone does not undo a confirmed successful Pages deploy.
+
+That authority atomically provisions the single private, non-synced file `.horace-pages-authority/current.json` under the operator's OS account profile (not environment-provided HOME/USERPROFILE), **outside** the repository, generated-output directory and site. Protect its directory/file from other writers, links and environment redirection; use a controlled launcher/account, reliable clock, no Git or Node preload overrides. The authority, directory ACL (including inherited grants and ancestors) and clock must be independently verified on the target host; this CLI does not establish them. Unknown custody: do not provision or promote. The producer never creates this directory, writes trust decisions or selects an authority path from CLI. The operator obtains the SHA-256 of those exact receipt bytes from the separate owner-approved channel; **never compute the approval from the file presented for validation**. Removing/replacing the authority file or withdrawing approval invalidates the receipt. The CLI checks it before and after generation/verification; a validated offline instant does not establish continuous freshness. The operator must recheck the authoritative Pages state and approval immediately before promotion and revoke on any drift. If that workflow is unavailable, leave the handoff disabled.
+
+Receipt encoding: UTF-8, compact JSON, the following string keys in exact order and one trailing LF. No unknown/duplicate fields, BOM or alternate formatting. Maximum 4 KiB. `checkedAt` records the actual independent freshness observation in UTC ISO format with milliseconds; validity is less than 15 minutes, never from a future instant. Renew/revoke via the independent authority, not by editing a timestamp locally.
+
+| Keys in order | Meaning |
+| --- | --- |
+| `version`, `repository`, `environment`, `workflow`, `branch`, `status` | `w03-pages-receipt/v1`, `HoraceCh/HoraceCh.github.io`, `github-pages`, `.github/workflows/deploy.yml`, `main`, `latest-successful-deployment` |
+| `deploymentId`, `runId` | Distinct fields for the verified GitHub deployment and corresponding run; positive decimal strings. |
+| `baselineRevision`, `baselineTree`, `revision`, `candidateTree` | Exact lowercase Git object IDs for the B/R commit and tree pairs. B must be an ancestor of or equal to R. |
+| `scope`, `fixtureSha256`, `checkedAt` | `verified-public-baseline`, digest of the unchanged golden fixture below, time of the external decision. |
+
+The earlier fixed deployment proof string is deliberately no longer accepted. No network discovery, general trust service, new artifact fields or live Admin access are introduced.
+
+The producer pins the complete Notes source and asset trees (including the manifest) and override blob. It builds B and R separately with Astro, using the same installed dependencies. An ephemeral collection probe writes a private projection outside its static output. Both builds must produce the canonical detail HTML for every eligible node. Notes come from discoverable and Projects from listed. Resolve existing outgoing backlinks and Note related slugs with the original models before filtering. Unknown, ambiguous, invalid, self or unresolved targets invalidate the export. Preserve all existing publication errors. Drop known ineligible endpoints and incident edges. Intersect typed nodes and edges by public route identity across revisions. No Project edges or inferred relationships.
+
+### Closed bytes and receipt
+
+Exactly these ordered keys are permitted. `version` is `horace-content-health/v1`, `scope` is `verified-public-baseline`, `baselineRevision` and `revision` are lowercase 40-hex B and R, then `nodes` and `edges`. Each node contains only kind (note or project) and canonical lowercase kebab slug. Each edge contains only kind (link or related), from and to (distinct included note:slug keys). Collapse repeated resolved links. Reject duplicate nodes, duplicate encoded edges, unknown fields, alternate encodings and invalid Unicode. Sort by (kind,slug) and (kind,from,to) ordinal UTF-8. Compact JSON.stringify, no BOM and one final LF. [Golden bytes](../tests/fixtures/content-health/v1/golden.json) use synthetic revisions and SHA-256 `a4597ba451470c96f6d1cdb746a66ce50247050a09298640c68493d00f87f11f`.
+
+First generate and verify in an **empty private scratch directory** directly beneath the OS temp directory named `horace-health-` plus six alphanumeric characters. The CLI refuses generation into the promoted slot even for a valid receipt. In scratch, generation invalidates the previous result before trust checks. No links or concurrent writers. On failure or interruption reject the result; a surviving old file is not current trust. Keep the dedicated operator-home `.horace-content-health` slot untouched until a separately approved promotion.
+
+```powershell
+# B, R and receiptDigest come from the independent exact approval; dir is private scratch.
+rtk proxy node tools/content-health.mjs generate $B $R $receiptDigest $dir
+# trustedDigest is the independently verified ARTIFACT digest, not the receipt digest.
+rtk proxy node tools/content-health.mjs verify $B $R $receiptDigest $dir $trustedDigest
+```
+
+Obtain `$trustedDigest` from the independent exact-revision receipt, never the untrusted file. Verify raw bytes before loading. Bind repo, B, R, deployment, inventory, schema, scope, fixture and artifact digests, independent QA and owner approval out of band. A02 must suppress cached results on missing file (missing), changed revision (stale), malformed data or integrity error (invalid), unavailable trust or unsupported contract (unknown). Never infer mutation authority. No Admin consumption before owner G2. Rebind after any change to the producer revision. Roll back by revoking the receipt and removing only the dedicated artifact. Keep real Notes transfer frozen.

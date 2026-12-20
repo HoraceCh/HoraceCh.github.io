@@ -99,3 +99,54 @@ test('sanitizes every description source and falls through embed-only candidates
   assert.match(secondRun.stdout, /unchanged out\/callout-table\.md/);
   assert.match(secondRun.stdout, /unchanged out\/math-summary\.md/);
 });
+
+
+test('keeps Markdown summary syntax separate from technical literals', async (t) => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'note-description-literals-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  await mkdir(path.join(root, 'source'), { recursive: true });
+
+  const examples = [
+    ['hard-breaks', 'Date: December 20\\\nEnvironment: Windows 11  \nGoal: Keep line boundaries.', 'Date: December 20 Environment: Windows 11 Goal: Keep line boundaries.'],
+    ['windows-and-math', 'Read C:\\Tools\\bin and `\\\\server\\share`; $a \\leq b$ and $x_{n+1}$; `$env:LOCALAPPDATA`.', 'Read C:\\Tools\\bin and \\\\server\\share; a ≤ b and x_n+1; $env:LOCALAPPDATA.'],
+    ['table-pipe', '| Meaning | Syntax |\n| --- | --- |\n| OR | `left \\| right` |', 'Meaning Syntax OR left | right'],
+    ['thematic-rule', '- First overview item\n- Second overview item\n---\nNext section without blank line.', 'First overview item Second overview item'],
+    ['operators', 'Prototype: `int printf(const char *format, ...);`. For divisibility, d | a and d | b.', 'Prototype: int printf(const char *format, ...);. For divisibility, d | a and d | b.'],
+    ['hidden-and-embedded', 'Visible %% **private** [[secret]] %% description with ![[private-image.png]].', 'Visible description with .'],
+  ];
+  for (const [name, body] of examples) {
+    await writeFile(path.join(root, 'source', name + '.md'), body + '\n');
+  }
+
+  await runSync(root);
+  for (const [name, , expected] of examples) {
+    const markdown = await readFile(path.join(root, 'out', name + '.md'), 'utf8');
+    assert.equal(descriptionOf(markdown), expected, name);
+  }
+});
+
+test('cuts at prose boundaries without splitting words, inline code or CJK characters', async (t) => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'note-description-truncation-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  await mkdir(path.join(root, 'source'), { recursive: true });
+  const prefix = 'overview '.repeat(25) + 'read';
+  const samples = {
+    'latin-word': prefix + ' FileExistsError and more explanatory prose.',
+    'windows-path': prefix + ' `%LOCALAPPDATA%\\OpenAI\\Codex\\runtimes\\` and details.',
+    'atomic-code': prefix + ' `int printf(const char *format, ...);` and details.',
+    'chinese-prose': '机器人控制系统需要理解动力学与传感器之间的联系，'.repeat(15),
+    'sentence-boundary': 'A complete statement keeps the concrete finding and is easy to scan. '.repeat(3) + 'Unnecessary elaboration follows with a long final phrase beyond the character budget.',
+  };
+  for (const [name, body] of Object.entries(samples)) {
+    await writeFile(path.join(root, 'source', name + '.md'), body + '\n');
+  }
+
+  await runSync(root);
+  for (const name of Object.keys(samples)) {
+    const description = descriptionOf(await readFile(path.join(root, 'out', name + '.md'), 'utf8'));
+    assert.ok(description.length <= 240);
+    if (name === 'sentence-boundary') assert.match(description, /\.$/);
+    else if (name === 'chinese-prose') assert.match(description, /\p{Script=Han}…$/u);
+    else assert.equal(description, prefix + '…', name);
+  }
+});

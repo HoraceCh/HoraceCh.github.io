@@ -52,6 +52,14 @@
   ],
   "honors": [
     {
+      "id": "national-scholarship-2025-2026",
+      "date": "2025—2026",
+      "title": "国家奖学金",
+      "level": "国家级",
+      "participation": "个人",
+      "order": -1
+    },
+    {
       "id": "rm2026-national-third",
       "date": "2026-08",
       "title": "第二十五届全国大学生机器人大赛 RoboMaster 2026 机甲大师超级对抗赛全国赛三等奖",

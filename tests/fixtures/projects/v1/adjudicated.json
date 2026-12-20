@@ -1,0 +1,398 @@
+{
+  "version": "horace-project-managed/v1",
+  "note": "Astro 7.5.1 Website observations and managed v1 Admin reader and mutation-document targets. Synthetic documents only.",
+  "cases": [
+    {
+      "id": "minimal",
+      "markdown": "---\nid: \"fixture-project\"\nslug: \"fixture-project\"\npublished: false\ntitle: \"Synthetic project\"\ndescription: \"Synthetic description\"\ncategory: \"robotics\"\ndate: \"2026-12-07\"\n---\n\nSynthetic body.\n",
+      "website": true,
+      "adminReader": true,
+      "mutationDocumentEligible": true
+    },
+    {
+      "id": "full",
+      "markdown": "---\nid: \"fixture-project\"\nslug: \"fixture-project\"\npublished: false\ntitle: \"Synthetic project\"\ndescription: \"Synthetic description\"\ncategory: \"robotics\"\ndate: \"2026-12-07\"\nstatus: \"in-progress\"\nportfolioArea: \"robotics\"\nmaturity: \"portfolio-ready\"\nvisibility: \"secondary\"\norder: -1\nrole: \"Design\"\ntimeframe: \"2026\"\nstack: [\"Python\"]\ntools: [\"CAD\"]\ntags: [\"工程\"]\nproblem: \"Synthetic\"\ncontribution: \"Synthetic\"\noutcome: \"Synthetic\"\nfeatured: true\nimages: [{\"src\": \"/images/synthetic.png\", \"alt\": \"示例\"}]\nevidence: [{\"label\": \"Example\", \"url\": \"https://example.com\", \"type\": \"documentation\"}]\nlinks: {\"github\": \"https://example.com\", \"demo\": \"https://example.com\", \"notes\": \"synthetic-note\"}\n---\n\nSynthetic body.\n",
+      "website": true,
+      "adminReader": true,
+      "mutationDocumentEligible": true
+    },
+    {
+      "id": "images-empty",
+      "markdown": "---\nid: \"fixture-project\"\nslug: \"fixture-project\"\npublished: false\ntitle: \"Synthetic project\"\ndescription: \"Synthetic description\"\ncategory: \"robotics\"\ndate: \"2026-12-07\"\nimages: []\n---\n\nSynthetic body.\n",
+      "website": true,
+      "adminReader": true,
+      "mutationDocumentEligible": true
+    },
+    {
+      "id": "images-multiple",
+      "markdown": "---\nid: \"fixture-project\"\nslug: \"fixture-project\"\npublished: false\ntitle: \"Synthetic project\"\ndescription: \"Synthetic description\"\ncategory: \"robotics\"\ndate: \"2026-12-07\"\nimages: [{\"src\": \"/a.png\", \"alt\": \"\"}, {\"src\": \"/b.png\", \"alt\": \"工程 图\"}]\n---\n\nSynthetic body.\n",
+      "website": true,
+      "adminReader": true,
+      "mutationDocumentEligible": true
+    },
+    {
+      "id": "images-strings",
+      "markdown": "---\nid: \"fixture-project\"\nslug: \"fixture-project\"\npublished: false\ntitle: \"Synthetic project\"\ndescription: \"Synthetic description\"\ncategory: \"robotics\"\ndate: \"2026-12-07\"\nimages: [\"/a.png\"]\n---\n\nSynthetic body.\n",
+      "website": false,
+      "adminReader": false,
+      "mutationDocumentEligible": false
+    },
+    {
+      "id": "images-mixed",
+      "markdown": "---\nid: \"fixture-project\"\nslug: \"fixture-project\"\npublished: false\ntitle: \"Synthetic project\"\ndescription: \"Synthetic description\"\ncategory: \"robotics\"\ndate: \"2026-12-07\"\nimages: [{\"src\": \"/a.png\", \"alt\": \"a\"}, \"/b.png\"]\n---\n\nSynthetic body.\n",
+      "website": false,
+      "adminReader": false,
+      "mutationDocumentEligible": false
+    },
+    {
+      "id": "images-no-alt",
+      "markdown": "---\nid: \"fixture-project\"\nslug: \"fixture-project\"\npublished: false\ntitle: \"Synthetic project\"\ndescription: \"Synthetic description\"\ncategory: \"robotics\"\ndate: \"2026-12-07\"\nimages: [{\"src\": \"/a.png\"}]\n---\n\nSynthetic body.\n",
+      "website": false,
+      "adminReader": false,
+      "mutationDocumentEligible": false
+    },
+    {
+      "id": "images-no-src",
+      "markdown": "---\nid: \"fixture-project\"\nslug: \"fixture-project\"\npublished: false\ntitle: \"Synthetic project\"\ndescription: \"Synthetic description\"\ncategory: \"robotics\"\ndate: \"2026-12-07\"\nimages: [{\"alt\": \"a\"}]\n---\n\nSynthetic body.\n",
+      "website": false,
+      "adminReader": false,
+      "mutationDocumentEligible": false
+    },
+    {
+      "id": "images-null",
+      "markdown": "---\nid: \"fixture-project\"\nslug: \"fixture-project\"\npublished: false\ntitle: \"Synthetic project\"\ndescription: \"Synthetic description\"\ncategory: \"robotics\"\ndate: \"2026-12-07\"\nimages: null\n---\n\nSynthetic body.\n",
+      "website": false,
+      "adminReader": false,
+      "mutationDocumentEligible": false
+    },
+    {
+      "id": "images-object",
+      "markdown": "---\nid: \"fixture-project\"\nslug: \"fixture-project\"\npublished: false\ntitle: \"Synthetic project\"\ndescription: \"Synthetic description\"\ncategory: \"robotics\"\ndate: \"2026-12-07\"\nimages: {\"src\": \"a\", \"alt\": \"a\"}\n---\n\nSynthetic body.\n",
+      "website": false,
+      "adminReader": false,
+      "mutationDocumentEligible": false
+    },
+    {
+      "id": "images-extra-key",
+      "markdown": "---\nid: \"fixture-project\"\nslug: \"fixture-project\"\npublished: false\ntitle: \"Synthetic project\"\ndescription: \"Synthetic description\"\ncategory: \"robotics\"\ndate: \"2026-12-07\"\nimages: [{\"src\": \"a\", \"alt\": \"a\", \"extra\": \"x\"}]\n---\n\nSynthetic body.\n",
+      "website": true,
+      "adminReader": false,
+      "mutationDocumentEligible": false
+    },
+    {
+      "id": "images-empty-src",
+      "markdown": "---\nid: \"fixture-project\"\nslug: \"fixture-project\"\npublished: false\ntitle: \"Synthetic project\"\ndescription: \"Synthetic description\"\ncategory: \"robotics\"\ndate: \"2026-12-07\"\nimages: [{\"src\": \"\", \"alt\": \"\"}]\n---\n\nSynthetic body.\n",
+      "website": true,
+      "adminReader": false,
+      "mutationDocumentEligible": false
+    },
+    {
+      "id": "missing-id",
+      "markdown": "---\nslug: \"fixture-project\"\npublished: false\ntitle: \"Synthetic project\"\ndescription: \"Synthetic description\"\ncategory: \"robotics\"\ndate: \"2026-12-07\"\n---\n\nSynthetic body.\n",
+      "website": false,
+      "adminReader": false,
+      "mutationDocumentEligible": false
+    },
+    {
+      "id": "missing-slug",
+      "markdown": "---\nid: \"fixture-project\"\npublished: false\ntitle: \"Synthetic project\"\ndescription: \"Synthetic description\"\ncategory: \"robotics\"\ndate: \"2026-12-07\"\n---\n\nSynthetic body.\n",
+      "website": false,
+      "adminReader": false,
+      "mutationDocumentEligible": false
+    },
+    {
+      "id": "missing-published",
+      "markdown": "---\nid: \"fixture-project\"\nslug: \"fixture-project\"\ntitle: \"Synthetic project\"\ndescription: \"Synthetic description\"\ncategory: \"robotics\"\ndate: \"2026-12-07\"\n---\n\nSynthetic body.\n",
+      "website": false,
+      "adminReader": false,
+      "mutationDocumentEligible": false
+    },
+    {
+      "id": "missing-title",
+      "markdown": "---\nid: \"fixture-project\"\nslug: \"fixture-project\"\npublished: false\ndescription: \"Synthetic description\"\ncategory: \"robotics\"\ndate: \"2026-12-07\"\n---\n\nSynthetic body.\n",
+      "website": false,
+      "adminReader": false,
+      "mutationDocumentEligible": false
+    },
+    {
+      "id": "missing-description",
+      "markdown": "---\nid: \"fixture-project\"\nslug: \"fixture-project\"\npublished: false\ntitle: \"Synthetic project\"\ncategory: \"robotics\"\ndate: \"2026-12-07\"\n---\n\nSynthetic body.\n",
+      "website": false,
+      "adminReader": false,
+      "mutationDocumentEligible": false
+    },
+    {
+      "id": "missing-category",
+      "markdown": "---\nid: \"fixture-project\"\nslug: \"fixture-project\"\npublished: false\ntitle: \"Synthetic project\"\ndescription: \"Synthetic description\"\ndate: \"2026-12-07\"\n---\n\nSynthetic body.\n",
+      "website": false,
+      "adminReader": false,
+      "mutationDocumentEligible": false
+    },
+    {
+      "id": "missing-date",
+      "markdown": "---\nid: \"fixture-project\"\nslug: \"fixture-project\"\npublished: false\ntitle: \"Synthetic project\"\ndescription: \"Synthetic description\"\ncategory: \"robotics\"\n---\n\nSynthetic body.\n",
+      "website": false,
+      "adminReader": false,
+      "mutationDocumentEligible": false
+    },
+    {
+      "id": "invalid-id-19",
+      "markdown": "---\nid: \"Invalid ID\"\nslug: \"fixture-project\"\npublished: false\ntitle: \"Synthetic project\"\ndescription: \"Synthetic description\"\ncategory: \"robotics\"\ndate: \"2026-12-07\"\n---\n\nSynthetic body.\n",
+      "website": false,
+      "adminReader": false,
+      "mutationDocumentEligible": false
+    },
+    {
+      "id": "invalid-slug-20",
+      "markdown": "---\nid: \"fixture-project\"\nslug: \"bad slug\"\npublished: false\ntitle: \"Synthetic project\"\ndescription: \"Synthetic description\"\ncategory: \"robotics\"\ndate: \"2026-12-07\"\n---\n\nSynthetic body.\n",
+      "website": false,
+      "adminReader": false,
+      "mutationDocumentEligible": false
+    },
+    {
+      "id": "invalid-id-21",
+      "markdown": "---\nid: \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"\nslug: \"fixture-project\"\npublished: false\ntitle: \"Synthetic project\"\ndescription: \"Synthetic description\"\ncategory: \"robotics\"\ndate: \"2026-12-07\"\n---\n\nSynthetic body.\n",
+      "website": false,
+      "adminReader": false,
+      "mutationDocumentEligible": false
+    },
+    {
+      "id": "invalid-slug-22",
+      "markdown": "---\nid: \"fixture-project\"\nslug: \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"\npublished: false\ntitle: \"Synthetic project\"\ndescription: \"Synthetic description\"\ncategory: \"robotics\"\ndate: \"2026-12-07\"\n---\n\nSynthetic body.\n",
+      "website": false,
+      "adminReader": false,
+      "mutationDocumentEligible": false
+    },
+    {
+      "id": "invalid-published-23",
+      "markdown": "---\nid: \"fixture-project\"\nslug: \"fixture-project\"\npublished: \"false\"\ntitle: \"Synthetic project\"\ndescription: \"Synthetic description\"\ncategory: \"robotics\"\ndate: \"2026-12-07\"\n---\n\nSynthetic body.\n",
+      "website": false,
+      "adminReader": false,
+      "mutationDocumentEligible": false
+    },
+    {
+      "id": "invalid-status-24",
+      "markdown": "---\nid: \"fixture-project\"\nslug: \"fixture-project\"\npublished: false\ntitle: \"Synthetic project\"\ndescription: \"Synthetic description\"\ncategory: \"robotics\"\ndate: \"2026-12-07\"\nstatus: \"unknown\"\n---\n\nSynthetic body.\n",
+      "website": false,
+      "adminReader": false,
+      "mutationDocumentEligible": false
+    },
+    {
+      "id": "invalid-portfolioArea-25",
+      "markdown": "---\nid: \"fixture-project\"\nslug: \"fixture-project\"\npublished: false\ntitle: \"Synthetic project\"\ndescription: \"Synthetic description\"\ncategory: \"robotics\"\ndate: \"2026-12-07\"\nportfolioArea: \"unknown\"\n---\n\nSynthetic body.\n",
+      "website": false,
+      "adminReader": false,
+      "mutationDocumentEligible": false
+    },
+    {
+      "id": "invalid-maturity-26",
+      "markdown": "---\nid: \"fixture-project\"\nslug: \"fixture-project\"\npublished: false\ntitle: \"Synthetic project\"\ndescription: \"Synthetic description\"\ncategory: \"robotics\"\ndate: \"2026-12-07\"\nmaturity: \"unknown\"\n---\n\nSynthetic body.\n",
+      "website": false,
+      "adminReader": false,
+      "mutationDocumentEligible": false
+    },
+    {
+      "id": "invalid-visibility-27",
+      "markdown": "---\nid: \"fixture-project\"\nslug: \"fixture-project\"\npublished: false\ntitle: \"Synthetic project\"\ndescription: \"Synthetic description\"\ncategory: \"robotics\"\ndate: \"2026-12-07\"\nvisibility: \"unknown\"\n---\n\nSynthetic body.\n",
+      "website": false,
+      "adminReader": false,
+      "mutationDocumentEligible": false
+    },
+    {
+      "id": "invalid-date-28",
+      "markdown": "---\nid: \"fixture-project\"\nslug: \"fixture-project\"\npublished: false\ntitle: \"Synthetic project\"\ndescription: \"Synthetic description\"\ncategory: \"robotics\"\ndate: \"not-a-date\"\n---\n\nSynthetic body.\n",
+      "website": false,
+      "adminReader": false,
+      "mutationDocumentEligible": false
+    },
+    {
+      "id": "invalid-stack-29",
+      "markdown": "---\nid: \"fixture-project\"\nslug: \"fixture-project\"\npublished: false\ntitle: \"Synthetic project\"\ndescription: \"Synthetic description\"\ncategory: \"robotics\"\ndate: \"2026-12-07\"\nstack: [1]\n---\n\nSynthetic body.\n",
+      "website": false,
+      "adminReader": false,
+      "mutationDocumentEligible": false
+    },
+    {
+      "id": "invalid-tools-30",
+      "markdown": "---\nid: \"fixture-project\"\nslug: \"fixture-project\"\npublished: false\ntitle: \"Synthetic project\"\ndescription: \"Synthetic description\"\ncategory: \"robotics\"\ndate: \"2026-12-07\"\ntools: [false]\n---\n\nSynthetic body.\n",
+      "website": false,
+      "adminReader": false,
+      "mutationDocumentEligible": false
+    },
+    {
+      "id": "invalid-tags-31",
+      "markdown": "---\nid: \"fixture-project\"\nslug: \"fixture-project\"\npublished: false\ntitle: \"Synthetic project\"\ndescription: \"Synthetic description\"\ncategory: \"robotics\"\ndate: \"2026-12-07\"\ntags: [{}]\n---\n\nSynthetic body.\n",
+      "website": false,
+      "adminReader": false,
+      "mutationDocumentEligible": false
+    },
+    {
+      "id": "invalid-featured-32",
+      "markdown": "---\nid: \"fixture-project\"\nslug: \"fixture-project\"\npublished: false\ntitle: \"Synthetic project\"\ndescription: \"Synthetic description\"\ncategory: \"robotics\"\ndate: \"2026-12-07\"\nfeatured: \"false\"\n---\n\nSynthetic body.\n",
+      "website": false,
+      "adminReader": false,
+      "mutationDocumentEligible": false
+    },
+    {
+      "id": "invalid-role-33",
+      "markdown": "---\nid: \"fixture-project\"\nslug: \"fixture-project\"\npublished: false\ntitle: \"Synthetic project\"\ndescription: \"Synthetic description\"\ncategory: \"robotics\"\ndate: \"2026-12-07\"\nrole: 3\n---\n\nSynthetic body.\n",
+      "website": false,
+      "adminReader": false,
+      "mutationDocumentEligible": false
+    },
+    {
+      "id": "invalid-timeframe-34",
+      "markdown": "---\nid: \"fixture-project\"\nslug: \"fixture-project\"\npublished: false\ntitle: \"Synthetic project\"\ndescription: \"Synthetic description\"\ncategory: \"robotics\"\ndate: \"2026-12-07\"\ntimeframe: []\n---\n\nSynthetic body.\n",
+      "website": false,
+      "adminReader": false,
+      "mutationDocumentEligible": false
+    },
+    {
+      "id": "invalid-problem-35",
+      "markdown": "---\nid: \"fixture-project\"\nslug: \"fixture-project\"\npublished: false\ntitle: \"Synthetic project\"\ndescription: \"Synthetic description\"\ncategory: \"robotics\"\ndate: \"2026-12-07\"\nproblem: false\n---\n\nSynthetic body.\n",
+      "website": false,
+      "adminReader": false,
+      "mutationDocumentEligible": false
+    },
+    {
+      "id": "invalid-contribution-36",
+      "markdown": "---\nid: \"fixture-project\"\nslug: \"fixture-project\"\npublished: false\ntitle: \"Synthetic project\"\ndescription: \"Synthetic description\"\ncategory: \"robotics\"\ndate: \"2026-12-07\"\ncontribution: {}\n---\n\nSynthetic body.\n",
+      "website": false,
+      "adminReader": false,
+      "mutationDocumentEligible": false
+    },
+    {
+      "id": "invalid-outcome-37",
+      "markdown": "---\nid: \"fixture-project\"\nslug: \"fixture-project\"\npublished: false\ntitle: \"Synthetic project\"\ndescription: \"Synthetic description\"\ncategory: \"robotics\"\ndate: \"2026-12-07\"\noutcome: []\n---\n\nSynthetic body.\n",
+      "website": false,
+      "adminReader": false,
+      "mutationDocumentEligible": false
+    },
+    {
+      "id": "invalid-evidence-38",
+      "markdown": "---\nid: \"fixture-project\"\nslug: \"fixture-project\"\npublished: false\ntitle: \"Synthetic project\"\ndescription: \"Synthetic description\"\ncategory: \"robotics\"\ndate: \"2026-12-07\"\nevidence: [{\"label\": \"x\"}]\n---\n\nSynthetic body.\n",
+      "website": false,
+      "adminReader": false,
+      "mutationDocumentEligible": false
+    },
+    {
+      "id": "invalid-links-39",
+      "markdown": "---\nid: \"fixture-project\"\nslug: \"fixture-project\"\npublished: false\ntitle: \"Synthetic project\"\ndescription: \"Synthetic description\"\ncategory: \"robotics\"\ndate: \"2026-12-07\"\nlinks: {\"github\": \"not-url\"}\n---\n\nSynthetic body.\n",
+      "website": false,
+      "adminReader": false,
+      "mutationDocumentEligible": false
+    },
+    {
+      "id": "fractional-order",
+      "markdown": "---\nid: \"fixture-project\"\nslug: \"fixture-project\"\npublished: false\ntitle: \"Synthetic project\"\ndescription: \"Synthetic description\"\ncategory: \"robotics\"\ndate: \"2026-12-07\"\norder: 1.5\n---\n\nSynthetic body.\n",
+      "website": true,
+      "adminReader": false,
+      "mutationDocumentEligible": false
+    },
+    {
+      "id": "long-title",
+      "markdown": "---\nid: \"fixture-project\"\nslug: \"fixture-project\"\npublished: false\ntitle: \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"\ndescription: \"Synthetic description\"\ncategory: \"robotics\"\ndate: \"2026-12-07\"\n---\n\nSynthetic body.\n",
+      "website": true,
+      "adminReader": false,
+      "mutationDocumentEligible": false
+    },
+    {
+      "id": "invalid-calendar",
+      "markdown": "---\nid: \"fixture-project\"\nslug: \"fixture-project\"\npublished: false\ntitle: \"Synthetic project\"\ndescription: \"Synthetic description\"\ncategory: \"robotics\"\ndate: \"2026-02-30\"\n---\n\nSynthetic body.\n",
+      "website": true,
+      "adminReader": false,
+      "mutationDocumentEligible": false
+    },
+    {
+      "id": "valid-leap-date",
+      "markdown": "---\nid: \"fixture-project\"\nslug: \"fixture-project\"\npublished: false\ntitle: \"Synthetic project\"\ndescription: \"Synthetic description\"\ncategory: \"robotics\"\ndate: \"2024-02-29\"\n---\n\nSynthetic body.\n",
+      "website": true,
+      "adminReader": true,
+      "mutationDocumentEligible": true
+    },
+    {
+      "id": "timezone-date",
+      "markdown": "---\nid: \"fixture-project\"\nslug: \"fixture-project\"\npublished: false\ntitle: \"Synthetic project\"\ndescription: \"Synthetic description\"\ncategory: \"robotics\"\ndate: \"2026-12-07T12:30:00Z\"\n---\n\nSynthetic body.\n",
+      "website": true,
+      "adminReader": true,
+      "mutationDocumentEligible": true
+    },
+    {
+      "id": "unknown-top-level",
+      "markdown": "---\nid: \"fixture-project\"\nslug: \"fixture-project\"\npublished: false\ntitle: \"Synthetic project\"\ndescription: \"Synthetic description\"\ncategory: \"robotics\"\ndate: \"2026-12-07\"\nunexpected: \"value\"\n---\n\nSynthetic body.\n",
+      "website": true,
+      "adminReader": false,
+      "mutationDocumentEligible": false
+    },
+    {
+      "id": "evidence-unknown-type",
+      "markdown": "---\nid: \"fixture-project\"\nslug: \"fixture-project\"\npublished: false\ntitle: \"Synthetic project\"\ndescription: \"Synthetic description\"\ncategory: \"robotics\"\ndate: \"2026-12-07\"\nevidence: [{\"label\": \"x\", \"url\": \"https://example.com\", \"type\": \"bad\"}]\n---\n\nSynthetic body.\n",
+      "website": false,
+      "adminReader": false,
+      "mutationDocumentEligible": false
+    },
+    {
+      "id": "evidence-default-type",
+      "markdown": "---\nid: \"fixture-project\"\nslug: \"fixture-project\"\npublished: false\ntitle: \"Synthetic project\"\ndescription: \"Synthetic description\"\ncategory: \"robotics\"\ndate: \"2026-12-07\"\nevidence: [{\"label\": \"x\", \"url\": \"https://example.com\"}]\n---\n\nSynthetic body.\n",
+      "website": true,
+      "adminReader": true,
+      "mutationDocumentEligible": true
+    },
+    {
+      "id": "links-extra",
+      "markdown": "---\nid: \"fixture-project\"\nslug: \"fixture-project\"\npublished: false\ntitle: \"Synthetic project\"\ndescription: \"Synthetic description\"\ncategory: \"robotics\"\ndate: \"2026-12-07\"\nlinks: {\"extra\": \"x\"}\n---\n\nSynthetic body.\n",
+      "website": true,
+      "adminReader": false,
+      "mutationDocumentEligible": false
+    },
+    {
+      "id": "links-non-http",
+      "markdown": "---\nid: \"fixture-project\"\nslug: \"fixture-project\"\npublished: false\ntitle: \"Synthetic project\"\ndescription: \"Synthetic description\"\ncategory: \"robotics\"\ndate: \"2026-12-07\"\nlinks: {\"github\": \"ftp://example.com\"}\n---\n\nSynthetic body.\n",
+      "website": true,
+      "adminReader": false,
+      "mutationDocumentEligible": false
+    },
+    {
+      "id": "hidden-published",
+      "markdown": "---\nid: \"fixture-project\"\nslug: \"fixture-project\"\npublished: true\ntitle: \"Synthetic project\"\ndescription: \"Synthetic description\"\ncategory: \"robotics\"\ndate: \"2026-12-07\"\nvisibility: \"hidden\"\n---\n\nSynthetic body.\n",
+      "website": true,
+      "adminReader": true,
+      "mutationDocumentEligible": true
+    },
+    {
+      "id": "published-true",
+      "markdown": "---\nid: \"fixture-project\"\nslug: \"fixture-project\"\npublished: true\ntitle: \"Synthetic project\"\ndescription: \"Synthetic description\"\ncategory: \"robotics\"\ndate: \"2026-12-07\"\n---\n\nSynthetic body.\n",
+      "website": true,
+      "adminReader": true,
+      "mutationDocumentEligible": true
+    },
+    {
+      "id": "duplicate-published",
+      "markdown": "---\nid: \"fixture-project\"\nslug: \"fixture-project\"\npublished: false\npublished: true\ntitle: \"Synthetic project\"\ndescription: \"Synthetic description\"\ncategory: \"robotics\"\ndate: \"2026-12-07\"\n---\n\nSynthetic body.\n",
+      "website": false,
+      "adminReader": false,
+      "mutationDocumentEligible": false
+    },
+    {
+      "id": "duplicate-nested-image",
+      "markdown": "---\nid: \"fixture-project\"\nslug: \"fixture-project\"\npublished: false\ntitle: \"Synthetic project\"\ndescription: \"Synthetic description\"\ncategory: \"robotics\"\ndate: \"2026-12-07\"\nimages: [{src: \"a\", src: \"b\", alt: \"a\"}]\n---\n\nSynthetic body.\n",
+      "website": false,
+      "adminReader": false,
+      "mutationDocumentEligible": false
+    },
+    {
+      "id": "crlf-comments",
+      "markdown": "---\r\nid: \"fixture-project\"\r\nslug: \"fixture-project\"\r\npublished: false # preserve\r\ntitle: \"Synthetic project\"\r\ndescription: \"Synthetic description\"\r\ncategory: \"robotics\"\r\ndate: \"2026-12-07\"\r\n---\r\n\r\n合成正文。\r\n",
+      "website": true,
+      "adminReader": true,
+      "mutationDocumentEligible": true
+    },
+    {
+      "id": "explicit-yaml-bool",
+      "markdown": "---\nid: \"fixture-project\"\nslug: \"fixture-project\"\npublished: !!bool false\ntitle: \"Synthetic project\"\ndescription: \"Synthetic description\"\ncategory: \"robotics\"\ndate: \"2026-12-07\"\n---\n\nSynthetic body.\n",
+      "website": true,
+      "adminReader": false,
+      "mutationDocumentEligible": false
+    }
+  ]
+}

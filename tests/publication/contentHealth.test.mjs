@@ -1,15 +1,16 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, symlinkSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { tmpdir, userInfo } from 'node:os';
+import { closeSync, linkSync, openSync, realpathSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import test from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { buildNoteBacklinksIndex } from '../../src/utils/noteBacklinks.ts';
 import { encode, intersect, project, sha256, verify } from '../../tools/content-health-contract.mjs';
 import { buildGraph, checkInventory, git, inventoryMatches } from '../../tools/content-health-build.mjs';
-import { checkPagesReceipt, publishLocal } from '../../tools/content-health.mjs';
+import { checkPagesReceipt, publishLocal, readPinned } from '../../tools/content-health.mjs';
 
 const baseline = '0dd0030e26c241e222237fe2250a0916948a9dea'; // Historical fixture only.
 const b = '0'.repeat(40);
@@ -197,10 +198,67 @@ test('detached approval is exact, fresh, bounded and cannot relabel another depl
   assert.throws(() => checkPagesReceipt(duplicate, sha256(duplicate), b, r, currentTime));
 });
 
+function privateProfile(t) {
+  if (process.platform !== 'win32') return scratch(t);
+  const root = mkdtempSync(join(dirname(realpathSync.native(tmpdir())), 'w03-test-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  restrict(root, true);
+  return root;
+}
+
+function restrict(path, directory = false) {
+  if (process.platform === 'win32') {
+    execFileSync('C:\\Windows\\System32\\icacls.exe',
+      [path, '/inheritance:r', '/grant:r', userInfo().username + (directory ? ':(OI)(CI)F' : ':F')],
+      { stdio: 'pipe', windowsHide: true });
+  }
+}
+
+test('Windows receipt handles reject unsafe access, links and concurrent writers', {
+  skip: process.platform !== 'win32',
+}, t => {
+  const root = privateProfile(t);
+  const dir = join(root, '.horace-pages-authority');
+  const file = join(dir, 'current.json');
+  mkdirSync(dir);
+  writeFileSync(file, golden);
+  const read = () => readPinned(file, true);
+  assert.throws(read);
+  restrict(dir, true);
+  assert.throws(read);
+  restrict(file);
+  assert.deepEqual(read(), golden);
+  const writer = openSync(file, 'r+');
+  try {
+    assert.throws(read);
+    assert.throws(() => readPinned(file, false));
+  } finally { closeSync(writer); }
+  const link = join(root, 'alias');
+  linkSync(file, link);
+  assert.throws(read);
+  rmSync(link);
+  symlinkSync(dir, link, 'junction');
+  assert.throws(() => readPinned(join(link, 'current.json'), true));
+  writeFileSync(file, Buffer.alloc(4097));
+  assert.throws(read);
+  writeFileSync(file, Buffer.alloc(2097153));
+  assert.throws(() => readPinned(file, false));
+  writeFileSync(file, golden);
+  for (const target of [file, dir, root]) {
+    execFileSync('C:\\Windows\\System32\\icacls.exe',
+      [target, '/grant', '*S-1-1-0:F'], { stdio: 'pipe', windowsHide: true });
+    try { assert.throws(read); } finally {
+      execFileSync('C:\\Windows\\System32\\icacls.exe',
+        [target, '/remove:g', '*S-1-1-0'], { stdio: 'pipe', windowsHide: true });
+    }
+    assert.deepEqual(read(), golden);
+  }
+});
+
 test('real offline CLI uses detached authority for pre- and post-deploy bindings', t => {
   // Disposable independent history, even if PR CI supplied a shallow checkout.
   // No commits/refs/authorities written to the real checkout or user profile.
-  const profile = scratch(t), repo = scratch(t), out = scratch(t);
+  const profile = privateProfile(t), repo = scratch(t), out = scratch(t);
   const env = { ...process.env, HOME: profile, USERPROFILE: profile,
     GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: join(profile, 'empty-config'),
     GIT_AUTHOR_NAME: 'Fixture', GIT_AUTHOR_EMAIL: 'fixture@example.invalid',
@@ -211,7 +269,7 @@ test('real offline CLI uses detached authority for pre- and post-deploy bindings
   writeFileSync(join(repo, '.git/objects/info/alternates'), resolve(git('rev-parse', '--git-path', 'objects')).replaceAll('\\','/') + '\n');
   runGit('read-tree', git('rev-parse', 'HEAD^{tree}'));
   runGit('checkout-index', '--all');
-  const scripts = ['tools/content-health.mjs','tools/content-health-build.mjs','tools/content-health-contract.mjs'];
+  const scripts = ['tools/content-health.mjs','tools/content-health-build.mjs','tools/content-health-contract.mjs','tools/ContentHealthFile.cs'];
   for (const file of scripts) copyFileSync(resolve(file), join(repo, file));
   runGit('add', '--', ...scripts);
   runGit('commit', '--quiet', '-m', 'Synthetic deployed version');
@@ -224,10 +282,14 @@ test('real offline CLI uses detached authority for pre- and post-deploy bindings
   runGit('remote', 'add', 'origin', 'https://github.com/HoraceCh/HoraceCh.github.io.git');
   symlinkSync(resolve('node_modules'), join(repo, 'node_modules'), 'junction');
   const auth = join(profile, '.horace-pages-authority');
-  mkdirSync(auth);
+  mkdirSync(auth, { mode: 0o700 });
+  restrict(auth, true);
   const receiptFile = join(auth, 'current.json');
   function install(v) {
-    const bytes = receiptBytes(v); writeFileSync(receiptFile, bytes); return sha256(bytes);
+    const bytes = receiptBytes(v);
+    writeFileSync(receiptFile, bytes, { mode: 0o600 });
+    restrict(receiptFile);
+    return sha256(bytes);
   }
   // Substitute the OS profile only inside this process for the disposable fixture.
   // The production CLI has no profile/path switch and does not consult HOME/USERPROFILE.

@@ -10,6 +10,7 @@ This is a deterministic discovery view generated from canonical event files. It 
 | Event ID | Occurred | Kind | Category | Status | Risk | Summary |
 | --- | --- | --- | --- | --- | --- | --- |
 | [WEB-20261222-0001](events/WEB-20261222-0001.md) | 2026-12-22T09:36:05Z | change | site-structure | completed | medium | Repair lost native navigation after a paired locale switch, candidate-key focus loss in search, and accessibility on published Notes. Add browser acceptance to pull-request validation without changing Pages deployment. |
+| [WEB-20261221-0001](events/WEB-20261221-0001.md) | 2026-12-21T08:52:14.903Z | security | security-privacy | completed | high | HC-315 Harden offline receipt and artifact reads on Windows |
 | [WEB-20261220-0004](events/WEB-20261220-0004.md) | 2026-12-20T12:41:00Z | change | content-publication | completed | high | Replace the single historic deployment receipt with a short-lived, exact, independently provisioned Pages receipt. The unchanged public inventory and artifact contract still restrict what the producer can export. |
 | [WEB-20261220-0003](events/WEB-20261220-0003.md) | 2026-12-20T02:35:00Z | change | site-structure | completed | low | Align English/Chinese factual parity across the bilingual About and Resume pilot and move `LocaleSwitch` CSS out of the sitewide `Layout.css` bundle into a pilot-only stylesheet. |
 | [WEB-20261220-0002](events/WEB-20261220-0002.md) | 2026-12-20T00:58:46.006Z | change | notes-pipeline | completed | low | Preserve technical notation and safe boundaries in generated Note summaries. |

@@ -4,6 +4,7 @@ PR Validation runs the production build, the existing Node suite and then the
 **required** Chromium journeys. The browser runner is installed from its own
 lockfile; it is not a dependency of the site, builds, or Pages deployment.
 The runner checks that every browser file has an explicit classification.
+The isolated lock pairs Playwright 1.66.1 with Chromium 161.0.8219.4. In 149.0.7827.55, a two-document, zero-application-code fixture froze after native view-transition navigation with JavaScript both on and off; the identical fixture accepted real input in the pinned 161 shell. Keep browser and verifier upgrades paired. No browser flags disable native transitions.
 
 From the repository root, build and serve `dist` at http://127.0.0.1:4321/
 (no SPA fallback). Install this directory with `npm ci --prefix tests/ui/harness`

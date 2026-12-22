@@ -95,7 +95,33 @@ async function testTheme() {
   await context.close();
 }
 
+// The native close event is queued after the dialog immediately returns focus.
+async function testStudyCloseHandoff() {
+  const page = await browser.newPage();
+  try {
+    await page.goto(origin);
+    await page.locator('[data-study]').click();
+    await page.locator('#plotter-study[open]').waitFor();
+    // Force the legal event order deterministically; the journeys below also
+    // exercise real Escape, Ctrl+K and Cmd+K without scripting the handoff.
+    const state = await page.evaluate(async () => {
+      const study = document.querySelector('#plotter-study');
+      const closed = new Promise(resolve => study.addEventListener('close', resolve, { once: true }));
+      study.close();
+      document.querySelector('[data-search-trigger]').click();
+      await closed;
+      return { searchOpen: document.querySelector('[data-search-dialog]').open,
+        inputFocused: document.activeElement === document.querySelector('[data-search-input]') };
+    });
+    assert.deepEqual(state, { searchOpen: true, inputFocused: true });
+    console.log('Queued Study cleanup preserves newer search focus');
+  } finally {
+    await page.close();
+  }
+}
+
 try {
+  await testStudyCloseHandoff();
   await testScroll(false);
   await testScroll(true);
   await testTheme();

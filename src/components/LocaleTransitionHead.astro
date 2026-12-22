@@ -15,20 +15,11 @@
           root.classList.add('about-locale-arrival');
           window.addEventListener('pagehide', () => root.classList.remove('about-locale-arrival'), { once: true });
         }
-        const mark = transition => {
-          // Keep the fixed profile rail and header out of a two-snapshot blend.
-          // Native navigation/position restoration still happen on this pair.
-          if (aboutPair) {
-            // An intentional skip rejects the ready promise.
-            transition?.ready.catch(() => {});
-            transition?.skipTransition();
-            return;
-          }
-          root.classList.add('locale-crossfade');
-          if (transition) {
-            const reset = () => root.classList.remove('locale-crossfade');
-            transition.finished.then(reset, reset);
-          }
+        // Paired-language navigation restores a reading position. A full-page
+        // snapshot here also intercepts the next pointer hit on the live Header.
+        const skipLocaleSnapshot = transition => {
+          transition.ready.catch(() => {});
+          transition.skipTransition();
         };
         // Pass reading position only for a plain click on the paired language link.
         // The URL, native navigation and history scroll restoration stay untouched.
@@ -127,15 +118,13 @@
           window.addEventListener(type, () => { arrival = undefined; }, { passive: true });
         }
         // Register before deferred scripts and style/image loads.
-        if (otherLocale(window.navigation?.activation?.from?.url)) mark();
         window.addEventListener('pageswap', event => {
-          if (event.viewTransition && otherLocale(event.activation?.entry?.url)) mark(event.viewTransition);
+          if (event.viewTransition && otherLocale(event.activation?.entry?.url)) skipLocaleSnapshot(event.viewTransition);
         });
         window.addEventListener('pagereveal', event => {
           restore();
           if (arrival) place(arrival);
-          if (event.viewTransition && otherLocale(window.navigation?.activation?.from?.url)) mark(event.viewTransition);
-          else root.classList.remove('locale-crossfade');
+          if (event.viewTransition && otherLocale(window.navigation?.activation?.from?.url)) skipLocaleSnapshot(event.viewTransition);
         });
       })();
 </script>

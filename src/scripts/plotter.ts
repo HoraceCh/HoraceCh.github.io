@@ -107,11 +107,14 @@ export function mountPlotter(stage: HTMLElement) {
       draw(+thumb.value / 1000);
     };
     dialog.onclose = () => {
+      if (dialog.open) return; // A queued close must not clean up a reopened study.
       previous = -1;
       preview?.remove();
       preview = undefined;
       sample();
-      open.focus({ preventScroll: true });
+      // Native close restores the launcher synchronously. If the user already
+      // continued into search or another control, that newer focus wins.
+      if (document.activeElement === document.body) open.focus({ preventScroll: true });
     };
     thumb.oninput = () => draw(+thumb.value / 1000);
     choices.forEach((choice, index) => choice.onclick = () => {

@@ -8,11 +8,13 @@ interface PropertyItem {
 }
 
 interface LinkItem {
+  lang: string;
   label: string;
   href?: string;
 }
 
 interface Props {
+  noteLanguage: string;
   properties: PropertyItem[];
   concepts: string[];
   prerequisites: LinkItem[];
@@ -20,11 +22,11 @@ interface Props {
   tags: string[];
 }
 
-const { properties, concepts, prerequisites, relatedNotes, tags } = Astro.props;
+const { noteLanguage, properties, concepts, prerequisites, relatedNotes, tags } = Astro.props;
 const visibleProperties = properties.filter((item) => item.value !== undefined && item.value !== null && item.value !== '');
 ---
 
-<aside class="note-context note-properties-card" aria-label="Note context">
+<aside class="note-context note-properties-card" lang="en" aria-label="Note context">
   <div class="note-context-section note-context-section-properties">
     <dl class="metadata-list note-properties">
       {
@@ -42,7 +44,7 @@ const visibleProperties = properties.filter((item) => item.value !== undefined &
     <div class="note-context-section">
       <h3>Concepts</h3>
       <ul class="note-property-concepts" role="list" aria-label="Concepts">
-        {concepts.map((concept) => <li>{concept}</li>)}
+        {concepts.map((concept) => <li lang={/\p{Script=Han}/u.test(concept) ? noteLanguage : undefined}>{concept}</li>)}
       </ul>
     </div>
   )}
@@ -51,7 +53,7 @@ const visibleProperties = properties.filter((item) => item.value !== undefined &
     <div class="note-context-section">
       <h3>Prerequisites</h3>
       <ul class="context-link-list">
-        {prerequisites.map((item) => <li>{item.href ? <a href={item.href}>{item.label}</a> : <span>{item.label}</span>}</li>)}
+        {prerequisites.map((item) => <li lang={item.lang}>{item.href ? <a href={item.href}>{item.label}</a> : <span>{item.label}</span>}</li>)}
       </ul>
     </div>
   )}
@@ -60,7 +62,7 @@ const visibleProperties = properties.filter((item) => item.value !== undefined &
     <div class="note-context-section">
       <h3>Related notes</h3>
       <ul class="context-link-list">
-        {relatedNotes.map((item) => <li>{item.href ? <a href={item.href} data-astro-prefetch="hover">{item.label}</a> : <span>{item.label}</span>}</li>)}
+        {relatedNotes.map((item) => <li lang={item.lang}>{item.href ? <a href={item.href} data-astro-prefetch="hover">{item.label}</a> : <span>{item.label}</span>}</li>)}
       </ul>
     </div>
   )}
@@ -68,7 +70,7 @@ const visibleProperties = properties.filter((item) => item.value !== undefined &
   {tags.length > 0 && (
     <div class="note-context-section note-property-tags">
       <h3>Tags</h3>
-      <TagList tags={tags} linkBase="/notes/tags" />
+      <TagList contentLang={noteLanguage} tags={tags} linkBase="/notes/tags" />
     </div>
   )}
 </aside>

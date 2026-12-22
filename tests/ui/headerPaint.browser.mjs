@@ -31,7 +31,7 @@ async function paintedHandoff(width, height, colorScheme, touch) {
   };
   try {
     await page.goto(origin+'/notes/');
-    await page.locator('[data-header][data-glass-ready]').waitFor();
+    await page.locator('[data-header][data-enhanced]').waitFor();
     await page.evaluate(() => scrollTo(0,444));
     if (touch) await page.locator('.hc-header summary').tap();
     const nav = page.locator((touch ? '.hc-header__panel' : '.hc-header__desktop')+' a[href="/projects/"]');
@@ -39,7 +39,7 @@ async function paintedHandoff(width, height, colorScheme, touch) {
     for (const path of ['/projects/', '/notes/', '/']) {
       const label = width+' → '+path;
       await page.waitForFunction(() => window.held?.length > 0);
-      await page.locator('[data-header][data-glass-ready]').waitFor();
+      await page.locator('[data-header][data-enhanced]').waitFor();
       await page.evaluate(() => document.fonts.ready.then(() => new Promise(resolve =>
         requestAnimationFrame(() => requestAnimationFrame(() => resolve())))));
       const bar = await page.locator('.hc-header__bar').boundingBox();

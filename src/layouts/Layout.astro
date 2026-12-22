@@ -13,6 +13,7 @@ import '../styles/global.css';
 import '../styles/portfolio-type.css';
 
 interface Props {
+  notFound?: boolean;
   homeV2?: boolean;
   title?: string;
   description?: string;
@@ -21,6 +22,7 @@ interface Props {
 
 const siteTitle = 'Horace Chan';
 const {
+  notFound = false,
   title = siteTitle,
   description = 'Personal research portfolio and notes system for robotics, embodied AI, VLA models, mechanical design, and AI-assisted workflows.',
   lang = 'en',
@@ -29,6 +31,7 @@ const {
 const pageTitle = title === siteTitle ? siteTitle : `${title} | ${siteTitle}`;
 const pilot = pairAt(Astro.url.pathname);
 const chinesePilot = pilot?.locale === 'zh';
+const englishShell = lang !== 'en';
 const canonicalUrl = new URL(pilot ? pilot.pair[pilot.locale] : Astro.url.pathname, Astro.site);
 const alternates = pilot && Astro.site ? alternateLinks(pilot.id, Astro.site) : [];
 const localeMeta = pilot ? {
@@ -86,7 +89,7 @@ const localeMeta = pilot ? {
     <slot name="head" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonicalUrl} />
+    {notFound ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonicalUrl} />}
     {alternates.map(item => <link rel="alternate" {...item} />)}
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" media="(prefers-color-scheme: light)" />
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon-dark.png" media="(prefers-color-scheme: dark)" />
@@ -95,7 +98,7 @@ const localeMeta = pilot ? {
     <meta property="og:type" content="website" />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonicalUrl} />
+    {!notFound && <meta property="og:url" content={canonicalUrl} />}
     {localeMeta && <>
       <meta property="og:locale" content={localeMeta.value} />
       <meta property="og:locale:alternate" content={localeMeta.alternate} />
@@ -104,18 +107,18 @@ const localeMeta = pilot ? {
     <meta name="twitter:description" content={description} />
   </head>
   <body id="page-top" data-pilot-locale={pilot?.locale}>
-    <a class="skip-link" href="#main-content">{chinesePilot ? '跳到正文' : 'Skip to content'}</a>
+    <a class="skip-link" lang={englishShell && !chinesePilot ? "en" : undefined} href="#main-content">{chinesePilot ? '跳到正文' : 'Skip to content'}</a>
     <!-- The Header uses the viewport even before enhancement; reading width is independent. -->
-    {chinesePilot ? <div class="pilot-english-shell" lang="en"><Header homeV2={homeV2} /></div> : <Header homeV2={homeV2} />}
+    {englishShell ? <div class="pilot-english-shell" lang="en"><Header homeV2={homeV2} /></div> : <Header homeV2={homeV2} />}
     <div class:list={["site-shell", { "home-v2-shell": homeV2 }]} style={homeV2 ? 'display: flow-root' : undefined}>
       <main class:list={["site-main", { "home-v2": homeV2 }]} id="main-content">
         {pilot && <div class="locale-side"><LocaleSwitch pair={pilot.id} locale={pilot.locale} /></div>}
         <slot />
       </main>
-      {chinesePilot ? <div class="pilot-english-shell" lang="en"><Footer homeV2={homeV2}><slot name="footer" /></Footer></div> : <Footer homeV2={homeV2}><slot name="footer" /></Footer>}
+      {englishShell ? <div class="pilot-english-shell" lang="en"><Footer homeV2={homeV2}><slot name="footer" /></Footer></div> : <Footer homeV2={homeV2}><slot name="footer" /></Footer>}
     </div>
-    {chinesePilot ? <div class="pilot-english-shell" lang="en"><SearchDialog openOnLoad={false} /></div> : <SearchDialog openOnLoad={Astro.url.pathname === '/search/'} />}
-    {!homeV2 && <div class="back-to-top-fallback" lang={chinesePilot ? "en" : undefined}><BackToTop /></div>}
+    {englishShell ? <div class="pilot-english-shell" lang="en"><SearchDialog openOnLoad={false} /></div> : <SearchDialog openOnLoad={Astro.url.pathname === '/search/'} />}
+    {!homeV2 && <div class="back-to-top-fallback" lang={englishShell ? "en" : undefined}><BackToTop /></div>}
     {pilot?.id === 'about' && <script is:inline>
       // The full static content and footer are now parsed. Restore before any
       // deferred module, first animation frame, or late portrait decoding.

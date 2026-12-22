@@ -6,6 +6,7 @@ interface OutlineItem {
 }
 
 interface Props {
+  noteLanguage: string;
   outline: OutlineItem[];
 }
 
@@ -14,7 +15,7 @@ interface OutlineLabel {
   text: string;
 }
 
-const { outline } = Astro.props;
+const { outline, noteLanguage } = Astro.props;
 
 const decorativeMarkerPattern =
   /^(?:[\s\u00a0]*(?:[#*_~`>|]+|[-–—•·∙◦‣⁃▪▫■□◆◇○●◉◎★☆✦✧✳✴❖※]+|\p{Extended_Pictographic}(?:\uFE0F|\uFE0E)?(?:\u200D\p{Extended_Pictographic}(?:\uFE0F|\uFE0E)?)*)[\s\u00a0:：.,;|/\\-]*)+/u;
@@ -51,8 +52,8 @@ const outlineItems = outline
 <div class="note-outline" data-note-outline>
   {
     outlineItems.length > 0 ? (
-      <nav aria-label="Section outline">
-        <ol class="note-outline-list">
+      <nav aria-label="Section outline" lang="en">
+        <ol class="note-outline-list" lang={noteLanguage}>
           {outlineItems.map((item) => (
             <li class={`note-outline-item is-depth-${item.depth}`}>
               <a href={`#${item.slug}`} aria-label={item.label.prefix ? `${item.label.prefix} ${item.label.text}`.trim() : item.label.text}>
@@ -64,7 +65,7 @@ const outlineItems = outline
         </ol>
       </nav>
     ) : (
-      <p class="note-outline-empty">No section headings yet.</p>
+      <p class="note-outline-empty" lang="en">No section headings yet.</p>
     )
   }
 </div>

@@ -111,7 +111,7 @@ test('selective prefetch stays explicit, intent-based, and limited to approved s
   }
 
   const layout = sourceByPath.get('src/layouts/Layout.astro');
-  assert.match(layout, /<a class="skip-link" href="#main-content">/);
+  assert.match(layout.match(/<a class="skip-link"[^>]*>/)?.[0] ?? '', /\shref="#main-content"/);
   assert.doesNotMatch(
     layout.match(/<a class="skip-link"[^>]*>/)?.[0] ?? '',
     /data-astro-prefetch/,

@@ -53,6 +53,17 @@ try {
       await field.fill('robot');
       await results.first().waitFor();
       await assertSearchDescription(p, true);
+      const ime = await p.context().newCDPSession(p);
+      try {
+        await ime.send('Input.imeSetComposition', { text:'ji', selectionStart:2, selectionEnd:2 });
+        // The previous result list remains visible during composition.
+        assert.ok(await results.count());
+        await p.keyboard.press('ArrowDown');
+        assert.equal(await field.evaluate(e => e === document.activeElement), true, 'candidate key must stay with the IME');
+        await ime.send('Input.imeSetComposition', { text:'', selectionStart:0, selectionEnd:0 });
+        await field.fill('robot');
+        await results.first().waitFor();
+      } finally { await ime.detach(); }
       await p.keyboard.press('ArrowDown');
       assert.equal(await results.first().evaluate(e => e === document.activeElement && e.matches(':focus-visible')), true);
       await p.keyboard.press('ArrowUp');

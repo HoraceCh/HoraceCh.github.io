@@ -233,8 +233,9 @@ export function installSearchDialog(dialog: HTMLDialogElement, openOnLoad: boole
   input.addEventListener('compositionstart', () => { composing = true; ++request; });
   input.addEventListener('compositionend', () => { composing = false; void runSearch(); });
   dialog.addEventListener('keydown', (event) => {
+    // The IME owns candidate navigation, including arrows and Escape.
+    if (composing || event.isComposing || event.keyCode === 229) return;
     if (event.key === 'Escape') {
-      if (composing || event.isComposing || event.keyCode === 229) return;
       event.preventDefault();
       if (!event.repeat) clearOrClose();
       return;

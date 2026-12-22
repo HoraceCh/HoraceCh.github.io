@@ -74,9 +74,13 @@ async function shortScreen(width, height) {
     await result.waitFor();
     const resultBody = await page.locator('.site-search__body').evaluate(el => el.clientHeight);
     assert.ok(resultBody >= 64, 'search must not squeeze results to a single sliver: ' + resultBody);
-    await result.tap();
-    await page.waitForURL(url => url.pathname !== '/');
-    await page.evaluate(() => history.back());
+    const target = new URL(await result.getAttribute('href'), page.url());
+    assert.equal(target.origin, origin);
+    assert.notEqual(target.pathname, '/', 'the result must open a different document');
+    await Promise.all([page.waitForURL(target.href), result.tap()]);
+    // Use the browser's Back command: the outgoing page's JS context is
+    // expected to be destroyed before a history.back() evaluation can return.
+    await page.goBack({ waitUntil: 'commit' });
     await page.waitForURL(origin + '/', { waitUntil: 'commit' });
     await page.waitForFunction(expected => window.usedBFCache === expected, !coldHistory);
     assert.equal(await page.locator('[data-search-dialog]').isVisible(), false);

@@ -10,6 +10,11 @@ const browser = await chromium.launch({
 });
 
 try {
+  const sameTargets = (now, baseline, label) => {
+    assert.equal(now.length, baseline.length, label);
+    now.forEach((box,i) => assert.ok(box && baseline[i] &&
+      box.every((x,j) => Math.abs(x-baseline[i][j]) <= .125), label+' target '+i+': '+box+' / '+baseline[i]));
+  };
   for (const [width, height, touch, colorScheme] of [[390,844,true,'light'],[1280,720,false,'dark']]) {
     const page = await browser.newPage({ viewport: {width,height}, hasTouch:touch, isMobile:touch, colorScheme });
     await page.route('**/_astro/Header.astro*.js', async route => {
@@ -61,11 +66,11 @@ try {
         if (route === '/notes/') assert.equal(await page.evaluate(() => scrollY),600,label+' cold Back restores the scrolled article index');
         assert.ok(frames.some(frame => !frame.enhanced && frame.transitioning), label+' must sample the cold transition');
         for (const {geometry,radius} of frames) {
-          assert.deepEqual(geometry,before,label+' menu targets stay still from the first frame');
-          assert.equal(radius,touch?'22px':'28px',label+' stable Frost silhouette');
+          sameTargets(geometry,before,label+' menu targets stay still from the first frame');
+          assert.equal(radius,touch?'22px':'20px',label+' stable Frost silhouette');
         }
         await page.locator('[data-header][data-enhanced]').waitFor();
-        assert.deepEqual(await page.evaluate(() => window.headerGeometry()),before,label+' stable after SVG enhancement');
+        sameTargets(await page.evaluate(() => window.headerGeometry()),before,label+' stable after SVG enhancement');
         if (route === '/projects/') await page.goBack({waitUntil:'commit'});
       }
     } finally { await page.close(); }

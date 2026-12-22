@@ -96,6 +96,9 @@ body:has([data-header]) .skip-link { position:fixed; z-index:90; }
 /* Fit all four 44px targets on the same row as long as they fit.
    An unenhanced open details still wraps to reveal its native link list. */
 @media (270px <= width <= 300px) {
+ /* Wider system fonts can otherwise push the closed native Menu onto a second
+    row before hydration. Only an open native disclosure needs a wrapped rail. */
+ .hc-header:not([data-enhanced]) .hc-header__bar:not(:has(details[open])) { flex-wrap:nowrap; }
  .hc-header__bar { gap:4px; padding-inline:9px; }
  .hc-header summary { gap:5px; padding-inline:4px; }
  .hc-header summary svg { width:14px; height:14px; flex:none; }

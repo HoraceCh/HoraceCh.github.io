@@ -19,6 +19,19 @@ const capture = (selectors) => selectors.map(selector => {
 let transitions = 0, stableFrames = 0;
 
 try {
+  // Before hydration, a 65px Menu label (e.g. a wider system fallback)
+  // must fit the very same 270px classic-scrollbar rail as the enhanced one.
+  const first = await browser.newPage({viewport:{width:270,height:570},javaScriptEnabled:false});
+  try {
+    await first.goto(origin+'/');
+    await first.locator('.hc-header summary').evaluate(el=>{el.style.minInlineSize='65px';});
+    assert.ok(await first.evaluate(()=>innerWidth>document.documentElement.clientWidth),'Use a classic scrollbar');
+    const before = await first.evaluate(capture,controls);
+    assert.ok(before.every(([,y,w,h])=>y===before[0][1]&&w>=44&&h>=44),'Wide fallback Menu must remain on the same SSR row');
+    await first.evaluate(()=>document.querySelector('[data-header]').setAttribute('data-enhanced',''));
+    assert.deepEqual(await first.evaluate(capture,controls),before,'Hydration must not move any of the four controls');
+  } finally { await first.close(); }
+
   for (const [width,height,touch,scheme] of [
     [270,570,false,'light'], [280,570,false,'light'], [300,220,false,'dark'],
     [320,568,false,'dark'], [390,844,false,'light'], [280,570,true,'dark'], [667,325,true,'light'],
@@ -28,8 +41,10 @@ try {
     const name = width + '×' + height + ' ' + (touch?'touch':'classic scrollbar') + ' ' + scheme;
     try {
       await page.addInitScript(selectors => {
+        if (window !== window.top) return;
         const state = () => {
           const header = document.querySelector('.hc-header'), bar = document.querySelector('.hc-header__bar');
+          if (!header || !bar || !selectors.every(s => document.querySelector(s))) return null;
           const style = getComputedStyle(bar);
           return {
             at:performance.now(), geometry:selectors.map(s => {
@@ -43,7 +58,8 @@ try {
         const now = window.__navigationFrames = {ready:null, revealed:null, frames:[], attempted:false};
         let animationFrame;
         const sample = () => {
-          now.frames.push(state());
+          const frame = state();
+          if (frame) { now.revealed ??= frame; now.frames.push(frame); }
           if (now.frames.length < 12) animationFrame=requestAnimationFrame(sample);
         };
         document.addEventListener('DOMContentLoaded', () => {
@@ -114,7 +130,7 @@ try {
       assert.ok(observed>=2,name+' did not observe enough browser-managed transitions: '+observed);
     } finally { await page.close(); }
   }
-  for (const [width,touch] of [[280,false],[280,true]]) {
+  for (const [width,touch] of [[270,false],[280,false],[280,true]]) {
     const page=await browser.newPage({viewport:{width,height:570},javaScriptEnabled:false,hasTouch:touch,isMobile:touch});
     try {
       await page.goto(origin+'/');
@@ -128,5 +144,5 @@ try {
       await page.waitForURL(origin+'/notes/');
     } finally { await page.close(); }
   }
-  console.log(transitions+' native navigation transitions, '+stableFrames+' stationary first/animation frames, and two native no-JS menu checks passed');
+  console.log(transitions+' native navigation transitions, '+stableFrames+' stationary first/animation frames, and three native no-JS menu checks passed');
 } finally { await browser.close(); }

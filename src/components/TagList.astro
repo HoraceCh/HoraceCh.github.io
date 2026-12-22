@@ -1,13 +1,14 @@
 ---
 interface Props {
   tags: string[];
+  contentLang?: string;
   linkBase?: string;
 }
 
 import { buildPublicTagConcepts } from '../utils/notes';
 import { slugify } from '../utils/slugify';
 
-const { tags, linkBase } = Astro.props;
+const { tags, linkBase, contentLang } = Astro.props;
 const displayTags = linkBase === '/notes/tags'
   ? buildPublicTagConcepts(tags, slugify)
   : tags.map((tag) => ({ label: tag, slug: slugify(tag) }));
@@ -15,9 +16,9 @@ const displayTags = linkBase === '/notes/tags'
 
 {
   displayTags.length > 0 && (
-    <ul class="tag-list" aria-label="Tags">
+    <ul class="tag-list" lang="en" aria-label="Tags">
       {displayTags.map((tag) => (
-        <li>
+        <li lang={contentLang && /\p{Script=Han}/u.test(tag.label) ? contentLang : undefined}>
           {linkBase ? <a href={`${linkBase}/${tag.slug}/`}>{tag.label}</a> : tag.label}
         </li>
       ))}

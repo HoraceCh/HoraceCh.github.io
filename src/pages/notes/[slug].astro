@@ -43,7 +43,9 @@ const { note, readingOrder, routableBySlug, backlinksBySlug } = Astro.props as {
   routableBySlug: NotePublicationModel['routableBySlug'];
   backlinksBySlug: BacklinksIndex;
 };
-const incomingBacklinks = backlinksBySlug[note.slug] ?? [];
+const incomingBacklinks = (backlinksBySlug[note.slug] ?? []).map((link) => ({
+  ...link, sourceLanguage: routableBySlug.get(link.sourceSlug)?.data.language,
+}));
 const { Content, headings } = await render(note.source);
 const outlineItems = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
 const breadcrumbs = buildNoteBreadcrumbs(note);
@@ -99,10 +101,12 @@ const propertyItems = [
 ];
 const prerequisiteLinks = prerequisiteItems.map((item) => ({
   label: item.data.title,
+  lang: item.data.language,
   href: noteHref(item),
 }));
 const relatedLinks = relatedNotes.map((item) => ({
   label: item.note.data.title,
+  lang: item.note.data.language,
   href: noteHref(item.note),
 }));
 ---
@@ -110,11 +114,11 @@ const relatedLinks = relatedNotes.map((item) => ({
 <Layout title={note.data.title} description={note.data.publicSummary} lang={note.data.language}>
   <article class="article note-article" lang={note.data.language} data-pagefind-body>
     <div class="note-header">
-      <nav class="note-breadcrumbs" aria-label="Note breadcrumb" data-pagefind-ignore>
+      <nav class="note-breadcrumbs" lang="en" aria-label="Note breadcrumb" data-pagefind-ignore>
         <ol>
           {
-            breadcrumbs.map((item) => (
-              <li>
+            breadcrumbs.map((item, i) => (
+              <li lang={i === breadcrumbs.length - 1 ? note.data.language : undefined}>
                 {item.href ? <a href={item.href}>{item.label}</a> : <span aria-current="page">{item.label}</span>}
               </li>
             ))
@@ -125,7 +129,7 @@ const relatedLinks = relatedNotes.map((item) => ({
       <p class="lead">{note.data.publicSummary}</p>
       {
         essentialMetadata.length > 0 ? (
-          <dl class="note-essential-metadata" aria-label="Essential note metadata" data-pagefind-ignore>
+          <dl class="note-essential-metadata" lang="en" aria-label="Essential note metadata" data-pagefind-ignore>
             {essentialMetadata.map((item) => (
               <div>
                 <dt>{item.label}</dt>
@@ -140,8 +144,8 @@ const relatedLinks = relatedNotes.map((item) => ({
     <NoteReadingOrder order={readingOrder} placement="compact" />
     {outlineItems.length >= 2 ? (
       <details class="note-mobile-outline" data-mobile-note-outline data-pagefind-ignore>
-        <summary>On this page</summary>
-        <NoteOutline outline={outlineItems} />
+        <summary lang="en">On this page</summary>
+        <NoteOutline noteLanguage={note.data.language} outline={outlineItems} />
       </details>
     ) : null}
 
@@ -154,10 +158,11 @@ const relatedLinks = relatedNotes.map((item) => ({
         <NoteReadingOrder order={readingOrder} placement="footer" />
       </div>
 
-      <NoteSidepane outline={outlineItems} backlinks={incomingBacklinks} status={note.data.status}>
+      <NoteSidepane noteLanguage={note.data.language} outline={outlineItems} backlinks={incomingBacklinks} status={note.data.status}>
         <NoteReadingOrder slot="order" order={readingOrder} placement="rail" />
         <NoteProperties
           slot="properties"
+          noteLanguage={note.data.language}
           properties={propertyItems}
           concepts={note.data.concepts}
           prerequisites={prerequisiteLinks}
@@ -250,6 +255,7 @@ const relatedLinks = relatedNotes.map((item) => ({
         const copyButton = document.createElement('button');
         copyButton.className = 'note-code-copy';
         copyButton.type = 'button';
+        copyButton.lang = 'en';
         copyButton.textContent = 'Copy';
         copyButton.setAttribute('aria-label', 'Copy code');
         copyButton.setAttribute('aria-live', 'polite');

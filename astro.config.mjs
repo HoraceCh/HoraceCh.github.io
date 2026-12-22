@@ -1,4 +1,5 @@
 import { satteri } from '@astrojs/markdown-satteri';
+import { taskLabels } from './tools/satteri-task-labels.mjs';
 import { mathMdast, mathHast } from './tools/satteri-katex.mjs';
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -237,7 +238,7 @@ function slash(value) {
 }
 
 export default defineConfig({
-  markdown: { processor: satteri({ features: { math: { singleDollarTextMath: true } }, mdastPlugins: [mathMdast], hastPlugins: [mathHast] }) },
+  markdown: { processor: satteri({ features: { math: { singleDollarTextMath: true } }, mdastPlugins: [mathMdast], hastPlugins: [mathHast, taskLabels] }) },
   site: 'https://horacech.github.io',
   output: 'static',
   prefetch: {

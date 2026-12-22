@@ -3,9 +3,11 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+// Cold recovery and genuine BFCache admission are distinct, observable journeys.
+const coldHistory = process.env.WEBSITE_HISTORY_MODE === 'cold';
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH, headless: true,
-  ignoreDefaultArgs: ['--disable-back-forward-cache'],
+  ignoreDefaultArgs: coldHistory ? [] : ['--disable-back-forward-cache'],
 });
 const origin = process.env.PLOTTER_ORIGIN || 'http://127.0.0.1:4321';
 const touch = (width,height) => ({ viewport:{width,height},isMobile:true,hasTouch:true,colorScheme:'dark' });
@@ -49,7 +51,7 @@ async function shortScreen(width, height) {
   const page = await browser.newPage({ ...touch(width, height), reducedMotion:'reduce' });
   page.setDefaultTimeout(6500);
   await page.addInitScript(() => {
-    window.usedBFCache = false;
+    window.usedBFCache = null;
     addEventListener('pageshow', event => { window.usedBFCache = event.persisted; });
   });
   try {
@@ -72,11 +74,15 @@ async function shortScreen(width, height) {
     await result.waitFor();
     const resultBody = await page.locator('.site-search__body').evaluate(el => el.clientHeight);
     assert.ok(resultBody >= 64, 'search must not squeeze results to a single sliver: ' + resultBody);
-    await result.tap();
-    await page.waitForURL(url => url.pathname !== '/');
-    await page.evaluate(() => history.back());
+    const target = new URL(await result.getAttribute('href'), page.url());
+    assert.equal(target.origin, origin);
+    assert.notEqual(target.pathname, '/', 'the result must open a different document');
+    await Promise.all([page.waitForURL(target.href), result.tap()]);
+    // Use the browser's Back command: the outgoing page's JS context is
+    // expected to be destroyed before a history.back() evaluation can return.
+    await page.goBack({ waitUntil: 'commit' });
     await page.waitForURL(origin + '/', { waitUntil: 'commit' });
-    await page.waitForFunction(() => window.usedBFCache === true);
+    await page.waitForFunction(expected => window.usedBFCache === expected, !coldHistory);
     assert.equal(await page.locator('[data-search-dialog]').isVisible(), false);
     assert.notEqual(await page.evaluate(()=>document.body.style.overflow), 'hidden');
 

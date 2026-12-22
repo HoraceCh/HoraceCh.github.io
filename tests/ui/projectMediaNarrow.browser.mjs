@@ -3,7 +3,9 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
-const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, headless: true, ignoreDefaultArgs: ['--disable-back-forward-cache'] });
+// Cold recovery and genuine BFCache admission are distinct, observable journeys.
+const coldHistory = process.env.WEBSITE_HISTORY_MODE === 'cold';
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, headless: true, ignoreDefaultArgs: coldHistory ? [] : ['--disable-back-forward-cache'] });
 const origin = process.env.PLOTTER_ORIGIN || 'http://127.0.0.1:4321';
 
 const engineering = '/projects/robomaster-2026-engineering-robot/';
@@ -87,7 +89,7 @@ async function pinchAndRestore() {
   try {
     const page = await context.newPage();
     await page.addInitScript(() => {
-      window.restored = false;
+      window.restored = null;
       addEventListener('pageshow', event => { window.restored = event.persisted; });
     });
     await page.goto(origin + '/projects/');
@@ -111,10 +113,10 @@ async function pinchAndRestore() {
     await page.waitForURL(origin + '/projects/', { waitUntil: 'commit' });
     await page.evaluate(() => history.forward());
     await page.waitForURL(origin + software, { waitUntil: 'commit' });
-    await page.waitForFunction(() => window.restored);
+    await page.waitForFunction(expected => window.restored === expected, !coldHistory);
     assert.equal(await page.locator('.project-image-viewer[open]').count(), 0);
     assert.equal(await page.evaluate(() => !document.documentElement.classList.contains('project-viewing')), true);
-    console.log('Two-touch pinch and native BFCache gallery teardown passed');
+    console.log('Two-touch pinch and gallery teardown passed:',coldHistory?'cold Back/Forward':'native BFCache');
   } finally {
     await context.close();
   }

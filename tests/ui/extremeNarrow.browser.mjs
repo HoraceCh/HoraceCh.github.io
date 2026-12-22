@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
-const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, headless: false });
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, headless: process.env.BROWSER_HEADLESS === '1' });
 const rows = [];
 try {
   const page = await browser.newPage();
@@ -19,26 +19,30 @@ try {
     }
   }
   if (process.env.HARDENING_RESULTS) fs.writeFileSync(process.env.HARDENING_RESULTS, JSON.stringify(rows, null, 2));
-  // Home stress content is outside this repair; retain its measured 178px extent.
-  for (const r of rows.filter(r => r.route === '/' && r.width < 183)) assert.equal(r.scroll, 178, 'Home stress content remains unchanged');
+  // Test containment against each actual viewport, not a historical overflowing width.
   for (const route of [...new Set(rows.map(r => r.route))]) {
-    assert.deepEqual(rows.filter(r => r.route === route && ((r.route !== '/' && r.scroll > r.client + 1) || r.menuLeft < 5 || r.menuRight > r.client - 5)), [], 'Reachable Menu and contained document: ' + route);
+    assert.deepEqual(rows.filter(r => r.route === route && (r.scroll > r.client + 1 || r.menuLeft < 5 || r.menuRight > r.client - 5)), [], 'Reachable Menu and contained document: ' + route);
   }
   await page.setViewportSize({ width: 179, height: 360 });
   await page.goto((process.env.HARDENING_ORIGIN || 'http://127.0.0.1:4321') + '/');
+  await page.locator('[data-header][data-enhanced]').waitFor();
   await page.locator('header summary').focus();
   await page.keyboard.press('Enter');
+  await page.waitForFunction(() => document.querySelector('.hc-header details').open && !document.querySelector('#header-mobile-navigation').inert);
+  const links = page.locator('#header-mobile-navigation a');
+  const hrefs = await links.evaluateAll(nodes => nodes.map(node => node.href));
+  assert.ok(hrefs.length >= 7);
   const focusFailures = [];
-  for (let i = 0; i < 7; i++) {
+  for (const href of hrefs) {
     await page.keyboard.press('Tab');
     await page.waitForTimeout(250);
     const result = await page.evaluate(() => {
       const e = document.activeElement;
       const r = e.getBoundingClientRect();
       const c = document.querySelector('.hc-header__panel-scroll').getBoundingClientRect();
-      return { text: e.textContent.trim(), visible: r.top >= c.top + 5 && r.bottom <= c.bottom - 5 };
+      return { href: e.href, text: e.textContent.trim(), visible: r.top >= c.top + 5 && r.bottom <= c.bottom - 5 };
     });
-    if (!result.visible) focusFailures.push(result);
+    if (!result.visible || result.href !== href) focusFailures.push({href, ...result});
   }
   assert.deepEqual(focusFailures, [], 'Menu focus remains inside its local scrollport');
   await page.keyboard.press('Escape');

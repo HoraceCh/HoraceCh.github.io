@@ -122,13 +122,14 @@ test('only paired locale pages install early snapshot staging, without client ro
     const html = await read(distPath(route));
     assert.match(html, /addEventListener\('pageswap'/);
     assert.match(html, /addEventListener\('pagereveal'/);
+    assert.match(html, /if \(event\.viewTransition && otherLocale[^\n]+skipLocaleSnapshot\(event\.viewTransition\)/);
+    assert.match(html, /transition\.skipTransition\(\)/);
     assert.doesNotMatch(html, /document\.startViewTransition\s*\(|<astro-island\b/);
   }
   const home = await read(distPath('/'));
   assert.doesNotMatch(home, /addEventListener\('pageswap'/);
   for (const path of ['/about/', '/zh/about/']) {
     const html = await read(distPath(path));
-    assert.match(html, /if \(aboutPair\) \{[^}]*transition\?\.ready\.catch\(\(\) => \{\}\);\s*transition\?\.skipTransition\(\)/);
     for (const face of ['sourceserif4', 'caveat', 'outfit-400', 'outfit-500']) {
       assert.ok(html.includes('rel="preload" href="/fonts/about/' + face + '.woff2" as="font"'), face);
     }

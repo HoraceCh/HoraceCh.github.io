@@ -1,11 +1,3 @@
-@media (prefers-reduced-motion: no-preference) {
-  .locale-crossfade .site-shell { view-transition-name: none; }
-  .locale-crossfade::view-transition-group(root) { mask-image: none; }
-  .locale-crossfade::view-transition-old(root) { display: block; }
-  .locale-crossfade::view-transition-new(root) { animation: locale-copy-enter 120ms ease-out both; }
-  @keyframes locale-copy-enter { from { opacity: 0; } to { opacity: 1; } }
-}
-
 /* Keep the shared About/Resume control pinned; reserve its original row in flow. */
 @media screen {
   body[data-pilot-locale] #main-content {

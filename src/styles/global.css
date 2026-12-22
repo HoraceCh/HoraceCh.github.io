@@ -17,6 +17,7 @@
   --note-code-inline-bg: #fafafa;
   --note-code-line: #e5e5e5;
   --note-code-text: #171717;
+  --note-code-control: #606060;
   --note-table-head-bg: var(--bg);
   --note-unresolved: var(--muted);
   --notes-paper: #ffffff;
@@ -55,6 +56,7 @@
   --note-code-inline-bg: #252b31;
   --note-code-line: #31383f;
   --note-code-text: var(--text);
+  --note-code-control: var(--muted);
   --note-table-head-bg: var(--bg);
   --note-unresolved: var(--muted);
   --notes-paper: #1d2227;
@@ -2693,7 +2695,7 @@ li {
 .note-prose .note-code-block__language {
   min-width: 0;
   overflow: hidden;
-  color: var(--muted);
+  color: var(--note-code-control);
   font-family: var(--note-font-mono);
   font-size: 0.68rem;
   font-weight: 600;
@@ -2711,7 +2713,7 @@ li {
   border-radius: 4px;
   padding: 0.28rem 0.48rem;
   background: transparent;
-  color: var(--muted);
+  color: var(--note-code-control);
   cursor: pointer;
   font-family: var(--note-font-mono);
   font-size: 0.68rem;

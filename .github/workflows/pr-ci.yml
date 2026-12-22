@@ -43,3 +43,42 @@ jobs:
 
       - name: Run automated tests
         run: node --test "tests/**/*.test.mjs" "tests/**/*.test.ts"
+
+      - name: Install isolated browser verifier
+        run: |
+          npm ci --ignore-scripts --prefix tests/ui/harness
+          node tests/ui/harness/node_modules/playwright-core/cli.js install chromium
+
+      - name: Run browser acceptance against the built site
+        env:
+          PLAYWRIGHT_MODULE: ${{ github.workspace }}/tests/ui/harness/node_modules/playwright-core
+          SEARCH_HEADLESS: '1'
+          BROWSER_HEADLESS: '1'
+        run: |
+          python -m http.server 4321 --bind 127.0.0.1 --directory dist > "$RUNNER_TEMP/site-browser.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..20}; do curl -fsS -o /dev/null http://127.0.0.1:4321/ && break; sleep 1; done
+          node tests/ui/harness/run.mjs required
+
+      - name: Run extended diagnostics in the full Chromium browser
+        id: extended_browser
+        continue-on-error: true
+        timeout-minutes: 20
+        env:
+          PLAYWRIGHT_MODULE: ${{ github.workspace }}/tests/ui/harness/node_modules/playwright-core
+          SEARCH_HEADLESS: '1'
+          BROWSER_HEADLESS: '1'
+        run: |
+          export CHROME_PATH="$(node -p 'require(process.env.PLAYWRIGHT_MODULE).chromium.executablePath()')"
+          python -m http.server 4321 --bind 127.0.0.1 --directory dist > "$RUNNER_TEMP/site-extended.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..20}; do curl -fsS -o /dev/null http://127.0.0.1:4321/ && break; sleep 1; done
+          node tests/ui/harness/run.mjs extended
+
+      - name: Report historical browser diagnostics separately
+        if: ${{ always() && steps.extended_browser.outcome == 'failure' }}
+        run: |
+          echo "::warning::Historical browser diagnostics failed. Inspect the extended group before changing any baseline."
+          echo "Extended browser diagnostics failed; see individual suites above. Required browser checks are reported separately." >> "$GITHUB_STEP_SUMMARY"

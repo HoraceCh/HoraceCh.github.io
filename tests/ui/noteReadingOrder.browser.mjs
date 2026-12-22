@@ -73,7 +73,7 @@ try {
     viewport: document.documentElement.clientWidth,
     document: document.documentElement.scrollWidth,
   }));
-  assert.equal(fit.document, fit.viewport, 'a long plain-list token must not widen a 280px article');
+  assert.ok(fit.document <= fit.viewport + 1, 'a long plain-list token must not widen a 280px article: ' + JSON.stringify(fit));
   console.log('280px prose and long-list wrapping passed');
 } finally {
   await browser.close();

@@ -3,11 +3,13 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+// Cold recovery and genuine BFCache admission are distinct, observable journeys.
+const coldHistory = process.env.WEBSITE_HISTORY_MODE === 'cold';
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH,
   headless: true,
   // Playwright normally disables the cache whose restoration we need to test.
-  ignoreDefaultArgs: ['--disable-back-forward-cache'],
+  ignoreDefaultArgs: coldHistory ? [] : ['--disable-back-forward-cache'],
 });
 const origin = process.env.PLOTTER_ORIGIN || 'http://127.0.0.1:4321';
 const settle = page => page.evaluate(async () => {
@@ -83,7 +85,7 @@ async function testTheme() {
   const history = await cdp.send('Page.getNavigationHistory');
   await cdp.send('Page.navigateToHistoryEntry', { entryId: history.entries[history.currentIndex - 1].id });
   await home.waitForURL(origin + '/', { waitUntil: 'commit' });
-  await home.waitForFunction(() => window.restored === true);
+  await home.waitForFunction(expected => window.restored === expected, !coldHistory);
   await verifyTheme('dark');
   const about = await context.newPage();
   await about.goto(origin + '/about/');
@@ -119,7 +121,7 @@ try {
     }
     await page.close();
   }
-  console.log('Plotter resize, reading position, BFCache, tab theme and modal regressions passed.');
+  console.log('Plotter resize, reading position, tab theme and modal regressions passed:',coldHistory?'cold history':'native BFCache');
 } finally {
   await browser.close();
 }

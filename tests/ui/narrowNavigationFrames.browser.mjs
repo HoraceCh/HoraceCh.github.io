@@ -28,8 +28,10 @@ try {
     const name = width + '×' + height + ' ' + (touch?'touch':'classic scrollbar') + ' ' + scheme;
     try {
       await page.addInitScript(selectors => {
+        if (window !== window.top) return;
         const state = () => {
           const header = document.querySelector('.hc-header'), bar = document.querySelector('.hc-header__bar');
+          if (!header || !bar || !selectors.every(s => document.querySelector(s))) return null;
           const style = getComputedStyle(bar);
           return {
             at:performance.now(), geometry:selectors.map(s => {
@@ -43,7 +45,8 @@ try {
         const now = window.__navigationFrames = {ready:null, revealed:null, frames:[], attempted:false};
         let animationFrame;
         const sample = () => {
-          now.frames.push(state());
+          const frame = state();
+          if (frame) { now.revealed ??= frame; now.frames.push(frame); }
           if (now.frames.length < 12) animationFrame=requestAnimationFrame(sample);
         };
         document.addEventListener('DOMContentLoaded', () => {

@@ -9,12 +9,14 @@ interface OutlineItem {
 }
 
 interface Props {
+  noteLanguage: string;
   outline: OutlineItem[];
-  backlinks?: NoteBacklink[];
+  backlinks?: (NoteBacklink & { sourceLanguage?: string })[];
   status: string;
 }
 
 type BacklinkGroup = {
+  sourceLanguage?: string;
   sourceSlug: string;
   sourceTitle: string;
   href: string;
@@ -22,7 +24,7 @@ type BacklinkGroup = {
   snippets: string[];
 };
 
-const { outline, backlinks = [], status } = Astro.props;
+const { noteLanguage, outline, backlinks = [], status } = Astro.props;
 
 const cleanSnippet = (context?: string) => {
   if (!context) {
@@ -46,6 +48,7 @@ const backlinkGroups = [...backlinks.reduce((groups, backlink) => {
     groups.get(backlink.sourceSlug) ??
     ({
       sourceSlug: backlink.sourceSlug,
+      sourceLanguage: backlink.sourceLanguage,
       sourceTitle: backlink.sourceTitle,
       href: `/notes/${backlink.sourceSlug}/`,
       linkCount: 0,
@@ -66,7 +69,7 @@ const backlinkGroups = [...backlinks.reduce((groups, backlink) => {
 const backlinkCount = backlinks.length;
 ---
 
-<aside class="note-sidepane" aria-label="Note navigation" data-pagefind-ignore>
+<aside class="note-sidepane" lang="en" aria-label="Note navigation" data-pagefind-ignore>
   <div class="note-sidepane-inner">
     <slot name="order" />
     <details class="note-sidepane-section note-sidepane-properties">
@@ -81,7 +84,7 @@ const backlinkCount = backlinks.length;
 
     <details class="note-sidepane-section note-outline-section" open>
       <summary>Outline</summary>
-      <NoteOutline outline={outline} />
+      <NoteOutline noteLanguage={noteLanguage} outline={outline} />
     </details>
 
     <details class="note-sidepane-section note-backlinks-section">
@@ -98,7 +101,7 @@ const backlinkCount = backlinks.length;
               {backlinkGroups.map((group) => (
                 <li class="note-backlink-source">
                   <a class="note-backlink-title" href={group.href}>
-                    <span>{group.sourceTitle}</span>
+                    <span lang={group.sourceLanguage}>{group.sourceTitle}</span>
                     {group.linkCount > 1 ? (
                       <span class="note-backlink-source-count" aria-label={`${group.linkCount} references from this note`}>
                         {group.linkCount}
@@ -108,7 +111,7 @@ const backlinkCount = backlinks.length;
                   {group.snippets.length > 0 ? (
                     <ul class="note-backlink-contexts" aria-label={`Context snippets from ${group.sourceTitle}`}>
                       {group.snippets.map((snippet) => (
-                        <li>{snippet}</li>
+                        <li lang={group.sourceLanguage}>{snippet}</li>
                       ))}
                     </ul>
                   ) : null}

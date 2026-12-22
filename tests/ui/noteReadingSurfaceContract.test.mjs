@@ -14,8 +14,8 @@ test('HC-27 keeps mobile outline native, meaningful, and before prose', async ()
     outlineGate >= 0 && essentialMetadata >= 0 && essentialMetadata < mobileDetails && mobileDetails > outlineGate && mobileDetails < readingLayout,
   );
   assert.match(route.slice(mobileDetails, readingLayout), /<details[^>]*data-mobile-note-outline/);
-  assert.match(route.slice(mobileDetails, readingLayout), /<summary>On this page<\/summary>/);
-  assert.match(route.slice(mobileDetails, readingLayout), /<NoteOutline outline=\{outlineItems\} \/>/);
+  assert.match(route.slice(mobileDetails, readingLayout), /<summary lang="en">On this page<\/summary>/);
+  assert.match(route.slice(mobileDetails, readingLayout), /<NoteOutline noteLanguage=\{note.data.language\} outline=\{outlineItems\} \/>/);
 });
 
 test('HC-27 orders sidepane Properties, Outline, and Backlinks without a duplicate mobile sidepane outline', async () => {

@@ -4,7 +4,9 @@ import { createRequire } from 'node:module';
 const require=createRequire(import.meta.url);
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const origin=process.env.PLOTTER_ORIGIN || 'http://127.0.0.1:4321';
-const browser=await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true,ignoreDefaultArgs:['--disable-back-forward-cache']});
+// Cold recovery and genuine BFCache admission are distinct, observable journeys.
+const coldHistory = process.env.WEBSITE_HISTORY_MODE === 'cold';
+const browser=await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true,ignoreDefaultArgs:coldHistory ? [] : ['--disable-back-forward-cache']});
 const reading = page => page.locator('[data-header]').evaluate(e=>parseFloat(e.style.getPropertyValue('--reading-progress')));
 const showProgress = (page,value) => page.waitForFunction(expected=>Math.abs(parseFloat(document.querySelector('[data-header]').style.getPropertyValue('--reading-progress'))-expected)<2, value);
 const scroll = (page,fraction) => page.evaluate(f=>{const el=document.scrollingElement;window.scrollTo({top:Math.round((el.scrollHeight-el.clientHeight)*f),behavior:'instant'});},fraction);
@@ -37,7 +39,7 @@ try{
     await page.waitForURL(origin+'/');
     assert.equal(await page.locator('.hc-header').evaluate(e=>e.style.getPropertyValue('--reading-progress')),'');
     await page.goBack({waitUntil:'commit'});
-    if(!mobile && !forced) await page.waitForFunction(()=>window.__readingRestored===true);
+    if(!mobile && !forced) await page.waitForFunction(expected => window.__readingRestored === expected, !coldHistory);
     await showProgress(page,20);
     assert.ok((await reading(page))>18);
     console.log(width,height,forced?'forced-colors':scheme,'top, middle, bottom, reverse, navigation and restoration');

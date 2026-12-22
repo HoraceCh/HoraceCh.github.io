@@ -234,6 +234,8 @@ const directions = [
     .research-intro p { justify-self: start; max-inline-size: 45ch; }
     .research-rail { padding-block-end: .5rem; }
   }
+  /* The fixed intrinsic width of the hold control must not size its grid track. */
+  .research-rail, .research-index { grid-template-columns: minmax(0, 1fr); }
   @media (forced-colors: active) {
     .research-index button, .research-spread, .research-rail { border-color: CanvasText; }
     .research-index button[aria-pressed="true"] { text-decoration-color: CanvasText; }

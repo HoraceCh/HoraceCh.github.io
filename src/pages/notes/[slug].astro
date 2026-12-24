@@ -4,6 +4,8 @@ import '../../styles/math.css';
 import { render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import '../../styles/note-reading.css';
+import '../../styles/note-diagrams.css';
+import NoteDiagramBody from '../../components/notes/NoteDiagramBody.astro';
 import NoteReadingOrder from '../../components/notes/NoteReadingOrder.astro';
 import { buildReadingOrders, type ReadingOrder } from '../../utils/noteReadingOrder';
 import SupportComparison from '../../components/notes/SupportComparison.astro';
@@ -152,7 +154,7 @@ const relatedLinks = relatedNotes.map((item) => ({
     <div class="note-reading-layout">
       <div class="note-reading-body">
         <div class="note-prose" data-note-prose>
-          <Content />
+          <NoteDiagramBody slug={note.slug} body={note.source.body} language={note.data.language}><Content /></NoteDiagramBody>
           {note.slug === 'free-body-diagrams' && <SupportComparison />}
         </div>
         <NoteReadingOrder order={readingOrder} placement="footer" />
@@ -177,6 +179,20 @@ const relatedLinks = relatedNotes.map((item) => ({
     import { installNoteFragmentHighlight } from '../../scripts/noteFragmentHighlight';
 
     installNoteFragmentHighlight();
+
+    if (document.querySelector('[data-note-diagram]')) {
+      // Existing Notes script; no diagram engine or viewer on ordinary pages.
+      const sync=()=>{const dark=document.documentElement.classList.contains('dark');
+        document.querySelectorAll('[data-note-dark]').forEach(el=>el.setAttribute('media',dark?'all':'not all'));
+        document.querySelectorAll('[data-diagram-open="mermaid"]').forEach(el=>{if(el instanceof HTMLAnchorElement)el.href=dark?el.dataset.darkHref:el.dataset.darkHref.replace('-dark.png','-light.png')});
+      };sync();new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+      document.querySelectorAll('button[data-diagram-open]').forEach(el=>el.removeAttribute('hidden'));
+      document.addEventListener('click',async e=>{
+        const action=e.target instanceof Element?e.target.closest('[data-diagram-open]'):null;
+        if(!(action instanceof HTMLElement)||e.button!==0||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
+        e.preventDefault();try{const {openDiagram}=await import('../../scripts/diagramReader');await openDiagram(action)}catch{if(action instanceof HTMLAnchorElement)location.assign(action.href)}
+      });
+    }
 
     const genericCodeLanguages = new Set(['plaintext', 'text', 'txt', 'plain', 'none']);
     const copyFeedbackDelay = 1600;

@@ -1,0 +1,7 @@
+---
+import { decorateNote, diagramInputs } from '../../diagrams/reader.mjs';
+const { slug, body, language } = Astro.props;
+const markup = await Astro.slots.render('default');
+const html = await decorateNote(markup, slug, diagramInputs(body), language);
+---
+<Fragment set:html={html} />

@@ -37,7 +37,7 @@ export async function decorateNote(html,slug,inputs,language='en') {
     if(kind==='mermaid'){
       const m=await prepareMermaid(source);valid=m.ok;
       if(valid){const url='/notes/figures/'+m.key;
-        first=m.first??'';last=m.last??'';vis='<picture><source data-note-dark media="(prefers-color-scheme: dark)" srcset="'+url+'-dark.png"><img data-diagram-image src="'+url+'-light.png" width="'+m.width+'" height="'+m.height+'" loading="lazy" decoding="async" alt="'+safe(head+' · '+m.nodes.slice(0,3).join(' / '))+'"></picture>';
+        first=m.first??'';last=m.last??'';vis='<picture><source data-note-dark media="not all" srcset="'+url+'-dark.png"><img data-diagram-image src="'+url+'-light.png" width="'+m.width+'" height="'+m.height+'" loading="lazy" decoding="async" alt="'+safe(head+' · '+m.nodes.slice(0,3).join(' / '))+'"></picture>';
         descs=m.relations.length?m.relations:m.nodes;count=t(m.nodes.length+' nodes · '+m.relations.length+' connections',m.nodes.length+' 个节点 · '+m.relations.length+' 条连线');
         action='<a class="dr-open" data-diagram-open="mermaid" data-dark-href="'+url+'-dark.png" href="'+url+'-light.png">'+actionName+expand+'</a>';
       }

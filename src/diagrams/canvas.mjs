@@ -8,9 +8,34 @@ function plain(v, max) {
   return v;
 }
 const esc = s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function parseCanvas(src) {
+  let doc;
+  try {
+    doc = JSON.parse(src);
+  } catch {
+    throw new Error('Canvas not published: invalid JSON.');
+  }
+  // JSON syntax is already valid. Scan whole strings so braces and colons in
+  // labels have no effect. JSON.parse alone would discard shadowed members
+  // while the public Source view would still contain their original bytes.
+  const objects = [];
+  for (const [token, key] of src.matchAll(/("(?:[^"\\]|\\.)*")\s*:?|[{}]/g)) {
+    if (token === '{') objects.push(new Set());
+    else if (token === '}') objects.pop();
+    else if (token.endsWith(':')) {
+      const name = JSON.parse(key);
+      const names = objects.at(-1);
+      requireValue(!names.has(name));
+      names.add(name);
+    }
+  }
+  return doc;
+}
+
 export function admitCanvas(src) {
   requireValue(typeof src==='string' && src.length<=64000);
-  const doc=JSON.parse(src);requireValue(keys(doc,['nodes','edges']) && Array.isArray(doc.nodes) && Array.isArray(doc.edges) && doc.nodes.length>0 && doc.nodes.length<=64 && doc.edges.length<=128);
+  const doc = parseCanvas(src);
+  requireValue(keys(doc,['nodes','edges']) && Array.isArray(doc.nodes) && Array.isArray(doc.edges) && doc.nodes.length>0 && doc.nodes.length<=64 && doc.edges.length<=128);
   const seen=new Set();
   const nodes=doc.nodes.map(n=>{
     requireValue((n?.type==='text'||n?.type==='group')&&keys(n,['id','type','x','y','width','height',n.type==='text'?'text':'label','color']));

@@ -60,3 +60,23 @@ test('canvas authored edge preset and hex colors reach the line and both arrowhe
  }
  const plain=canvasFigure(admitCanvas(JSON.stringify(doc)),'test');assert(!plain.svg.includes('dr-c-halo'));assert(plain.svg.includes('marker-end="url(#dr-a-test)"'));
 });
+
+test('Canvas rejects shadowed members before retaining Source and redacts diagnostics', async () => {
+  const valid = JSON.stringify(doc);
+  const forbidden = '"nodes":[{"type":"file","file":"SYNTHETIC_MARKER.md"}]';
+  for (const source of [
+    '{' + forbidden + ',' + valid.slice(1),
+    valid.slice(0, -1) + ',' + forbidden + '}',
+    valid.replace('"nodes"', '"n\\u006fdes" : [], "nodes"'),
+    valid.replace('"text":"Ideal body"', '"text":"SYNTHETIC_MARKER","te\\u0078t":"Ideal body"'),
+    valid.replace('"fromNode"', '"fromNode":"other","fromNode"'),
+    'SYNTHETIC_MARKER invalid JSON',
+  ]) {
+    const inputs = diagramInputs('~~~jsoncanvas\n' + source + '\n~~~');
+    await assert.rejects(decorateNote('<pre><code>' + source + '</code></pre>', 'fixture', inputs),
+      error => /^Canvas not published:/.test(error.message) && !error.message.includes('SYNTHETIC'));
+  }
+  const quoted = structuredClone(doc);
+  quoted.nodes[1].text = 'Diagram { "text": "value" } with a backslash \\';
+  assert.equal(admitCanvas(JSON.stringify(quoted)).nodes[1].text, quoted.nodes[1].text);
+});

@@ -19,6 +19,7 @@ export async function openProjectImage(button: HTMLElement, image: HTMLImageElem
     returnFocus: false, trapFocus: true, loop: false, imageClickAction: 'zoom',
     secondaryZoomLevel: zoom => Math.max(1, zoom.fit * 2),
     ...(controls ? {trapFocus:false,escKey:false,arrowKeys:false,closeOnVerticalDrag:false,pinchToClose:false,
+      getViewportSizeFn: () => ({ x: controls.mount.clientWidth, y: controls.mount.clientHeight }),
       zoom:false,counter:false,arrowPrev:false,arrowNext:false,close:false,maxZoomLevel:2,
       clickToCloseNonZoomable:false,secondaryZoomLevel:1} : {})
 
@@ -27,9 +28,35 @@ export async function openProjectImage(button: HTMLElement, image: HTMLImageElem
     controls.close.onclick=()=>viewer.close();
     controls.fit.onclick=()=>{if(viewer.currSlide)viewer.zoomTo(viewer.currSlide.zoomLevels.fit)};
     controls.one.onclick=()=>viewer.zoomTo(1);
-    dialog.addEventListener('keydown',event=>{const slide=viewer.currSlide;if(!slide||event.altKey||event.metaKey||event.ctrlKey)return;
-      const by:Record<string,[number,number]>={ArrowLeft:[45,0],ArrowRight:[-45,0],ArrowUp:[0,45],ArrowDown:[0,-45]};
-      const d=by[event.key];if(d){event.preventDefault();slide.panTo(slide.pan.x+d[0],slide.pan.y+d[1])}});
+    // PhotoSwipe handles arrow panning itself. Its gestures use page coordinates,
+    // so account for the toolbar as well as the document scroll offset.
+    const syncOrigin = () => {
+      const rect = controls.mount.getBoundingClientRect();
+      viewer.offset.x = window.scrollX + rect.left;
+      viewer.offset.y = window.scrollY + rect.top;
+    };
+    // PhotoSwipe's wheel handler uses client coordinates directly, unlike
+    // pointer gestures. Keep its zoom rate but pivot inside the mount.
+    viewer.on('wheel', event => {
+      const wheel = event.originalEvent;
+      const slide = viewer.currSlide;
+      if (!wheel.ctrlKey || !slide?.isZoomable()) return;
+      event.preventDefault();
+      const rect = controls.mount.getBoundingClientRect();
+      const rate = wheel.deltaMode === 1 ? 0.05 : wheel.deltaMode ? 1 : 0.002;
+      slide.zoomTo(slide.currZoomLevel * 2 ** (-wheel.deltaY * rate), {
+        x: wheel.clientX - rect.left,
+        y: wheel.clientY - rect.top,
+      });
+    });
+    viewer.on('initialLayout', syncOrigin);
+    viewer.on('updateScrollOffset', syncOrigin);
+    const observer = new ResizeObserver(() => {
+      viewer.updateSize();
+      syncOrigin();
+    });
+    viewer.on('afterInit', () => observer.observe(controls.mount));
+    viewer.on('destroy', () => observer.disconnect());
   }
   const dismiss = () => {
     document.documentElement.classList.remove('project-viewing');

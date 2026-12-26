@@ -1,3 +1,4 @@
+import { stripObsidianComments } from './obsidian-comments.mjs';
 import { markdownToMdast } from 'satteri';
 
 const maxLength = 240;
@@ -10,7 +11,7 @@ const cjk = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hang
 export function makeNoteSummary(source, { firstBlock = false, resolveWikiLabel, formatMath }) {
   // Preserve the sync pipeline's existing policy: Obsidian comments never flow
   // into public metadata, even if they contain otherwise valid Markdown.
-  const markdown = String(source ?? '').replace(/%%[\s\S]*?%%/g, ' ');
+  const markdown = stripObsidianComments(String(source ?? ''), ' ');
   const tree = markdownToMdast(markdown, {
     features: { frontmatter: false, math: { singleDollarTextMath: true } },
   });

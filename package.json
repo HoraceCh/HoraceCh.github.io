@@ -38,11 +38,15 @@
     "astro": "7.5.1",
     "cross-env": "10.1.0",
     "esbuild": "0.28.2",
+    "mermaid": "11.17.2",
     "pagefind": "1.6.0",
+    "playwright-core": "1.66.1",
     "yaml": "2.9.1"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "0.5.0",
+    "d3-selection": "3.0.1",
+    "d3-zoom": "3.0.1",
     "github-slugger": "2.0.0",
     "hast-util-from-html": "2.1.0",
     "img-comparison-slider": "8.0.7",

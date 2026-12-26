@@ -16,7 +16,7 @@ For a second, strict diagnostic run use `node tests/ui/harness/run.mjs extended`
 Both commands exit non-zero on any failure. PR Validation also executes the extended group with full Chromium, not the headless shell, and reports any failures explicitly without blocking the required group. The extended checks are **not** a
 passing PR gate or evidence of device/iOS/Windows IME support.
 
-All 17 suites are required. For the four history-sensitive suites the required run
+All 18 suites are required. For the four history-sensitive suites the required run
 deliberately disables BFCache and asserts an actual cold pageshow. The extended
 run instead requires a genuine restored page (pageshow.persisted === true).
 Neither mode accepts the other's result or synthesizes a browser lifecycle event.
@@ -29,6 +29,7 @@ Neither mode accepts the other's result or synthesizes a browser lifecycle event
 | searchDialog, searchProgressiveEnhancement | Chromium IME with existing results, keyboard, retry, outside click, and real JS-disabled navigation |
 | headerPaint | Six paused native transitions in desktop light and mobile dark; compare rendered header and body pixels against the settled frame |
 | narrowNavigationFrames | 28 native transitions, first-frame invariance, 392 sampled frames and two native no-JS checks |
+| diagramReader | Diagram Fit after rotation, native zoom and arrow pan, focus restoration and static source fallback |
 | pageRails | Four cold history handoffs, 77 layouts; at most one eighth CSS pixel geometry tolerance, current Header silhouette |
 | noteOutlineHistory, noteReadingOrder | Outline and reading return, accessible module focus and article containment |
 | plotterIdentity, plotterPhoneScroll | Navigation geometry and scroll-driven drawing on phones |

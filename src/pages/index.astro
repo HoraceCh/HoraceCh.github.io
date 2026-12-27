@@ -28,8 +28,55 @@ const media = {
     "srcset": "/images/home/ai-retrieval-ui-480.webp 480w, /images/home/ai-retrieval-ui-768.webp 768w, /images/home/ai-retrieval-ui-1200.webp 1200w"
   }
 };
+const siteOrigin = Astro.site?.href ?? 'https://horacech.github.io/';
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${siteOrigin}#website`,
+      url: siteOrigin,
+      name: 'Horace Chan',
+      alternateName: ['HoraceCh', 'HAO CHEN'],
+      description:
+        'Robotics Engineering undergraduate documenting robotics projects, embodied AI learning, and AI-assisted research workflows.',
+      inLanguage: ['en', 'zh-CN'],
+      publisher: { '@id': `${siteOrigin}#person` },
+    },
+    {
+      '@type': 'Person',
+      '@id': `${siteOrigin}#person`,
+      name: 'Horace Chan',
+      alternateName: 'HAO CHEN',
+      url: siteOrigin,
+      sameAs: ['https://github.com/HoraceCh'],
+      affiliation: {
+        '@type': 'CollegeOrUniversity',
+        name: 'China University of Petroleum, Beijing',
+        url: 'https://www.cup.edu.cn/',
+      },
+      knowsAbout: [
+        'Robotics Engineering',
+        'Embodied AI',
+        'Vision-Language-Action Models',
+        'Mechanical Design',
+        'AI-assisted Research Workflows',
+      ],
+    },
+  ],
+};
 ---
 <Layout homeV2 title="Horace Chan" description="Robotics Engineering undergraduate documenting robotics projects, embodied AI learning, and AI-assisted research workflows.">
+  <meta
+    slot="head"
+    name="google-site-verification"
+    content="jN6DXiP8fNWDXrMPJq77DfEo39LFb4Cetcn7yLLjJz8"
+  />
+  <script
+    slot="head"
+    type="application/ld+json"
+    set:html={JSON.stringify(structuredData)}
+  />
   <link slot="head" rel="preload" href="/fonts/plotter/instrument-sans.woff2" as="font" type="font/woff2" crossorigin />
   <PlotterHero />
   <News entries={content.news} />

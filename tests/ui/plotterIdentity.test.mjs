@@ -6,7 +6,7 @@ import test from 'node:test';
 test('all public shells keep the approved Home mark and the same standalone tab icon', () => {
   const read = (page) => readFileSync(join('dist', page), 'utf8');
   const pages = readdirSync('dist', { recursive: true })
-    .filter((file) => file.endsWith('.html') && !file.startsWith('search' + sep + 'pagefind-'));
+    .filter((file) => file.endsWith('.html') && !file.startsWith('search' + sep + 'pagefind-') && file !== 'googlecfd0383b3132bbae.html');
   assert.ok(pages.includes('index.html') && pages.includes(join('notes', 'index.html')));
   const mark = /<a class="hc-header__brand"[^>]*>[\s\S]*?<\/a>/g;
   const icon = /<link rel="icon" type="image\/svg\+xml" sizes="any" href="([^"]+)"/;

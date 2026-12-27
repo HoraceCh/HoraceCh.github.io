@@ -14,6 +14,7 @@ import '../styles/portfolio-type.css';
 
 interface Props {
   notFound?: boolean;
+  noindex?: boolean;
   homeV2?: boolean;
   title?: string;
   description?: string;
@@ -23,6 +24,7 @@ interface Props {
 const siteTitle = 'Horace Chan';
 const {
   notFound = false,
+  noindex = false,
   title = siteTitle,
   description = 'Personal research portfolio and notes system for robotics, embodied AI, VLA models, mechanical design, and AI-assisted workflows.',
   lang = 'en',
@@ -89,13 +91,21 @@ const localeMeta = pilot ? {
     <slot name="head" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
-    {notFound ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonicalUrl} />}
+    {notFound ? (
+      <meta name="robots" content="noindex" />
+    ) : (
+      <>
+        {noindex && <meta name="robots" content="noindex, follow" />}
+        <link rel="canonical" href={canonicalUrl} />
+      </>
+    )}
     {alternates.map(item => <link rel="alternate" {...item} />)}
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" media="(prefers-color-scheme: light)" />
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon-dark.png" media="(prefers-color-scheme: dark)" />
     <link rel="icon" type="image/svg+xml" sizes="any" href={plotterIcon} />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={siteTitle} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     {!notFound && <meta property="og:url" content={canonicalUrl} />}
@@ -104,6 +114,7 @@ const localeMeta = pilot ? {
       <meta property="og:locale:alternate" content={localeMeta.alternate} />
     </>}
     <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={description} />
   </head>
   <body id="page-top" data-pilot-locale={pilot?.locale}>

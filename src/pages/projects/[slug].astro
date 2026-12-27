@@ -35,7 +35,7 @@ const plate = project.data.id === 'robomaster-2026-engineering-robot' ? 'hardwar
   : project.data.id === 'ai-retrieval-tool' ? 'software' : undefined;
 ---
 
-<Layout title={project.data.title} description={project.data.description}>
+<Layout title={project.data.title} description={project.data.description} noindex={project.data.visibility === 'hidden'}>
   <article class="article project-detail" data-pagefind-body data-story={media && plate === 'hardware' ? 'engineering' : media && plate}>
     <p class="back-link" data-pagefind-ignore><a href="/projects/">Back to Projects</a></p>
     <div class="project-intro">

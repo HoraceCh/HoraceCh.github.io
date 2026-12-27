@@ -111,7 +111,7 @@ const relatedLinks = relatedNotes.map((item) => ({
 }));
 ---
 
-<Layout title={note.data.title} description={note.data.publicSummary} lang={note.data.language}>
+<Layout title={note.data.title} description={note.data.publicSummary} lang={note.data.language} noindex={note.data.visibility === 'hidden'}>
   <article class="article note-article" lang={note.data.language} data-pagefind-body>
     <div class="note-header">
       <nav class="note-breadcrumbs" lang="en" aria-label="Note breadcrumb" data-pagefind-ignore>

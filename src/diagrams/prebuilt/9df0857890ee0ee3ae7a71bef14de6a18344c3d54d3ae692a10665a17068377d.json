@@ -1,0 +1,26 @@
+{
+  "ok": true,
+  "width": 2622,
+  "height": 370,
+  "nodes": [
+    "工作区真实大文件",
+    "Git 索引与历史中的 pointer",
+    "本地 LFS 缓存",
+    "Git 远程",
+    "LFS 服务器",
+    "本地 pointer",
+    "另一工作区真实文件"
+  ],
+  "relations": [
+    "工作区真实大文件 → Git 索引与历史中的 pointer (git add / clean)",
+    "工作区真实大文件 → 本地 LFS 缓存 (写入)",
+    "Git 索引与历史中的 pointer → Git 远程 (git push)",
+    "本地 LFS 缓存 → LFS 服务器 (pre-push 上传)",
+    "Git 远程 → 本地 pointer (clone / fetch)",
+    "LFS 服务器 → 另一工作区真实文件 (smudge 或 git lfs pull)"
+  ],
+  "first": "工作区真实大文件",
+  "last": "",
+  "key": "9df0857890ee0ee3ae7a71bef14de6a18344c3d54d3ae692a10665a17068377d",
+  "profile": "plate-3.0-mermaid11.17.2"
+}

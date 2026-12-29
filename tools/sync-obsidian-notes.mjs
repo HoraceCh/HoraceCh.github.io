@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { stripObsidianComments } from './obsidian-comments.mjs';
 import { readdirSync, statSync } from 'node:fs';
 import { access, copyFile, mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -1178,7 +1179,7 @@ async function convertBody({
 }
 
 function removeObsidianComments(body) {
-  return body.replace(/%%[\s\S]*?%%/g, '');
+  return stripObsidianComments(body);
 }
 
 function convertCallouts(body) {

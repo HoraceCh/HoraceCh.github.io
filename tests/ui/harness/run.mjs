@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const dir = fileURLToPath(new URL('../', import.meta.url));
 // Keep every browser script accounted for. Never quietly ignore a new suite.
 const ordinary = [
-  'extremeNarrow', 'headerPaint', 'narrowNavigationFrames', 'pageRails', 'noteOutlineHistory', 'noteReadingOrder', 'plotterIdentity', 'plotterPhoneScroll',
+  'diagramReader', 'extremeNarrow', 'headerPaint', 'narrowNavigationFrames', 'pageRails', 'noteOutlineHistory', 'noteReadingOrder', 'plotterIdentity', 'plotterPhoneScroll',
   'portfolioDiscovery', 'qualityNavigation', 'searchDialog', 'searchProgressiveEnhancement',
   'supportComparison',
 ];

@@ -239,6 +239,17 @@ function slash(value) {
   return value.replace(/\\/g, '/');
 }
 
+// The synthetic FK study is an explicit dev-only route, not a publication input.
+const labDevPreview = {
+  name: 'lab-fk-local-preview',
+  hooks: {
+    'astro:config:setup': ({ command, injectRoute }) => {
+      if (command !== 'dev' || process.env.LAB_FK_PREVIEW !== '1') return;
+      injectRoute({ pattern: '/__lab-preview/fk', entrypoint: new URL('./src/lab-preview/fk/page.astro', import.meta.url) });
+    },
+  },
+};
+
 // Astro bundles raw collection bodies before the route renderer runs. Reject
 // unsafe Canvas input before that intermediate can be written into the output.
 const canvasPreflight = {
@@ -266,7 +277,7 @@ export default defineConfig({
   },
   publicDir: './astro-public',
   cacheDir: '.astro/cache',
-  integrations: [canvasPreflight, generatedNoteImageGeometry()],
+  integrations: [canvasPreflight, generatedNoteImageGeometry(), labDevPreview],
   vite: {
     cacheDir: '.astro/vite',
     plugins: [generatedNoteAssetFallback()],

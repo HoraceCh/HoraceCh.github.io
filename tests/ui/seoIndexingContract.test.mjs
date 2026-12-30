@@ -72,6 +72,8 @@ test('sitemap.xml lists canonical public routes, bilingual alternates, and exclu
     '/notes/status/',
     '/projects/robotics-control-project-placeholder/',
     '/googlecfd0383b3132bbae.html',
+    '/notes/figures/',
+    '/licenses/notes-diagram-reader.txt',
   ]) {
     assert.ok(
       !locs.some((loc) => loc.includes(forbidden)),
@@ -152,4 +154,43 @@ test('utility and legacy-moved routes emit noindex, follow while 404 retains str
     select(notFoundAst, (node) => node.tagName === 'link' && node.properties.rel?.includes('canonical')).length,
     0,
   );
+});
+
+test('diagram notes, fallback diagram notes, and plain notes preserve canonical SEO metadata and sitemap eligibility', async () => {
+  const xml = await readFile('dist/sitemap.xml', 'utf8');
+  const locs = new Set([...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]));
+
+  const cases = [
+    { slug: 'statics', hasDiagram: true, hasImage: true },
+    { slug: 'c-program-structure', hasDiagram: true, hasImage: true },
+    { slug: '000', hasDiagram: true, hasImage: false },
+    { slug: 'circular-linked-list', hasDiagram: true, hasImage: false },
+    { slug: 'c-pointers', hasDiagram: false, hasImage: false },
+    { slug: 'ai-assisted-literature-workflow', hasDiagram: false, hasImage: false },
+  ];
+
+  for (const { slug, hasDiagram, hasImage } of cases) {
+    const expectedUrl = `${ORIGIN}/notes/${slug}/`;
+    assert.ok(locs.has(expectedUrl), `expected sitemap URL for ${slug}`);
+
+    const html = await readFile(`dist/notes/${slug}/index.html`, 'utf8');
+    const ast = fromHtml(html);
+
+    assert.equal(select(ast, (node) => node.tagName === 'title').length, 1, slug);
+    assert.equal(select(ast, (node) => node.tagName === 'meta' && node.properties.name === 'description').length, 1, slug);
+    const canonicals = select(ast, (node) => node.tagName === 'link' && node.properties.rel?.includes('canonical'));
+    assert.deepEqual(canonicals.map((node) => node.properties.href), [expectedUrl], slug);
+    const ogUrls = select(ast, (node) => node.tagName === 'meta' && node.properties.property === 'og:url');
+    assert.deepEqual(ogUrls.map((node) => node.properties.content), [expectedUrl], slug);
+    const ogSiteNames = select(ast, (node) => node.tagName === 'meta' && node.properties.property === 'og:site_name');
+    assert.deepEqual(ogSiteNames.map((node) => node.properties.content), ['Horace Chan'], slug);
+    const twitterTitles = select(ast, (node) => node.tagName === 'meta' && node.properties.name === 'twitter:title');
+    assert.equal(twitterTitles.length, 1, slug);
+    assert.equal(select(ast, (node) => node.tagName === 'meta' && node.properties.name === 'robots').length, 0, slug);
+
+    const diagrams = select(ast, (node) => Object.hasOwn(node.properties ?? {}, 'dataNoteDiagram'));
+    const images = select(ast, (node) => Object.hasOwn(node.properties ?? {}, 'dataDiagramImage'));
+    assert.equal(diagrams.length > 0, hasDiagram, `${slug} diagram presence`);
+    assert.equal(images.length > 0, hasImage, `${slug} rendered diagram image presence`);
+  }
 });

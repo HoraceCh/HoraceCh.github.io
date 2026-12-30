@@ -1,0 +1,31 @@
+{
+  "ok": true,
+  "width": 1828,
+  "height": 1074,
+  "nodes": [
+    "Codex 更新",
+    "从 WindowsApps 刷新 bundled 资源",
+    "加密属性导致 copyfile 失败",
+    "marketplace 未完成 reconcile",
+    "Chrome / Computer Use 缓存停留在旧版本",
+    "设置页 unavailable 或 marketplace 缺失",
+    "镜像放在 LocalAppData",
+    "sandbox 无法遍历 AppData，Node REPL 报 EPERM",
+    "codex.exe 缓存缺失",
+    "Chrome / Browser 得到 codexCliPath=null"
+  ],
+  "relations": [
+    "Codex 更新 → 从 WindowsApps 刷新 bundled 资源",
+    "从 WindowsApps 刷新 bundled 资源 → 加密属性导致 copyfile 失败",
+    "加密属性导致 copyfile 失败 → marketplace 未完成 reconcile",
+    "加密属性导致 copyfile 失败 → Chrome / Computer Use 缓存停留在旧版本",
+    "marketplace 未完成 reconcile → 设置页 unavailable 或 marketplace 缺失",
+    "Chrome / Computer Use 缓存停留在旧版本 → 设置页 unavailable 或 marketplace 缺失",
+    "镜像放在 LocalAppData → sandbox 无法遍历 AppData，Node REPL 报 EPERM",
+    "codex.exe 缓存缺失 → Chrome / Browser 得到 codexCliPath=null"
+  ],
+  "first": "",
+  "last": "",
+  "key": "a999cee6f4fdd01db23ecd3326e4c9d2f2239508283712d2f697167f5094adbd",
+  "profile": "plate-3.0-mermaid11.17.2"
+}

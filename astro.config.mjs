@@ -1,9 +1,11 @@
 import { satteri } from '@astrojs/markdown-satteri';
 import { taskLabels } from './tools/satteri-task-labels.mjs';
 import { mathMdast, mathHast } from './tools/satteri-katex.mjs';
-import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { globSync, existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { diagramInputs } from './src/diagrams/reader.mjs';
+import { admitCanvas } from './src/diagrams/canvas.mjs';
 import { defineConfig } from 'astro/config';
 import { addNoteImageGeometryToHtml, readNoteImageMetadata } from './tools/note-image-metadata.mjs';
 
@@ -237,6 +239,23 @@ function slash(value) {
   return value.replace(/\\/g, '/');
 }
 
+// Astro bundles raw collection bodies before the route renderer runs. Reject
+// unsafe Canvas input before that intermediate can be written into the output.
+const canvasPreflight = {
+  name: 'notes-canvas-preflight',
+  hooks: {
+    'astro:build:start': () => {
+      for (const file of globSync('src/content/notes/**/*.{md,mdx}', { cwd: rootDir })) {
+        const markdown = readFileSync(path.join(rootDir, file), 'utf8');
+        if (!markdown.includes('jsoncanvas')) continue;
+        for (const block of diagramInputs(markdown)) {
+          if (block.kind === 'canvas') admitCanvas(block.source);
+        }
+      }
+    },
+  },
+};
+
 export default defineConfig({
   markdown: { processor: satteri({ features: { math: { singleDollarTextMath: true } }, mdastPlugins: [mathMdast], hastPlugins: [mathHast, taskLabels] }) },
   site: 'https://horacech.github.io',
@@ -247,7 +266,7 @@ export default defineConfig({
   },
   publicDir: './astro-public',
   cacheDir: '.astro/cache',
-  integrations: [generatedNoteImageGeometry()],
+  integrations: [canvasPreflight, generatedNoteImageGeometry()],
   vite: {
     cacheDir: '.astro/vite',
     plugins: [generatedNoteAssetFallback()],

@@ -22,7 +22,7 @@ These paths locate existing responsibilities; they grant no extra file or public
 | Visual principles, defaults, exceptions and candidate evidence | [Design Authority v3](design/UI_DESIGN.md), especially sections 1, 11-14 |
 | Project/Note identity, publication and Website/Admin consumer boundary | [Content Publication Contract](CONTENT_PUBLICATION_CONTRACT.md) |
 | Safe discovery, excluded runtime/private paths and evidence packets | [Codex Scan Boundary](CODEX_SCAN_BOUNDARY.md) and its [allowlist](../config/codex-workflow.json) |
-| Optional specialists and local checks | [Agent Workflow](AGENT_WORKFLOW.md) |
+| Three-tier iteration trial, optional specialists and local checks | [Agent Workflow](AGENT_WORKFLOW.md) |
 | Explicit model routing and Registry | [Agent Routing](CODEX_AGENT_ROUTING.md), [Website adapter](CODEX_MODEL_USAGE.md), [portable semantics](MODEL_ROUTING_PORTABILITY.md); existing workflow and derived Registry configuration |
 | Actual release | Protected `main`, [PR validation](../.github/workflows/pr-ci.yml), [deployment workflow](../.github/workflows/deploy.yml) and explicit owner authorization |
 | Material maintenance events | [Maintenance logging policy](../.agents/rules/maintenance-logging.md) |

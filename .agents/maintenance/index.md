@@ -9,6 +9,7 @@ This is a deterministic discovery view generated from canonical event files. It 
 
 | Event ID | Occurred | Kind | Category | Status | Risk | Summary |
 | --- | --- | --- | --- | --- | --- | --- |
+| [WEB-20261227-0002](events/WEB-20261227-0002.md) | 2026-12-27T11:46:34.968Z | governance | agent-governance | in-progress | high | Introduce reversible three-tier Website iteration trial |
 | [WEB-20261227-0001](events/WEB-20261227-0001.md) | 2026-12-27T03:39:21.778Z | change | site-structure | completed | low | Added static crawl-discovery endpoints (`/robots.txt` and `/sitemap.xml`), Google Search Console ownership verification assets (both the homepage meta tag and root HTML verification file), `noindex, follow` directives for utility/legacy-stub/hidden routes, factual `WebSite` and `Person` JSON-LD structured data on the homepage, missing Open Graph and Twitter card metadata in the shared layout, and automated built-output contract tests. |
 | [WEB-20261226-0001](events/WEB-20261226-0001.md) | 2026-12-26T10:03:36.997Z | security | content-publication | completed | medium | Reject ambiguous Canvas input and fit diagram inspection to its visible viewport |
 | [WEB-20261223-0001](events/WEB-20261223-0001.md) | 2026-12-23T08:36:38.614Z | change | notes-pipeline | completed | medium | Add a static-first diagram reader to Notes |

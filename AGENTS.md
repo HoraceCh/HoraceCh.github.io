@@ -6,7 +6,17 @@ Home introduces identity; About gives background; Projects is a scan-friendly in
 
 ## Normal local work
 
+<!-- NONOPERATIVE HISTORICAL POLICY: normal local operating flow, retained verbatim for the trial's review and rollback. Do not interpret this comment as an additional current procedure.
 Authorized outcome + affected source/contract → one root writer → behavior-matched checks → concise evidence → separately authorized external delivery.
+-->
+
+**Three-tier iteration trial** — starts only upon separately authorized actual adoption on protected `main`; owner review seven calendar days after adoption (Beijing time). If adopted on 2026-12-27, review on 2027-01-03. This local draft alone does not change operative policy; the historical text is retained only for review and rollback. Apply the risk and evidence rules in [Agent Workflow](docs/AGENT_WORKFLOW.md#three-tier-iteration-trial) instead of the superseded generic flow above. Classify by the actual diff and its effect (including generated output), not issue label or file count.
+
+- **T1 Fast:** reversible public-only UI/presentation or approved public copy. One root writer, local preview, affected checks and concise evidence. No mandatory specialist procession for local work.
+- **T2 Engineering:** renderer, search, SEO on the existing origin, shared runtime/build or dependency changes. Define the affected invariants, test them and request independent delta review when the risk warrants it.
+- **T3 Controlled:** private data, publication/visibility/identity/generated ownership, cross-repository writes or contracts, credentials/auth/privacy, deployment/production activation, domain or governance changes. Existing strict authorities, scoped permissions and required independent gates remain in force.
+
+Mixed or uncertain work takes the higher applicable tier. The trial does not change release authority, branch protection, PR CI, model routing or any separately approved release gate. One explicit owner grant may cover the named stage's commit/push/PR together if those actions and destination are actually included; it does not authorize a merge/deployment, broader scope or future stages. Local results are not external authorization.
 
 Root may edit necessary adjacent Astro pages/components/scripts, CSS and tests within a Website-local task. Ownership labels indicate expertise, not per-directory permission prompts. Consult relevant sections on demand through [HORACEOS.md](docs/HORACEOS.md):
 - Visual decisions/QA: [Design Authority v3](docs/design/UI_DESIGN.md).

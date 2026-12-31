@@ -28,28 +28,61 @@ Staging pipeline without a real separately approved deployed environment.
 HC-252 records configuration readiness only; its point-in-time evidence does not
 prove current credential health or grant deployment authority.
 
-The existing `deploy.yml` performs:
+Production is manual-only. The existing PR validation workflow also runs on
+pushes to `main` and `dev` and keeps the existing `Validate` job name/check.
+Only a completed successful push to `main` archives the exact accepted build
+as a Pages-format tar artifact; ordinary pushes, PR merges and version tags
+never deploy.
 
-1. Checkout the event's exact SHA, record and verify it, install the locked
-   dependencies, build Astro/Pagefind, and upload the Pages artifact.
-2. Deploy that artifact to the existing `github-pages` environment.
-3. In a separate accounting job in the same workflow, checkout the recorded SHA
-   with full history and verify it again before invoking the existing Linear
-   integration.
+**Operator procedure (GitHub Actions → Deploy Astro site to GitHub Pages):**
 
-Production release reporting is restricted to `refs/heads/main` for the existing
-`push` and `workflow_dispatch` events, after Pages success. Manual runs from
-other refs create no production release records. This workflow has no separate
-non-production environment selector: a manual main run uses the existing
-production Pages environment and requires production authorization.
-The separate PR validation workflow remains unchanged.
+1. On [PR Validation](https://github.com/HoraceCh/HoraceCh.github.io/actions/workflows/pr-ci.yml),
+   open the successful push-main run for the complete intended SHA and copy its
+   numeric run ID. Do not use a PR merge-test or a dev run.
+2. Select **Run workflow**, branch **main**. Enter the full
+   `candidate_sha`, a human-readable `release_version` such as `v3.1.0`,
+   and `ci_run_id`. Leave the `deploy` box unchecked. This checks the selected
+   run, artifact identity, expiration and downloaded SHA-256; its summary
+   prints the exact artifact ID and digest. No Pages deploy job, new Linear
+   record, tag or GitHub Release occurs in prepare mode.
+3. After reviewing the candidate and separately approving publication, dispatch
+   again on main with identical SHA/version/run ID, the exact `artifact_id`
+   and full `artifact_digest` from preparation, and explicitly check
+   `deploy`. If main has advanced, stop instead of publishing another commit.
+4. The release gate requires the canonical repository, Owner account (including
+   rerun actor), main, an initial manual dispatch, matching full SHA and
+   successful push-main validation. The CI archive is checked, and its **same
+   tar bytes** are uploaded as a unique same-run artifact and rechecked before
+   Pages deploy. No rebuild, latest-artifact fallback or mutable tag is used.
+5. Production calls only the existing `github-pages` environment. A
+   deployment uses Pages and OIDC write permissions only in the deploy job;
+   the separate Linear accounting job runs only on an explicit deploy request
+   and synchronizes/releases only after Pages success. Verify Pages/live smoke
+   and the exact Linear receipt before product promotion. Never infer the live
+   SHA from a green CI run or a release label.
+
+The approved artifact expires after its retention period (seven days, subject
+to repository policy). A missing, expired, mismatched or ambiguous candidate
+requires a fresh successful main CI run and a new prepare/approval; do not rerun
+an old deployment job. The existing scoped metadata-only repair procedure below
+remains available with separate authorization.
+
+Unlike Workers hosting, GitHub Pages attributes a deployment to the workflow's
+event SHA/ref. The W03 receipt contract requires the actual Pages artifact and
+the deploy run to identify that same commit/tree. Therefore the explicit
+candidate must equal the main dispatch SHA. Do not build an old commit while
+falsely recording today's main as deployed. To recover a prior approved version,
+make an explicitly Owner-approved new recovery commit on main restoring the
+selected prior content tree while retaining current manual deployment controls,
+then validate and dispatch its new full SHA. Historical tags and recorded SHA
+identities remain untouched.
 
 The Linear release version is the full deployed SHA; its human-readable name is
 `Website production <full SHA>`. Source, Pages, and Actions-run links accompany
 it. Never assign a shared `v3.0.0` version to multiple deployments or use the
 current main tip as a substitute for the artifact's recorded candidate.
 
-Keep `linear/linear-release-action@v0.18.0` and CLI `v0.18.0`, the existing
+Keep `linear/linear-release-action@d4af10092984f9bc6d5efa075b242bdf01333463` (v0.18.0) and CLI `v0.18.0`, the existing
 `LINEAR_ACCESS_KEY` secret, and full-history issue/PR detection. Do not filter out
 unrelated PRs or require a positive issue count: `issueCount = 0` is valid.
 No automatic tags, GitHub Releases, Release Notes, issue closure, or News
@@ -115,9 +148,11 @@ the final deployed SHA after a later commit.
 Protected-main PR checks, independent acceptance, and explicit Owner delivery
 authorization are separate gates. A local implementation approval does not
 authorize staging, commits, push, PR creation, merge, deployment, or publication.
-Read-only preflight cannot imply these permissions. A PR merge may trigger the
-existing production workflow and separate Linear issue-status automation;
-check the authorized delivery plan before merging.
+Read-only preflight cannot imply these permissions. A PR merge runs validation only, not a production deploy. Issue-status
+automation may still run; check the authorized delivery plan before merging.
+Before enabling this manual-only workflow, separately authorize the workflow-only
+cutover and verify that the deployment environment restricts production to main.
+Do not test the cutover by dispatching a real production deploy.
 
 ## Manual formal-version promotion
 
@@ -146,7 +181,8 @@ Rollback requires an explicit Owner decision and the existing protected delivery
 process. Preserve the failed run, successful deployment history, actual recovery
 SHA, and synchronization debt. Do not move a published tag, rewrite old records,
 or present rollback as never having deployed the original candidate. A new
-revert commit has its own full-SHA deployment identity.
+recovery/revert commit goes through manual main release and has its own full-SHA
+deployment identity.
 
 Recent News remains separately curated repository content under its existing
 publication contract. It is not an automatic feed from deployments or releases.

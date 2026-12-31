@@ -10,6 +10,7 @@ import ProjectEvidence from '../../components/projects/ProjectEvidence.astro';
 import Study from './Study.astro';
 import Viewer from './Viewer.astro';
 import mark from './mark.svg?url';
+import socialCard from './social-card.png?url';
 import './gallery.css';
 import './refine.css';
 import {scene} from './drawing.mjs';
@@ -35,9 +36,30 @@ const source=(p:typeof records[number])=>p.evidence.find(e=>e.type==='repository
 const featured=records.find(p=>p.id===robot);
 const hero=featured?.media;
 const isLab=view==='lab';
+const origin='https://horacech.github.io';
+const allowIndex=!search&&(!project||indexed);
+const canonical=allowIndex?new URL(Astro.url.pathname,origin).href:undefined;
+const title=(project?.title || (isLab?'Six-axis arm':catalog?'Projects':archive?'Archive':search?'Search':'Horace'))+' · Engineering Lab';
+const description=project?.description ?? (home?'Robotics and engineering project records, documented contributions, and interactive studies.':isLab?'An independent synthetic six-axis forward kinematics study with joint controls, reference poses and tool-tip coordinates.':catalog?'Engineering projects, software tools, evidence, and project status.':archive?'An archive of public Engineering Lab project records.':'Search public Engineering Lab project documentation.');
+const previewMedia=project?.media ?? (home?hero:undefined);
+const socialImage=new URL(previewMedia?.src ?? socialCard,origin).href;
+const socialAlt=previewMedia?.alt ?? 'Horace Engineering Lab structural H mark.';
+const socialWidth=previewMedia?.width ?? 1200;
+const socialHeight=previewMedia?.height ?? 630;
 ---
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>{project&&!indexed&&<meta name="robots" content="noindex"/>}<title>{project?.title || (isLab?'Six-axis arm':catalog?'Projects':archive?'Archive':search?'Search':'Horace')} · Engineering Lab</title><link rel="icon" href={mark}/></head>
+<html lang="en"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>{title}</title><link rel="icon" href={mark}/>
+{allowIndex?<><meta name="description" content={description}/>
+<link rel="canonical" href={canonical}/>
+<meta property="og:type" content="website"/><meta property="og:title" content={title}/>
+<meta property="og:description" content={description}/><meta property="og:url" content={canonical}/>
+<meta property="og:image" content={socialImage}/><meta property="og:image:alt" content={socialAlt}/>
+<meta property="og:image:width" content={String(socialWidth)}/><meta property="og:image:height" content={String(socialHeight)}/>
+<meta property="og:image:type" content={previewMedia?'image/webp':'image/png'}/>
+<meta name="twitter:card" content="summary_large_image"/></>:<meta name="robots" content="noindex"/>}
+</head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header><nav class="wrap">

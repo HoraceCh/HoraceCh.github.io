@@ -30,9 +30,21 @@ prove current credential health or grant deployment authority.
 
 Production is manual-only. The existing PR validation workflow also runs on
 pushes to `main` and `dev` and keeps the existing `Validate` job name/check.
-Only a completed successful push to `main` archives the exact accepted build
-as a Pages-format tar artifact; ordinary pushes, PR merges and version tags
-never deploy.
+PR Validation runs the full legacy compatibility build/tests first, then
+builds `dist-engineering/` and checks its route matrix, explicit native links,
+anchors, independent app exclusions and generated legacy images. Only a completed
+successful push to `main` archives that Engineering output as a Pages-format
+tar artifact. The legacy `dist/` output is never uploaded as the new production
+candidate; ordinary pushes, PR merges and version tags never deploy.
+
+The candidate's public `engineering-release.json` records
+`engineering-lab-static-v1`, the full source SHA, route/asset counts and an
+ordered SHA-256 digest of exactly the published files (excluding the receipt
+itself). The pinned Pages action excludes the generated hidden files, including
+the note-sync manifest. The manual workflow checks the original downloaded tar
+against the exact candidate's validation contract and receipt without extracting
+or rebuilding it; an old `dist/` artifact, wrong SHA/kind/digest, missing route,
+unexpected app prefix or leaked hidden file is rejected.
 
 **Operator procedure (GitHub Actions → Deploy Astro site to GitHub Pages):**
 
@@ -42,7 +54,7 @@ never deploy.
 2. Select **Run workflow**, branch **main**. Enter the full
    `candidate_sha`, a human-readable `release_version` such as `v3.1.0`,
    and `ci_run_id`. Leave the `deploy` box unchecked. This checks the selected
-   run, artifact identity, expiration and downloaded SHA-256; its summary
+   run, artifact identity, expiration, downloaded SHA-256 and Engineering receipt; its summary
    prints the exact artifact ID and digest. No Pages deploy job, new Linear
    record, tag or GitHub Release occurs in prepare mode.
 3. After reviewing the candidate and separately approving publication, dispatch

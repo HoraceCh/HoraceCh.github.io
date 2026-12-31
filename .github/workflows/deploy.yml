@@ -96,6 +96,12 @@ jobs:
           echo "sha=$CANDIDATE_SHA" >> "$GITHUB_OUTPUT"
           echo "artifact_name=lab-pages-$CANDIDATE_SHA-$(jq -r .run_attempt "$RUNNER_TEMP/ci.json")" >> "$GITHUB_OUTPUT"
 
+      - name: Checkout exact candidate verification contract (no rebuild)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.candidate.outputs.sha }}
+          persist-credentials: false
+
       - name: Select and download the exact validated Pages archive
         id: source
         env:
@@ -133,11 +139,14 @@ jobs:
           test "$(unzip -Z1 "$RUNNER_TEMP/source.zip")" = artifact.tar
           unzip -p "$RUNNER_TEMP/source.zip" artifact.tar > "$RUNNER_TEMP/verified-pages/artifact.tar"
           test -s "$RUNNER_TEMP/verified-pages/artifact.tar"
-          tar -tf "$RUNNER_TEMP/verified-pages/artifact.tar" >/dev/null
+          test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
+          python3 -B tools/check-engineering-release.py --verify-tar "$RUNNER_TEMP/verified-pages/artifact.tar" --sha "$CANDIDATE_SHA" > "$RUNNER_TEMP/engineering-receipt.json"
+          jq . "$RUNNER_TEMP/engineering-receipt.json"
           tar_sha="$(sha256sum "$RUNNER_TEMP/verified-pages/artifact.tar" | cut -d' ' -f1)"
           echo "tar_sha=$tar_sha" >> "$GITHUB_OUTPUT"
           {
-            echo "## Verified release candidate (no automatic publication)"
+            echo "## Verified Engineering Lab release candidate (no automatic publication)"
+            printf -- '- Artifact kind: `engineering-lab-static-v1`\n- Public payload digest: `%s`\n' "$(jq -r .contentSha256 "$RUNNER_TEMP/engineering-receipt.json")"
             printf -- '- Release: `%s`\n- SHA: `%s`\n- CI run: `%s`\n- Artifact ID: `%s`\n- Artifact digest: `%s`\n- Pages tar SHA-256: `%s`\n- Publish requested: %s\n' "$RELEASE_VERSION" "$CANDIDATE_SHA" "$CI_RUN_ID" "$id" "$digest" "$tar_sha" "$DEPLOY"
           } >> "$GITHUB_STEP_SUMMARY"
 

@@ -17,11 +17,15 @@ if(lens){
     for(const b of lens.children)b.setAttribute('aria-pressed',String(b===button));
   };
 }
+function galleryParams(query){
+  const params=new URLSearchParams(query);
+  for(const key of [...params.keys()])if(!['q','category','tech','layout'].includes(key))params.delete(key);
+  return params;
+}
 const form=document.querySelector('.filters');
 if(form){
   form.hidden=false;
-  const params=new URLSearchParams(location.search);
-  for(const key of [...params.keys()])if(!['q','category','tech','layout'].includes(key))params.delete(key);
+  const params=galleryParams(location.search);
   const mode=document.querySelector('#mode'),cards=document.querySelector('.cards');
   const fields=['q','category','tech'];
   for(const key of fields)form.elements[key].value=params.get(key)||'';
@@ -43,7 +47,7 @@ if(form){
     const list=cards.classList.contains('list');
     mode.textContent=list?'Grid view':'List view';
     params.set('layout',list?'list':'grid');
-    history.replaceState(history.state,'','?'+params);
+    history.replaceState(history.state,'','?'+params+location.hash);
     for(const item of cards.children){
       let url=new URL(item.href);
       url.searchParams.set('from',params.toString());
@@ -52,15 +56,20 @@ if(form){
   }
   form.oninput=refresh;
   form.onsubmit=e=>e.preventDefault();
-  form.onreset=e=>{e.preventDefault();for(const key of fields)form.elements[key].value='';refresh()};
+  form.onreset=e=>{
+    e.preventDefault();
+    if(document.activeElement.closest('#empty'))form.elements.q.focus();
+    for(const key of fields)form.elements[key].value='';
+    refresh();
+  };
   mode.onclick=()=>{cards.classList.toggle('list');refresh()};
   refresh();
   cards.addEventListener('click',()=>{try{sessionStorage.setItem('gallery'+location.search,String(scrollY))}catch{}});
   let position;try{position=sessionStorage.getItem('gallery'+location.search)}catch{}
-  if(position)requestAnimationFrame(()=>scrollTo(0,Number(position)));
+  if(position&&!location.hash)requestAnimationFrame(()=>scrollTo(0,Number(position)));
 }
 const from=new URLSearchParams(location.search).get('from');
-if(from&&document.querySelector('.record .back'))document.querySelector('.record .back').href='/projects/?'+new URLSearchParams(from);
+if(from&&document.querySelector('.record .back'))document.querySelector('.record .back').href='/projects/?'+galleryParams(from);
 
 const toc=document.querySelector('.toc');
 if(toc){

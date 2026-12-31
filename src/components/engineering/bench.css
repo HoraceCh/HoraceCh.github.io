@@ -82,3 +82,6 @@ main:is([data-design=lab],[data-design=c]) .fk-study{padding-top:0}
 }
 
 .fk-study .fk-reset{border:1px solid var(--line);background:white}.fk-study .fk-reset:hover{background:#e9f0fc}.fk-study .fk-viewer .fk-viewport{background:#142536}.fk-study .fk-joints>p{margin-bottom:12px}.fk-study .fk-joints h2{margin-bottom:6px}.fk-study .fk-row label{cursor:pointer}.fk-study .fk-viewer .fk-data output{color:#f5faff}
+
+/* Keep the entire projected tool path clear of the camera controls. */
+@media(min-width:681px){.fk-study .fk-viewport canvas{top:52px;height:calc(100% - 52px)}}

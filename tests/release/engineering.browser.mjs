@@ -81,12 +81,67 @@ try {
   for(const route of ['/','/projects/','/lab/','/archive/','/search/','/projects/ai-retrieval-tool/']){
     assert.equal((await page.goto(origin+route,{waitUntil:'domcontentloaded'})).status(),200);
     assert(await page.locator('h1').first().isVisible(),route);
-    for(const width of [1440,390]){
+    for(const width of [1920,1440,1024,768,430,390,320]){
       await page.setViewportSize({width,height:844});
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),route+' overflow '+width);
     }
   }
+  await page.goto(origin+'/projects/?category=Robotics&unknown=1#engineering-projects');
+  assert.equal(new URL(page.url()).hash,'#engineering-projects');
+  assert(!new URL(page.url()).searchParams.has('unknown'));
+  assert.equal(await page.locator('.tile:visible').count(),1);
+  await page.locator('[name=q]').fill('wheel');
+  await page.locator('#mode').click();
+  await page.locator('.tile:visible').click();
+  await page.waitForLoadState('load');
+  assert.match(await page.locator('.record .back').getAttribute('href'),/q=wheel/);
+  await page.locator('.record .back').click();
+  await page.locator('.filters').waitFor();
+  assert.equal(await page.locator('[name=q]').inputValue(),'wheel');
+  assert.equal(await page.locator('.list .tile:visible').count(),1);
+  await page.locator('[name=q]').fill('no-such-build');
+  await page.locator('#empty button').press('Enter');
+  assert(await page.locator('[name=q]').evaluate(el=>el===document.activeElement));
+  assert.equal(await page.locator('.tile:visible').count(),6);
+  await page.goto(origin+'/projects/robomaster-2026-engineering-robot/?from=q%3Dwheel%26unknown%3D1');
+  assert.equal(await page.locator('.record .back').getAttribute('href'),'/projects/?q=wheel');
+  await page.locator('.actions a[href="#simulation"]').click();
+  assert(await page.locator('[data-joint="5"]').isVisible());
+  assert(!await page.evaluate(()=>performance.getEntriesByType('resource').some(r=>/\/render\..*js/.test(r.name))));
   await page.goto(origin+'/lab/');
+  for(const joint of await page.locator('[data-joint]').all()){
+    for(const [key,limit] of [['End','max'],['Home','min']]){
+      await joint.press(key);
+      assert.equal(await joint.inputValue(),await joint.getAttribute(limit));
+    }
+  }
+  if(process.env.LAB_WEBGL === '1'){
+    const canvas=page.locator('.fk-viewport canvas');
+    const toggle=page.locator('[data-fk-toggle]');
+    await toggle.press('Enter');
+    await canvas.waitFor();
+    assert(await toggle.evaluate(el=>el===document.activeElement));
+    await canvas.press('ArrowLeft');
+    for(const [width,height] of [[320,700],[844,390],[1440,900]]){
+      await page.setViewportSize({width,height});
+      await page.locator('[data-camera="front"]').click();
+      assert(await canvas.evaluate(el=>el.getBoundingClientRect().top>=document.querySelector('.views').getBoundingClientRect().bottom));
+    }
+    await canvas.focus();
+    await canvas.evaluate(el=>{
+      window.contextLoss=el.getContext('webgl2').getExtension('WEBGL_lose_context');
+      window.contextLoss.loseContext();
+    });
+    await page.waitForFunction(()=>document.querySelector('[data-fk-status]').textContent.includes('LOST'));
+    await page.evaluate(()=>window.contextLoss.restoreContext());
+    await toggle.click();
+    await canvas.waitFor();
+  }
+  await page.addInitScript(()=>{HTMLCanvasElement.prototype.getContext=()=>null});
+  await page.reload();
+  await page.locator('[data-fk-toggle]').press('Enter');
+  await page.waitForFunction(()=>document.querySelector('[data-fk-status]').textContent.includes('UNAVAILABLE'));
+  assert(await page.locator('[data-joint="0"]').evaluate(el=>el===document.activeElement));
   await page.locator('[data-pose="1"]').click();
   const tcp=()=>page.locator('[data-tcp]').evaluateAll(nodes=>nodes.map(n=>n.value));
   assert.deepEqual(await tcp(),['470.0','0.0','120.0']);
@@ -99,5 +154,5 @@ try {
   await page.waitForFunction(()=>document.querySelector('#lookup ul')?.textContent?.includes('Retrieval'));
   assert.deepEqual(faults,[]);
   await context.close();
-  console.log('Engineering release browser PASS: 196 no-JS pages, native target/fragment/query contract, 5 uncaptured paths, 6 surfaces × 2 widths, synthetic FK and project search.');
+  console.log('Engineering release browser PASS: 196 no-JS pages, native target/fragment/query contract, 5 uncaptured paths, 6 surfaces × 7 widths, synthetic FK and project search.');
 } finally {if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}

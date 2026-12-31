@@ -9,6 +9,7 @@ This is a deterministic discovery view generated from canonical event files. It 
 
 | Event ID | Occurred | Kind | Category | Status | Risk | Summary |
 | --- | --- | --- | --- | --- | --- | --- |
+| [WEB-20261231-0008](events/WEB-20261231-0008.md) | 2026-12-31T13:28:57.129Z | change | site-structure | completed | low | Show project roles, compact records without images, preserve gallery navigation and keep the synthetic arm clear of camera controls. |
 | [WEB-20261231-0006](events/WEB-20261231-0006.md) | 2026-12-31T09:44:13.736Z | change | site-structure | completed | low | Install a shared production-only Cloudflare Web Analytics beacon component across the active Website and Engineering Lab Astro layouts while preserving script-free legacy migration handoff pages and Pagefind indexing stubs. |
 | [WEB-20261231-0005](events/WEB-20261231-0005.md) | 2026-12-31T07:37:30.426Z | change | site-structure | in-progress | low | Keep long evidence cells within the project reading column. |
 | [WEB-20261231-0004](events/WEB-20261231-0004.md) | 2026-12-31T07:35:08.886Z | change | site-structure | in-progress | low | Keep long evidence cells within the project reading column. |

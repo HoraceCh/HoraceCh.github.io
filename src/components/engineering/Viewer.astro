@@ -1,0 +1,23 @@
+<script>
+    document.querySelectorAll<HTMLElement>('.project-figure').forEach(figure => {
+      const button = figure.querySelector<HTMLButtonElement>('[data-view-image]');
+      const image = figure.querySelector('img');
+      const link = figure.querySelector('a');
+      if (!button || !image || !link) return;
+      button.hidden = false;
+      button.onclick = async () => {
+        if (button.hasAttribute('aria-busy')) return;
+        button.setAttribute('aria-busy', 'true');
+        try {
+          const { openProjectImage } = await import('../../scripts/projectViewer');
+          await openProjectImage(button, image);
+        } catch {
+          button.hidden = true;
+          link.focus();
+          figure.querySelector<HTMLElement>('[data-image-fallback]')!.hidden = false;
+        } finally {
+          button.removeAttribute('aria-busy');
+        }
+      };
+    });
+  </script>

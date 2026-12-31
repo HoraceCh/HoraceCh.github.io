@@ -60,7 +60,7 @@ links:
 
 ## Problem and constraints
 
-A research question rarely fits a database search box on the first try. A phrase that works in PubMed can fail in another platform because the field names, grouping rules and operators differ. I built **AI Retrieval Tool (AI 检索力)** to make each translation step visible and editable. The [Information-Retrieval-Tool repository](https://github.com/HoraceCh/Information-Retrieval-Tool) and the interface label `AI_RETRIEVAL_X` refer to this project.
+A research question rarely fits a database search box on the first try. A phrase that works in PubMed can fail in another platform because the field names, grouping rules and operators differ. I built **AI Retrieval Tool (AI 检索力)** to make each translation step visible and editable. The [Information-Retrieval-Tool repository](https://github.com/HoraceCh/Information-Retrieval-Tool/tree/5acfbb582ecff7b9e1ed7dc5fccf8265b86fd7c5) and the interface label `AI_RETRIEVAL_X` refer to this project.
 
 The tool prepares a search strategy. A researcher still chooses the database, checks its current syntax and runs the search there. For use away from a network, I separated a smaller task that can work entirely on a laptop: finding a saved database address.
 

@@ -9,6 +9,7 @@ This is a deterministic discovery view generated from canonical event files. It 
 
 | Event ID | Occurred | Kind | Category | Status | Risk | Summary |
 | --- | --- | --- | --- | --- | --- | --- |
+| [WEB-20261231-0003](events/WEB-20261231-0003.md) | 2026-12-31T07:29:34.764Z | change | site-structure | in-progress | low | Integrate the approved Design D as an independent static target. |
 | [WEB-20261231-0002](events/WEB-20261231-0002.md) | 2026-12-31T07:16:44.112Z | change | site-structure | in-progress | low | Document the keyless resource lookup and the managed project contract. |
 | [WEB-20261230-0001](events/WEB-20261230-0001.md) | 2026-12-30T07:39:48.906Z | change | site-structure | in-progress | low | Add opt-in synthetic FK development fixture |
 | [WEB-20261227-0001](events/WEB-20261227-0001.md) | 2026-12-27T03:39:21.778Z | change | site-structure | completed | low | Added static crawl-discovery endpoints (`/robots.txt` and `/sitemap.xml`), Google Search Console ownership verification assets (both the homepage meta tag and root HTML verification file), `noindex, follow` directives for utility/legacy-stub/hidden routes, factual `WebSite` and `Person` JSON-LD structured data on the homepage, missing Open Graph and Twitter card metadata in the shared layout, and automated built-output contract tests. |

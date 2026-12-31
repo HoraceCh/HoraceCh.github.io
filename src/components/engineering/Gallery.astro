@@ -1,0 +1,106 @@
+---
+import NoteDiagramBody from '../notes/NoteDiagramBody.astro';
+import '../../styles/math.css';
+import '../../styles/note-diagrams.css';
+import { render } from 'astro:content';
+import { loadProjectPublicationModel } from '../../utils/projectPublication';
+import { getProjectMedia } from '../../data/projectMedia';
+import ProjectFigure from '../../components/projects/ProjectFigure.astro';
+import ProjectEvidence from '../../components/projects/ProjectEvidence.astro';
+import Study from './Study.astro';
+import Viewer from './Viewer.astro';
+import mark from './mark.svg?url';
+import './gallery.css';
+import './refine.css';
+import {scene} from './drawing.mjs';
+import {FK,HOME} from '../../lab-preview/fk/fk.mjs';
+import './theme.css';
+const {view, detail}=Astro.props;
+const home=view==='home', catalog=view==='projects', archive=view==='archive', search=view==='search';
+const {listed,routable}=await loadProjectPublicationModel();
+const robot='robomaster-2026-engineering-robot';
+const order=[robot,'ai-retrieval-tool','linear-graph-explorer'];
+const records=listed.map(p=>({...p.entry.data,slug:p.slug,entry:p.entry,media:getProjectMedia(p.entry.data.id)})).sort((a,b)=>(order.indexOf(a.id)+5)%5-(order.indexOf(b.id)+5)%5);
+const match=detail?routable.find(p=>p.slug===detail):undefined;
+const project=match?{...match.entry.data,slug:match.slug,entry:match.entry,media:getProjectMedia(match.id)}:undefined;
+const indexed=project&&project.visibility!=='hidden';
+const document=project?await render(project.entry):null;
+const Content=document?.Content;
+const sections=document?.headings.filter(h=>h.depth===2)??[];
+const categories=[...new Set(records.map(p=>p.category))];
+const tech=(p:typeof records[number])=>[...new Set([...p.stack,...p.tools,...p.tags])];
+const tools=[...new Set(records.flatMap(tech))].sort();
+const rows=catalog?records:records.filter(p=>order.slice(1).includes(p.id));
+const source=(p:typeof records[number])=>p.evidence.find(e=>e.type==='repository')?.url;
+const featured=records.find(p=>p.id===robot);
+const hero=featured?.media;
+const isLab=view==='lab';
+---
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>{project&&!indexed&&<meta name="robots" content="noindex"/>}<title>{project?.title || (isLab?'Six-axis arm':catalog?'Projects':archive?'Archive':search?'Search':'Horace')} · Engineering Lab</title><link rel="icon" href={mark}/></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap">
+<a class="brand" href="/"><img src={mark} width="36" height="36" alt=""/>Horace <span>Engineering Lab</span></a>
+<div class="local"><a href="/" aria-current={home?'page':undefined}>Home</a><a href="/projects/" aria-current={project||view==='projects'?'page':undefined}>Projects</a><a href="/lab/" aria-current={view==='lab'?'page':undefined}>Lab</a></div>
+<div class="external"><a href="https://horacech.com/">Portal ↗</a><a href="https://blog.horacech.com/">Blog ↗</a></div>
+</nav></header>
+<main id="main" class="wrap">
+{home&&featured&&hero&&<section class="exhibit">
+<div class="photo"><img src={hero.src} srcset={hero.srcset} sizes="(max-width:760px) 100vw, 64vw" alt={hero.alt} fetchpriority="high"/><div class="inspection" hidden><button data-part="1">Chassis</button><button data-part="2">Wheel assembly</button></div></div>
+<div class="intro"><div class="kicker"><i></i>Featured build · Robotics</div>
+<h1>RoboMaster <br/>2026</h1>
+<h2>Engineering Robot</h2>
+<p>My part in this team build covered wheel design, assembly and robot integration.</p>
+<div class="actions"><a class="primary" href={'/projects/'+featured?.slug+'/'}>View project <span>→</span></a>{source(featured)&&<a href={source(featured)}>Source code ↗</a>}</div></div>
+<div class="lens" hidden aria-label="Photograph views" role="group">{['Full robot','Chassis','Wheel'].map((v,i)=><button data-lens={i} aria-pressed={i===0}>{v}</button>)}</div>
+</section>}
+{project&&Content&&<article class="record" data-pagefind-body={indexed?true:undefined}>
+<a class="back" href="/projects/">← All projects</a>
+<div class="spread"><div><div class="kicker">{project.category} / {project.status.replaceAll('-',' ')}</div><h1>{project.title}</h1>
+<p class="lead">{project.description}</p>
+<dl>{[['Role',project.role],['Period',project.timeframe],['Tools',(project.tools.length?project.tools:project.stack).join(' · ')]].map(([k,v])=>v&&<div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+<div class="actions"><a class="primary" href="#documentation">Read project ↓</a>{source(project)&&<a href={source(project)}>Source ↗</a>}{project.evidence.length>0&&<a href="#evidence">Evidence ↓</a>}</div></div>
+{project.media?<ProjectFigure media={project.media} plate={project.id===robot?'hardware':'software'}/>:<aside><h2>Personal contribution</h2><p>{project.contribution}</p></aside>}</div>
+<div class="docs" id="documentation"><aside class="toc" aria-label="On this page"><strong>On this page</strong>
+<a href="#overview">Overview</a>
+{sections.map(h=><a href={'#'+h.slug}>{h.text}</a>)}
+{project.evidence.length>0&&<a href="#evidence">Evidence</a>}
+{project.id===robot&&<a href="#simulation">Synthetic arm study</a>}
+<a class="to-top" href="#main">Back to top ↑</a></aside>
+<div class="prose"><section id="overview"><h2>Overview</h2>{project.problem&&<p>{project.problem}</p>}{project.media&&project.contribution&&<div class="credit"><strong>My role</strong><p>{project.contribution}</p></div>}</section>
+{project.id==='ai-retrieval-tool'&&<nav class="aliases" aria-label="Previous section names">{Object.entries({'purpose':'problem-and-constraints','how-it-works':'architecture-and-decisions','implemented-capabilities':'reproduce-the-offline-lookup','role-and-engineering-focus':'my-contribution','current-state-and-limitations':'observed-results'}).map(([id,to])=><a id={id} href={'#'+to}>{id.replaceAll('-',' ')} →</a>)}</nav>}<section id="notes"><NoteDiagramBody slug={project.slug} body={project.entry.body} language="en"><Content/></NoteDiagramBody></section>
+<section id="evidence"><ProjectEvidence evidence={project.evidence}/>{project.id==='ai-retrieval-tool'&&<a href="#reproduce-the-offline-lookup">Offline lookup independently reproduced ↑</a>}</section>
+{project.id===robot&&<a class="experiment jump" href="#simulation"><svg viewBox="0 0 660 320" aria-hidden="true" set:html={scene(FK(HOME))}/><div><small>Interactive study</small><strong>Explore six-axis motion ↓</strong><p>Independent teaching geometry, unrelated to the competition robot.</p></div></a>}</div></div>
+{project.id===robot&&<section id="simulation"><Study embedded/><a class="lablink" href="/lab/">Open standalone study and reference poses →</a></section>}<Viewer/></article>}
+{isLab&&<><a class="back" href={featured?'/projects/'+featured.slug+'/':'/projects/'}>← {featured?'RoboMaster project':'All projects'}</a><Study/><details><summary>Model specification and reference poses</summary><p>Each step applies a local rotation followed by translation. Offsets in mm are +Z 120, then +X 180, 160, 45, 40 and 45. The tool centre point is the origin transformed by the six steps.</p><p>Zero pose → (470, 0, 120) mm. Shoulder −90° with other angles zero → (0, 0, 590) mm. Compare the coordinates after changing a single joint.</p></details></>}
+{(home||catalog)&&<section class="index">
+{catalog&&<a class="lablink" href="/search/">Search project documentation →</a>}
+<div class="heading">{catalog?<h1>Project index</h1>:<h2>Selected work</h2>}{!catalog&&<a href="/projects/">All projects →</a>}</div>
+{catalog&&<form hidden class="filters">
+<input name="q" type="search" placeholder="Search projects" aria-label="Search projects"/>
+<select name="category" aria-label="Category"><option value="">All categories</option>{categories.map(c=><option>{c}</option>)}</select>
+<select name="tech" aria-label="Technology"><option value="">All technologies</option>{tools.map(c=><option>{c}</option>)}</select>
+<button type="reset">Clear</button><button type="button" id="mode">List view</button><output aria-live="polite"></output></form>}
+<div class="cards">
+{rows.map((p,i)=><a class="tile" href={'/projects/'+p.slug+'/'} data-category={p.category} data-tech={JSON.stringify(tech(p))} data-search={[p.title,p.description,p.role,p.category,...tech(p)].join(' ')}>
+<div class="thumb">{p.media?<img loading="lazy" decoding="async" src={p.media.src} srcset={p.media.srcset} sizes="(max-width:720px) 90vw, 400px" alt={p.media.alt}/>:p.id==='linear-graph-explorer'?<svg viewBox="0 0 400 210" aria-label="Illustrative dependency graph" role="img"><g fill="none" stroke="#7895bf" stroke-width="1.7"><path d="M-10 103H90 C145 103 118 50 181 50 H270 S308 106 358 106H410 M90 103 C145 103 128 157 190 157 H254 Q280 157 307 90 M190 50V157" /></g>{[[88,103],[190,50],[190,157],[270,50],[254,157],[352,106]].map(([x,y],j)=><g><circle cx={x} cy={y} r="17" fill="#fff" stroke="#acc3de"/><circle cx={x} cy={y} r="8" fill={j%3?'#688cb9':'#164ccd'}/></g>)}<text x="18" y="191" fill="#48535c" font-size="11">Illustrative graph</text></svg>:<span>No public image</span>}</div>
+<div><small>{p.category}{!catalog&&p.id==='ai-retrieval-tool'&&' · Offline lookup reproduced'}</small><h3>{p.title} <span>↗</span></h3>{catalog&&<><p>{p.description}</p><div class="meta">{p.status.replaceAll('-',' ')} · {p.evidence.length} {p.evidence.length===1?"reference":"references"} {source(p)&&' · Code'} {p.evidence.some(e=>e.type==='demo')&&' · Demo'} · {p.id==='ai-retrieval-tool'?'Offline lookup reproduced':'Reproduction not assessed'}</div></>}</div></a>)}
+{!catalog&&!isLab&&<a class="tile" href="/lab/"><div class="thumb study"><svg viewBox="0 0 660 320" aria-hidden="true" set:html={scene(FK(HOME))}/></div><div><small>Interactive lab · Synthetic</small><h3>Six-axis kinematics <span>↗</span></h3></div></a>}
+</div><p id="empty" hidden>No projects match. Clear the filters or try the <a href="/lab/">synthetic arm study</a>.</p>
+{catalog&&<a class="lablink" href="/lab/">Interactive lab · Six-axis kinematics (synthetic) →</a>}
+</section>}
+
+{(archive||search)&&<section class="index">
+<div class="heading"><h1>{archive?'Engineering archive':'Search documentation'}</h1></div>
+{search&&<div id="lookup" hidden><label>Full-text search <input type="search" id="query" /></label><p role="status"></p><ul></ul></div>}
+<h2>{archive?'Project records by date':'Browse all projects'}</h2>
+{[...listed].sort((a,b)=>b.entry.data.date.getTime()-a.entry.data.date.getTime()).map(p=><p class="archive-row"><time>{p.entry.data.date.toISOString().slice(0,10)}</time><a href={'/projects/'+p.slug+'/'}>{p.entry.data.title}</a></p>)}
+<a class="lablink" href="https://blog.horacech.com/notes/">Browse research notes ↗</a></section>}
+{home&&<nav class="aliases" aria-label="Personal pages">{['home-v2-title','plotter-heading','recent-news-heading','selected-works-heading','home-research-label','mdesk-title','honors-heading'].map(id=><a id={id} href="https://horacech.com/">Visit Horace Portal →</a>)}</nav>}
+{catalog&&<nav class="aliases">{['featured-projects','learning-projects','engineering-projects','secondary-projects'].map(id=><a id={id} href="#main">Browse all projects ↑</a>)}</nav>}
+</main>
+<footer class="wrap"><span>Horace Chan / Engineering Lab</span><a href="/archive/">Archive</a><a href="/search/">Search documentation</a></footer>
+<script src="./gallery.mjs"></script>
+<script src="./lookup.mjs"></script>
+</body></html>

@@ -18,6 +18,8 @@
   },
   "scripts": {
     "dev": "cross-env ASTRO_TELEMETRY_DISABLED=1 astro dev",
+    "prebuild:engineering": "cross-env ASTRO_TELEMETRY_DISABLED=1 astro build",
+    "build:engineering": "cross-env ASTRO_TELEMETRY_DISABLED=1 astro build --config astro.engineering.config.mjs && pagefind --site dist-engineering --output-subdir pagefind --root-selector [data-pagefind-body] && node tools/check-engineering-output.mjs",
     "build": "cross-env ASTRO_TELEMETRY_DISABLED=1 astro build && pagefind --site dist --output-subdir pagefind --root-selector [data-pagefind-body]",
     "preview": "cross-env ASTRO_TELEMETRY_DISABLED=1 astro preview",
     "route:codex": "node tools/codex-routing.mjs",

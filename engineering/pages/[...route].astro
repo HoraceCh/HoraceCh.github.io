@@ -1,0 +1,15 @@
+---
+import Gallery from '../../src/components/engineering/Gallery.astro';
+import { loadProjectPublicationModel } from '../../src/utils/projectPublication';
+
+export async function getStaticPaths(){
+  const {routable}=await loadProjectPublicationModel();
+  return [
+    ...['','projects','lab','archive','search','search/pagefind-en','search/pagefind-zh'].map(route=>({
+      params:{route:route||undefined},props:{view:route.split('/')[0]||'home'}
+    })),
+    ...routable.map(({slug})=>({params:{route:'projects/'+slug},props:{view:'detail',detail:slug}})),
+  ];
+}
+---
+<Gallery {...Astro.props}/>

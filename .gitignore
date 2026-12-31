@@ -21,3 +21,5 @@ Thumbs.db
 .env
 notes.publish.local.json
 .hexo-pages.yml
+
+/dist-engineering/

@@ -1,6 +1,6 @@
 ---
 import BackToTop from './BackToTop.astro';
-const year = new Date().getFullYear();
+const year = new Date().getUTCFullYear();
 const explore = [['/about/', 'About'], ['/projects/', 'Projects'], ['/notes/', 'Notes'], ['/resume/', 'Resume']];
 const connect = [['/contact/', 'Contact'], ['/links/', 'Links'], ['https://github.com/HoraceCh', 'GitHub']];
 const groups = [{title: 'Explore', links: explore}, {title: 'Connect', links: connect}];

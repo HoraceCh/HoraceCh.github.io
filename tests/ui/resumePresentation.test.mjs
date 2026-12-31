@@ -26,7 +26,7 @@ test('Resume preserves exact approved C2 facts, limitations and the scholarship 
 });
 
 test('Resume provides exact native project and contact links without a download control', () => {
-  assert.deepEqual([...article.matchAll(/<a href="([^"]+)"[^>]*>(.*?)<\/a>/g)].map(([,href,label]) => [href,text(label)]), [["mailto:horacebuddle@gmail.com","horacebuddle@gmail.com"],["https://github.com/HoraceCh","GitHub · HoraceCh"],["/projects/ai-retrieval-tool/","AI_RETRIEVAL_X / Information-Retrieval-Tool"],["/projects/robomaster-2026-engineering-robot/","RoboMaster 2026 Engineering Robot"]]);
+  assert.deepEqual([...article.matchAll(/<a href="([^"]+)"[^>]*>(.*?)<\/a>/g)].map(([,href,label]) => [href,text(label)]), [["mailto:chenhao@student.cup.edu.cn","chenhao@student.cup.edu.cn"],["https://github.com/HoraceCh","GitHub · HoraceCh"],["/projects/ai-retrieval-tool/","AI_RETRIEVAL_X / Information-Retrieval-Tool"],["/projects/robomaster-2026-engineering-robot/","RoboMaster 2026 Engineering Robot"]]);
   assert.doesNotMatch(article, /<button|download=|\.pdf/i);
   assert.deepEqual([...article.matchAll(/<span class="print-url">([^<]+)<\/span>/g)].map(([,value]) => value), ['github.com/HoraceCh', 'HoraceCh.github.io/projects/ai-retrieval-tool/', 'HoraceCh.github.io/projects/robomaster-2026-engineering-robot/']);
 });

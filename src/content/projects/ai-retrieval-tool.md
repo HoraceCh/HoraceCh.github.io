@@ -58,42 +58,57 @@ links:
   demo: https://horacech.github.io/Information-Retrieval-Tool/
 ---
 
-## Purpose
+## Problem and constraints
 
-AI Retrieval Tool (AI 检索力) helps researchers translate natural-language questions into **inspectable and editable academic search strategies**. It assists with the preparation of search expressions; it is not an academic database, literature crawler, or paper-download service.
+A research question rarely fits a database search box on the first try. A phrase that works in PubMed can fail in another platform because the field names, grouping rules and operators differ. I built **AI Retrieval Tool (AI 检索力)** to make each translation step visible and editable. The [Information-Retrieval-Tool repository](https://github.com/HoraceCh/Information-Retrieval-Tool/tree/5acfbb582ecff7b9e1ed7dc5fccf8265b86fd7c5) and the interface label `AI_RETRIEVAL_X` refer to this project.
 
-## How it works
+The tool prepares a search strategy. A researcher still chooses the database, checks its current syntax and runs the search there. For use away from a network, I separated a smaller task that can work entirely on a laptop: finding a saved database address.
 
-1. **Describe a research question** and select the target academic, patent, or standards database.
-2. **Inspect bilingual keywords**, synonyms, abbreviations, and concept groups suggested by the model.
-3. **Generate and compare Boolean queries**, with field-code and syntax hints tailored to the selected search target.
-4. **Review the structure** using bracket, quotation-mark, operator, and missing-field checks plus a visual Boolean logic tree.
-5. **Edit and execute the query manually** in the target database, recording the final expression for reproducibility.
+## My contribution
 
-The application provides guidance for targets including CNKI, Wanfang, Web of Science, Scopus, Ei Compendex, IEEE Xplore, and patent-search platforms. The scope and current syntax of each platform must still be verified against its official documentation.
+I designed and implemented the browser workflow for entering a topic, expanding bilingual terms, comparing model drafts and reviewing query structure. I also integrated the resource directory and export flow. The search platforms, language models and their indexes are external services.
 
-## Implemented capabilities
+## Architecture and decisions
 
-- **Multi-provider, bring-your-own-key model access:** presets for Gemini, DeepSeek, SiliconFlow, Kimi, GLM, Qwen, OpenAI, and OpenRouter, plus custom OpenAI-compatible endpoints.
-- **Dual-model comparison:** compare generated keywords and query strategies side by side.
-- **Reusable search templates:** research-oriented frameworks including general academic, engineering, PICO, patent, recall-oriented, and precision-oriented strategies.
-- **Query validation and visualization:** conservative checks for common Boolean-expression structural errors, with a visual representation of the query logic.
-- **Database and resource directory:** links to official academic, patent, and standards platforms, plus a standalone HTML export for offline searching of the built-in URL directory.
-- **Local workflow tools:** browser-local history, feedback/refinement records, performance statistics, and introductory guidance.
-- **Speech input:** a Gemini transcription path and selectable OpenAI, Deepgram, and local Whisper adapter contracts. Non-Gemini options require a separately configured trusted proxy; the static site does not provide hosted transcription backends or an in-browser Whisper runtime.
+| Stage | Implementation | Why it matters |
+| --- | --- | --- |
+| Draft | The [React and TypeScript interface](https://github.com/HoraceCh/Information-Retrieval-Tool/blob/5acfbb582ecff7b9e1ed7dc5fccf8265b86fd7c5/src/App.tsx) collects the research question, target and concept groups. A configured [model service](https://github.com/HoraceCh/Information-Retrieval-Tool/blob/5acfbb582ecff7b9e1ed7dc5fccf8265b86fd7c5/src/services/modelService.mjs) supplies suggestions. | A user can change terms before committing to a query. |
+| Review | The [Boolean validator](https://github.com/HoraceCh/Information-Retrieval-Tool/blob/5acfbb582ecff7b9e1ed7dc5fccf8265b86fd7c5/src/utils/booleanSyntaxValidator.ts) checks structural issues such as unmatched brackets and misplaced operators. The interface displays the logical groups. | A structurally valid draft can still use the wrong field or miss relevant papers. |
+| Export | The [directory](https://github.com/HoraceCh/Information-Retrieval-Tool/blob/5acfbb582ecff7b9e1ed7dc5fccf8265b86fd7c5/src/components/OfficialWhitelist.tsx) supplies names, categories and URLs. The [exporter](https://github.com/HoraceCh/Information-Retrieval-Tool/blob/5acfbb582ecff7b9e1ed7dc5fccf8265b86fd7c5/src/components/OfflineDownloader.tsx) embeds that data, the pinyin index and the filtering code in one HTML file. | Searching the saved list requires no model or server. A snapshot can become stale, so export again when the list changes. |
 
-The project also publishes standalone guides on [academic literature search](https://horacech.github.io/Information-Retrieval-Tool/guides/academic-literature-search/), [Boolean search](https://horacech.github.io/Information-Retrieval-Tool/guides/boolean-search/), and [keyword expansion](https://horacech.github.io/Information-Retrieval-Tool/guides/keyword-expansion/).
+The [user guide](https://github.com/HoraceCh/Information-Retrieval-Tool/blob/5acfbb582ecff7b9e1ed7dc5fccf8265b86fd7c5/docs/USER_GUIDE.md) and [developer guide](https://github.com/HoraceCh/Information-Retrieval-Tool/blob/5acfbb582ecff7b9e1ed7dc5fccf8265b86fd7c5/docs/DEVELOPMENT.md) describe the source release candidate. Its public AI mode uses a configured service. A static download cannot supply that service. [Speech adapters](https://github.com/HoraceCh/Information-Retrieval-Tool/blob/5acfbb582ecff7b9e1ed7dc5fccf8265b86fd7c5/docs/SPEECH_PROVIDERS.md) have separate configuration requirements and were outside this check.
 
-## Role and engineering focus
+## Reproduce the offline lookup
 
-I developed the browser-first retrieval workflow, using React, TypeScript, and Vite to combine model-provider configuration, keyword and query generation, validation feedback, and research-resource navigation. The tool is published with source code, usage documentation, and a public demonstration.
+Use desktop Chrome or Chromium with JavaScript and downloads enabled. Start with an empty browser profile in the default mixed Chinese/English interface. No sign-in, model selection or API key is needed.
 
-## Current state and limitations
+1. While online, open the [live application](https://horacech.github.io/Information-Retrieval-Tool/). If the walkthrough appears, close it with the **×** labelled **Exit Tour**.
+2. In the top toolbar, select the download icon titled **一键离线安装与本地部署说明 (Offline & Installer)**. In the HTML section choose **一键打包下载离线版 HTML**. Save the HTML file. No installer is needed.
+3. Close the application tab. Disconnect the browser from the network **before** opening the downloaded HTML file from disk. Keep JavaScript enabled.
+4. In the directory search field type `PubMed`. Inspect the names and addresses without following either external link.
 
-The app is publicly accessible and remains under development. Its structural validator checks a defined subset of formatting and operator issues; **a passing check does not certify** database-specific field codes, proximity or truncation semantics, search recall, or compatibility with a platform's current grammar.
+**Expected** — two entries, one for the main PubMed site and one for advanced search. The check fails if the directory needs a network connection, asks for credentials or omits either address.
 
-The tool does not retrieve, index, or host literature. Model requests go directly from the browser to the selected service provider, and user-provided API keys are stored in browser localStorage without application-level encryption. Users should avoid shared devices and sensitive inputs and review provider-specific privacy and billing terms.
+## Observed results
 
-The offline HTML export is a portable **URL reference directory**, not an offline AI query engine: links and AI generation still require network access, and custom file entries store filenames rather than embedding the files themselves.
+On 31 December 2026 a fresh Chromium session exported the file from the public application. A second offline context opened it via `file:` and returned these two entries for `PubMed`. No HTTP or HTTPS requests were observed during the local lookup.
 
-Further evidence is still needed for retrieval-quality benchmarks, representative database-tested search cases, and comparisons between model drafts and researcher-edited final queries.
+| Entry | Address displayed offline |
+| --- | --- |
+| PubMed | `https://pubmed.ncbi.nlm.nih.gov/` |
+| PubMed高级检索 | `https://pubmed.ncbi.nlm.nih.gov/advanced` |
+
+This result checks the saved directory and its filter. Opening a database or generating an AI query requires a connection. Custom file records store names only. To open a referenced file, keep it beside the exported HTML. The test does not establish retrieval quality, model accuracy, service availability or database coverage.
+
+## Version and source scope
+
+The tested interface displayed **V2.4.0**. The [package manifest](https://github.com/HoraceCh/Information-Retrieval-Tool/blob/5acfbb582ecff7b9e1ed7dc5fccf8265b86fd7c5/package.json) at source revision [5acfbb5](https://github.com/HoraceCh/Information-Retrieval-Tool/commit/5acfbb582ecff7b9e1ed7dc5fccf8265b86fd7c5) also reports 2.4.0. The matching labels do not establish that the deployed bundle came from that commit. The [README](https://github.com/HoraceCh/Information-Retrieval-Tool/blob/5acfbb582ecff7b9e1ed7dc5fccf8265b86fd7c5/README.md) distinguishes the public demo from the release candidate.
+
+The repository includes a [GNU GPL version 3 text](https://github.com/HoraceCh/Information-Retrieval-Tool/blob/5acfbb582ecff7b9e1ed7dc5fccf8265b86fd7c5/LICENSE). [App.tsx](https://github.com/HoraceCh/Information-Retrieval-Tool/blob/5acfbb582ecff7b9e1ed7dc5fccf8265b86fd7c5/src/App.tsx#L1-L4) carries an Apache-2.0 file header. These are source references. I have not assigned a single license expression to all source files, screenshots and third-party resources.
+
+## Further reading
+
+- [Academic literature search](https://horacech.github.io/Information-Retrieval-Tool/guides/academic-literature-search/)
+- [Boolean search](https://horacech.github.io/Information-Retrieval-Tool/guides/boolean-search/)
+- [Keyword expansion](https://horacech.github.io/Information-Retrieval-Tool/guides/keyword-expansion/)
+- [Information retrieval series on Horace Blog](https://blog.horacech.com/series/information-retrieval/)

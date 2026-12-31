@@ -48,11 +48,14 @@ Build the site:
 mise exec -- npm run build
 ```
 
-Preview the production build:
+Preview the Engineering Lab production candidate:
 
 ```bash
-mise exec -- npm run preview
+mise exec -- npm run build:engineering
+mise exec -- npm run preview -- --config astro.engineering.config.mjs
 ```
+
+Use `mise exec -- npm run build` then `mise exec -- npm run preview` for the legacy compatibility site.
 
 ## Theme Color Modes
 
@@ -72,9 +75,7 @@ The public site content license is rendered by the active Astro layout/footer UI
 
 ## Deployment
 
-GitHub Actions deploys the site to GitHub Pages when changes are pushed to `main` or when the workflow is manually triggered.
-
-The workflows run on Ubuntu 24.04 with Node.js 24.14.1 and npm 11.19.1. Deployment installs dependencies with `npm ci`, runs `npm run build`, uploads `dist/`, and publishes through the protected GitHub Pages environment.
+GitHub Actions validates both the legacy `dist/` compatibility site and the Engineering Lab `dist-engineering/` candidate on pull requests and main/dev pushes. The workflows run on Ubuntu 24.04 with Node.js 24.24.0 and npm 12.2.3. Only successful main-push CI archives the exact Engineering candidate; publication is manual-only, defaults to prepare-only, and requires the current main SHA, the validated artifact and explicit Owner approval. See [Release Policy](RELEASE_POLICY.md).
 
 ## Content Structure
 

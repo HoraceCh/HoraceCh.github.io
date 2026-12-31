@@ -36,11 +36,26 @@ Third-party code and assets retain their own licenses and notices. The root Poly
 
 | Material / record | Location | Boundary |
 | --- | --- | --- |
-| React Bits Glass Surface adapted rectangular SVG method | [react-bits-glass-surface-LICENSE.md](./react-bits-glass-surface-LICENSE.md) | MIT + Commons Clause v1.0; the relevant source file also points to this notice. |
+| React Bits Glass Surface adapted rectangular SVG method | [react-bits-glass-surface-LICENSE.md](./react-bits-glass-surface-LICENSE.md) | Upstream labels this notice “MIT + Commons Clause License Condition v1.0”; it includes additional restrictions and is not the standard MIT license. See the full text for the conditions on redistribution of components. |
 | React Bits license copy retained with Home V2 integration research | [home-v2 integration license copy](../design/home-v2/integration/react-bits-LICENSE.md) | Separate third-party notice for the corresponding research/integration material; not a repository-wide grant. |
-| Inter font provenance for Home V2 brand assets | [font provenance record](../design/home-v2/header-brand/license-provenance.md) | The record identifies the Inter project's OFL 1.1 source but does not establish the exact source-font version; it records that no font binary is embedded or fetched. |
+| Inter font provenance for Home V2 brand assets | [font provenance record](../design/home-v2/header-brand/license-provenance.md) | This record covers only the Home V2 brand artwork workflow; the separately shipped Inter font binary is covered by the platform font notice below. |
+| Shipped platform fonts: Instrument Sans, IBM Plex Mono, Inter, DM Sans and Lora | [font copyright records and full OFL](../../astro-public/fonts/plotter/OFL.txt) | SIL OFL 1.1; the record names each binary, including the Inter Bold font shipped separately from the Home V2 brand artwork. |
+| Shipped About fonts: Caveat, Outfit and Source Serif 4 | [Caveat](../../astro-public/fonts/about/caveat-OFL.txt), [Outfit](../../astro-public/fonts/about/outfit-OFL.txt), [Source Serif 4](../../astro-public/fonts/about/sourceserif4-OFL.txt) | SIL OFL 1.1; each record identifies its own font copyright holders. |
+| Plotter: img-comparison-slider and PhotoSwipe | [plotter-notices.txt](../../astro-public/plotter-notices.txt) | MIT; both copyright and permission notices are included in the static assets. |
+| Notes Diagram Reader: PhotoSwipe, D3 and bundled dependencies | [notes-diagram-reader.txt](../../astro-public/licenses/notes-diagram-reader.txt) | MIT, ISC and BSD-3-Clause as listed for each library. |
 
 Dependencies, fonts, icons, media, and other third-party material must be checked against their own upstream license files and notices. The examples above are not an exhaustive inventory of every dependency's license.
+
+### Vendored UI skills
+
+The following development files under `.agents/skills/` match the corresponding paths under `skills/` in [ibelick/skills at `301548b6`](https://github.com/ibelick/skills/tree/301548b627b2415413756e85203f1cd1d47b77b4/skills). Keep [Julien Thibeaut's MIT notice](./ibelick-skills-MIT.txt) with copies or substantial portions of these files.
+
+- `fixing-accessibility/SKILL.md`
+- `fixing-metadata/SKILL.md`
+- `fixing-motion-performance/SKILL.md`
+- `improve-ui/SKILL.md`
+- `improve-ui/agents/openai.yaml`
+- `improve-ui/references/plan-template.md`
 
 ## 5. Reading and applying these terms
 

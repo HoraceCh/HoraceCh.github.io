@@ -1,0 +1,45 @@
+---
+import { readFileSync } from 'node:fs';
+import pages from '../legacy.json';
+import '../../src/components/engineering/gallery.css';
+import '../../src/components/engineering/theme.css';
+export function getStaticPaths(){
+  return Object.entries(pages).map(([path,props])=>({params:{legacy:path.slice(1,-1)},props}));
+}
+const {title,dest,hold,retired,headings}=Astro.props;
+const retainContent=hold&&!retired;
+// Canonical names the destination document; native link preserves its approved fragment.
+const canonicalUrl=new URL(dest);canonicalUrl.hash='';
+// Retain only the public reading surface for routes without an equivalent.
+// Fail closed if the legacy template changes or a requested heading disappears.
+const original=retainContent?readFileSync('dist/'+Astro.params.legacy+'/index.html','utf8'):'';
+const content=original.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1]
+  ?.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'')
+  .replaceAll('data-pagefind-body','data-pagefind-ignore');
+if(retainContent&&(!content||!content.includes('<h1')||headings.some(([id])=>!content.includes('id="'+id+'"'))))throw Error('Missing retained page '+Astro.params.legacy);
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="robots" content="noindex"/>
+{!hold&&<link rel="canonical" href={canonicalUrl.href}/>}
+<title>{title} · Horace</title>
+</head>
+<body>
+<main class="wrap">
+{!retainContent&&<h1>{title}</h1>}
+<p>{retired?'This content has been intentionally retired. There is no direct replacement. The link below leads to related research material.':hold?'No direct replacement has been confirmed. The following page is related material.':'This page has moved. Follow the page link or choose a section.'}</p>
+<p><a href={dest}>{retired?'Browse related embodied AI and VLA material':hold?'Browse related material':'Continue to '+new URL(dest).hostname} →</a></p>
+{retainContent?<div class="original" set:html={content}/>:<ul>{headings.map(([id,label,target])=><li id={id}>{target?<a href={dest+'#'+target}>{label} →</a>:<span>{label} · No matching section. <a href={dest}>Browse related content</a></span>}</li>)}</ul>}
+<nav><a href="/projects/">Projects</a> · <a href="https://horacech.com/">Portal</a> · <a href="https://blog.horacech.com/">Blog</a></nav>
+</main></body></html>
+<style>
+main{padding:10vh 0;max-width:46rem;overflow-wrap:anywhere;line-height:1.65}
+h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.1}
+p,nav{margin:1.5rem 0}a{color:var(--accent);text-decoration:underline}
+li{padding:.45rem;scroll-margin:20vh}li:target{background:var(--accent-soft);font-weight:bold}
+.original :global(h2){margin-top:1.6rem}.original :global(p){margin:1rem 0}
+.original :global(a){color:var(--accent);text-decoration:underline;margin-right:.35em}
+.original :global(.note-outline){display:none}
+</style>

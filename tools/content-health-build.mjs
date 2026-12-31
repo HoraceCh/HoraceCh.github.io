@@ -32,7 +32,8 @@ export function checkInventory(b, r, baselineTree) {
 function extract(root, ref) {
   const paths = ['src', 'astro-public', 'astro.config.mjs', 'package.json', 'tsconfig.json',
     // ls-tree selects only blobs present at this revision, including pre-plugin histories.
-    'tools/satteri-katex.mjs', 'tools/satteri-task-labels.mjs', 'tools/note-image-metadata.mjs'];
+    'tools/satteri-katex.mjs', 'tools/satteri-task-labels.mjs', 'tools/note-image-metadata.mjs',
+    'tools/satteri-bare-url-boundaries.mjs', 'tools/satteri-redundant-link-icon.mjs'];
   const lines = git('ls-tree', '-rz', ref, '--', ...paths).split('\0').filter(Boolean);
   const files = lines.map(line => {
     const [, oid, name] = /^100644 blob ([a-f0-9]{40})\t(.+)$/.exec(line);

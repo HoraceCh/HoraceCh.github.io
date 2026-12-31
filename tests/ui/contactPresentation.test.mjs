@@ -12,7 +12,7 @@ test('Contact exposes only the approved native email and GitHub endpoints in pri
     assert.doesNotMatch(attrs, /target=|download|onclick|role=|tabindex=/i);
     return [attrs.match(/href="([^"]+)"/)?.[1], text(label)];
   }), [
-    ['mailto:horacebuddle@gmail.com', 'horacebuddle@gmail.com'],
+    ['mailto:chenhao@student.cup.edu.cn', 'chenhao@student.cup.edu.cn'],
     ['https://github.com/HoraceCh', 'GitHub · HoraceCh'],
   ]);
   assert.doesNotMatch(article, /<form|<input|<button|<script|astro-island|LinkedIn|Personal site|href="\/contact\//i);

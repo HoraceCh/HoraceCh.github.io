@@ -1,6 +1,6 @@
 # HoraceCh.github.io
 
-> Source repository for [Horace Chan's personal website](https://horacech.github.io/) — a personal portfolio and public knowledge garden documenting engineering work, robotics interests, and technical learning.
+> Source repository for [Horace Engineering Lab](https://horacech.github.io/) — engineering projects, interactive studies, and research workflow evidence. The existing personal website remains live until the Owner-approved manual migration.
 
 [![Deploy to GitHub Pages](https://github.com/HoraceCh/HoraceCh.github.io/actions/workflows/deploy.yml/badge.svg)](https://github.com/HoraceCh/HoraceCh.github.io/actions/workflows/deploy.yml)
 ![Astro 7](https://img.shields.io/badge/Astro-7-BC52EE?logo=astro&logoColor=white)
@@ -11,9 +11,7 @@
 
 ## Project Overview
 
-This repository contains the source code, content collections, static assets, and maintenance documentation for my personal website.
-
-The site is built with **Astro**, generated as a static website, and deployed to **GitHub Pages**. It brings together a concise personal and engineering profile with public project records and selected learning notes.
+This repository contains the Engineering Lab source, preserved public compatibility content and assets, and maintenance documentation. The Engineering Lab candidate is a separate static Astro build; the personal identity moves to [Portal](https://horacech.com/) and research notes to [Blog](https://blog.horacech.com/). Old URLs retain explicit native links, approved holding pages or clear retirement notices. Separately hosted GitHub Pages applications are not included in this site artifact.
 
 The main topics represented on the site include mechanical engineering, robotics, embodied AI, Vision-Language-Action (VLA) models, robot control, and AI-assisted research workflows. Project and note entries may document work in progress; they are not all presented as completed engineering outcomes.
 
@@ -35,7 +33,7 @@ The main topics represented on the site include mechanical engineering, robotics
 - **Focused note reader** — a static reading experience with heading outline, backlinks, readable code blocks, and code-copy controls.
 - **Bilingual site search** — build-time [Pagefind](https://pagefind.app/) indexes for English and Simplified Chinese content.
 - **Light and dark themes** — theme-aware site styling across the main pages and reading experience.
-- **Static deployment** — the production site is built into `dist/` and published through GitHub Actions and GitHub Pages.
+- **Static deployment** — the Engineering Lab production candidate is built into `dist-engineering/`; the legacy `dist/` remains a compatibility build and is never the new release artifact.
 
 The Notes area is a static publishing and discovery layer inspired by parts of an Obsidian workflow. It is not a full Obsidian clone and does not execute Dataview or DataviewJS content.
 
@@ -83,11 +81,11 @@ Astro will print the local development URL in the terminal.
 ### Build and preview
 
 ```bash
-npm run build
-npm run preview
+npm run build:engineering
+npm run preview -- --config astro.engineering.config.mjs
 ```
 
-The build generates the static website in `dist/` and creates the Pagefind search indexes. Run `npm run preview` after a successful build to inspect the production output locally.
+The production candidate and its project Pagefind index are generated in `dist-engineering/`. For the legacy compatibility build and note-search regression tests, run `npm run build` and `npm run preview` separately. The engineering build also regenerates `dist/` for preserved content/assets; it is not the production artifact.
 
 For additional maintenance guidance, see [Development Guide](docs/DEVELOPMENT.md).
 
@@ -144,11 +142,11 @@ Astro's public asset directory is configured as `astro-public/` in `astro.config
 
 ## CI and Deployment
 
-- **Pull requests to `main`** run the validation workflow, which installs dependencies, builds the site, and runs automated tests.
-- **Pushes to `main`** trigger the GitHub Pages deployment workflow.
-- The deployment workflow builds the site and publishes the generated `dist/` output through the GitHub Pages environment.
+- **Pull requests to `main` and pushes to `dev` or `main`** build/test both products: the legacy compatibility output first, then the Engineering Lab production candidate.
+- Successful **push-main** CI alone archives the verified Engineering Lab Pages tar as `lab-pages-<SHA>-<attempt>`; it does **not** deploy. No dev/PR run or ordinary push publishes the site.
+- The Owner-controlled [manual deployment workflow](docs/RELEASE_POLICY.md) defaults to prepare-only, verifies the original CI artifact and its `engineering-release.json` receipt, and publishes only after a separate explicit `deploy=true` dispatch matching current main. It never rebuilds the candidate.
 
-Generated build output is not maintained as source content; update the source files and let the workflow produce the deployment artifact.
+See the [Engineering Lab migration contract](docs/engineering/README.md) for the old-map, held pages, independent app prefixes, and acceptance boundaries. Generated output is not committed.
 
 ## Further Documentation
 

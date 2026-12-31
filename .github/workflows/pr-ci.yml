@@ -42,7 +42,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build Astro
+      - name: Build legacy compatibility site
         run: npm run build
 
       - name: Run automated tests
@@ -89,10 +89,27 @@ jobs:
           echo "::warning::Historical browser diagnostics failed. Inspect the extended group before changing any baseline."
           echo "Extended browser diagnostics failed; see individual suites above. Required browser checks are reported separately." >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Archive validated production candidate (no deployment)
+      # The engineering prebuild recreates dist without Pagefind, so keep the
+      # full legacy browser/test suite above, before building this target.
+      - name: Build Engineering Lab publication candidate
+        run: npm run build:engineering
+
+      - name: Verify Engineering migration and mock exact artifact handoff
+        run: python -B tests/release/engineering_release_test.py
+
+      - name: Run Engineering Lab browser acceptance
+        env:
+          PLAYWRIGHT_MODULE: ${{ github.workspace }}/tests/ui/harness/node_modules/playwright-core
+        run: node tests/release/engineering.browser.mjs
+
+      - name: Attest exact Engineering Lab output and revision
+        run: python -B tools/check-engineering-release.py --prepare --sha "$GITHUB_SHA"
+
+      - name: Archive validated Engineering Lab production candidate (no deployment)
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
         with:
           name: lab-pages-${{ github.sha }}-${{ github.run_attempt }}
-          path: ./dist
+          path: ./dist-engineering
+          include-hidden-files: false
           retention-days: 7

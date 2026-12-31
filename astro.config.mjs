@@ -1,5 +1,7 @@
 import { satteri } from '@astrojs/markdown-satteri';
+import { safeBareUrlBoundaries } from './tools/satteri-bare-url-boundaries.mjs';
 import { taskLabels } from './tools/satteri-task-labels.mjs';
+import { redundantLinkIcon } from './tools/satteri-redundant-link-icon.mjs';
 import { mathMdast, mathHast } from './tools/satteri-katex.mjs';
 import { globSync, existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -239,6 +241,17 @@ function slash(value) {
   return value.replace(/\\/g, '/');
 }
 
+// The synthetic FK study is an explicit dev-only route, not a publication input.
+const labDevPreview = {
+  name: 'lab-fk-local-preview',
+  hooks: {
+    'astro:config:setup': ({ command, injectRoute }) => {
+      if (command !== 'dev' || process.env.LAB_FK_PREVIEW !== '1') return;
+      injectRoute({ pattern: '/__lab-preview/fk', entrypoint: new URL('./src/lab-preview/fk/page.astro', import.meta.url) });
+    },
+  },
+};
+
 // Astro bundles raw collection bodies before the route renderer runs. Reject
 // unsafe Canvas input before that intermediate can be written into the output.
 const canvasPreflight = {
@@ -257,7 +270,7 @@ const canvasPreflight = {
 };
 
 export default defineConfig({
-  markdown: { processor: satteri({ features: { math: { singleDollarTextMath: true } }, mdastPlugins: [mathMdast], hastPlugins: [mathHast, taskLabels] }) },
+  markdown: { processor: satteri({ features: { math: { singleDollarTextMath: true } }, mdastPlugins: [safeBareUrlBoundaries, redundantLinkIcon, mathMdast], hastPlugins: [mathHast, taskLabels] }) },
   site: 'https://horacech.github.io',
   output: 'static',
   prefetch: {
@@ -266,7 +279,7 @@ export default defineConfig({
   },
   publicDir: './astro-public',
   cacheDir: '.astro/cache',
-  integrations: [canvasPreflight, generatedNoteImageGeometry()],
+  integrations: [canvasPreflight, generatedNoteImageGeometry(), labDevPreview],
   vite: {
     cacheDir: '.astro/vite',
     plugins: [generatedNoteAssetFallback()],

@@ -1,4 +1,5 @@
 ---
+import { formatCivilDate } from '../utils/civilDate';
 import type { NoteModuleNode } from '../utils/noteModules';
 import { flattenNoteModuleTree } from '../utils/noteModules';
 import { noteHref } from '../utils/notePublication';
@@ -14,14 +15,7 @@ const {
   emptyMessage = 'No public collections or modules are available yet.',
   showChildren = true,
 } = Astro.props;
-const formatDate = (date: Date | undefined) =>
-  date
-    ? new Intl.DateTimeFormat('en', {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-      }).format(date)
-    : undefined;
+const formatDate = (date: Date | undefined) => date ? formatCivilDate(date) : undefined;
 ---
 
 {

@@ -1,0 +1,339 @@
+{
+  "profile": "horace-project-managed/v2-proposal",
+  "base": {
+    "id": "synthetic-case",
+    "slug": "synthetic-case",
+    "published": false,
+    "title": "Synthetic calibration case",
+    "category": "Test",
+    "description": "Synthetic input only",
+    "date": "2026-12-30"
+  },
+  "allowlistedArticleURLs": [
+    "https://example.invalid/blog/calibration/"
+  ],
+  "approvedEvidenceURLs": [
+    "https://example.invalid/evidence/result/"
+  ],
+  "imagePaths": [
+    "/images/fixture.png"
+  ],
+  "cases": [
+    {
+      "id": "v1-no-new-keys",
+      "patch": {},
+      "ok": true
+    },
+    {
+      "id": "project-type-valid",
+      "patch": {
+        "projectType": "software-tool"
+      },
+      "ok": true
+    },
+    {
+      "id": "project-type-unknown",
+      "patch": {
+        "projectType": "other-tool"
+      },
+      "ok": false
+    },
+    {
+      "id": "scoped-license-valid",
+      "patch": {
+        "license": {
+          "scope": "code",
+          "spdx": "MIT"
+        }
+      },
+      "ok": true
+    },
+    {
+      "id": "unscoped-license",
+      "patch": {
+        "license": "MIT"
+      },
+      "ok": false
+    },
+    {
+      "id": "unknown-license-id",
+      "patch": {
+        "license": {
+          "scope": "code",
+          "spdx": "made-up"
+        }
+      },
+      "ok": false
+    },
+    {
+      "id": "version-valid",
+      "patch": {
+        "version": "rev-B"
+      },
+      "ok": true
+    },
+    {
+      "id": "version-numeric",
+      "patch": {
+        "version": 2
+      },
+      "ok": false
+    },
+    {
+      "id": "version-untrimmed",
+      "patch": {
+        "version": " rev-B"
+      },
+      "ok": false
+    },
+    {
+      "id": "related-article-valid",
+      "patch": {
+        "relatedArticles": [
+          {
+            "label": "Methods note",
+            "url": "https://example.invalid/blog/calibration/"
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "id": "related-article-unapproved",
+      "patch": {
+        "relatedArticles": [
+          {
+            "label": "Methods note",
+            "url": "https://example.invalid/internal/"
+          }
+        ]
+      },
+      "ok": false
+    },
+    {
+      "id": "related-article-duplicates",
+      "patch": {
+        "relatedArticles": [
+          {
+            "label": "A",
+            "url": "https://example.invalid/blog/calibration/"
+          },
+          {
+            "label": "B",
+            "url": "https://example.invalid/blog/calibration/"
+          }
+        ]
+      },
+      "ok": false
+    },
+    {
+      "id": "reproduction-valid",
+      "patch": {
+        "reproduction": {
+          "status": "partial"
+        }
+      },
+      "ok": true
+    },
+    {
+      "id": "reproduction-verified-with-proof",
+      "patch": {
+        "reproduction": {
+          "status": "reproducible",
+          "evidenceUrl": "https://example.invalid/evidence/result/"
+        },
+        "evidence": [
+          {
+            "label": "Test result",
+            "url": "https://example.invalid/evidence/result/",
+            "type": "benchmark"
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "id": "reproduction-unsubstantiated",
+      "patch": {
+        "reproduction": {
+          "status": "reproducible"
+        }
+      },
+      "ok": false
+    },
+    {
+      "id": "reproduction-unknown",
+      "patch": {
+        "reproduction": {
+          "status": "planned"
+        }
+      },
+      "ok": false
+    },
+    {
+      "id": "evidence-video-valid",
+      "patch": {
+        "evidence": [
+          {
+            "label": "Fixture",
+            "url": "https://example.invalid/evidence/result/",
+            "type": "video"
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "id": "evidence-video-unapproved",
+      "patch": {
+        "evidence": [
+          {
+            "label": "Fixture",
+            "url": "https://example.invalid/internal/",
+            "type": "video"
+          }
+        ]
+      },
+      "ok": false
+    },
+    {
+      "id": "evidence-benchmark-valid",
+      "patch": {
+        "evidence": [
+          {
+            "label": "Fixture",
+            "url": "https://example.invalid/evidence/result/",
+            "type": "benchmark"
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "id": "evidence-benchmark-unapproved",
+      "patch": {
+        "evidence": [
+          {
+            "label": "Fixture",
+            "url": "https://example.invalid/internal/",
+            "type": "benchmark"
+          }
+        ]
+      },
+      "ok": false
+    },
+    {
+      "id": "evidence-unknown-type",
+      "patch": {
+        "evidence": [
+          {
+            "label": "Test",
+            "url": "https://example.invalid/evidence/result/",
+            "type": "internal-report"
+          }
+        ]
+      },
+      "ok": false
+    },
+    {
+      "id": "unknown-top",
+      "patch": {
+        "authorEmail": "none"
+      },
+      "ok": false
+    },
+    {
+      "id": "unknown-nested",
+      "patch": {
+        "reproduction": {
+          "status": "partial",
+          "authorEmail": "none"
+        }
+      },
+      "ok": false
+    },
+    {
+      "id": "image-absent",
+      "patch": {
+        "images": [
+          {
+            "src": "/images/missing.png",
+            "alt": "Fixture"
+          }
+        ]
+      },
+      "ok": false
+    },
+    {
+      "id": "image-existing",
+      "patch": {
+        "images": [
+          {
+            "src": "/images/fixture.png",
+            "alt": "Fixture"
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "id": "duplicate-id-global",
+      "patch": {},
+      "ok": false,
+      "other": {
+        "id": "synthetic-case",
+        "slug": "different",
+        "published": true,
+        "title": "Synthetic calibration case",
+        "category": "Test",
+        "description": "Synthetic input only",
+        "date": "2026-12-30"
+      }
+    },
+    {
+      "id": "duplicate-slug-global",
+      "patch": {},
+      "ok": false,
+      "other": {
+        "id": "different",
+        "slug": "synthetic-case",
+        "published": true,
+        "title": "Synthetic calibration case",
+        "category": "Test",
+        "description": "Synthetic input only",
+        "date": "2026-12-30"
+      }
+    },
+    {
+      "id": "draft-never-discoverable",
+      "patch": {
+        "published": false
+      },
+      "ok": true,
+      "expectedViews": []
+    },
+    {
+      "id": "secondary-routable-listed",
+      "patch": {
+        "published": true,
+        "visibility": "secondary"
+      },
+      "ok": true,
+      "expectedViews": [
+        "detail",
+        "listed"
+      ]
+    },
+    {
+      "id": "hidden-not-draft",
+      "patch": {
+        "published": true,
+        "visibility": "hidden"
+      },
+      "ok": true,
+      "expectedViews": [
+        "detail"
+      ]
+    }
+  ]
+}

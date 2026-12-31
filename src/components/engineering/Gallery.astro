@@ -9,6 +9,7 @@ import ProjectFigure from '../../components/projects/ProjectFigure.astro';
 import ProjectEvidence from '../../components/projects/ProjectEvidence.astro';
 import Study from './Study.astro';
 import Viewer from './Viewer.astro';
+import CloudflareWebAnalytics from '../CloudflareWebAnalytics.astro';
 import mark from './mark.svg?url';
 import socialCard from './social-card.png?url';
 import './gallery.css';
@@ -125,4 +126,5 @@ const socialHeight=previewMedia?.height ?? 630;
 <footer class="wrap"><span>Horace Chan / Engineering Lab</span><a href="/archive/">Archive</a><a href="/search/">Search documentation</a></footer>
 <script src="./gallery.mjs"></script>
 <script src="./lookup.mjs"></script>
+{!Astro.url.pathname.startsWith('/search/pagefind-') && <CloudflareWebAnalytics />}
 </body></html>

@@ -99,3 +99,19 @@ const plate = project.data.id === 'robomaster-2026-engineering-robot' ? 'hardwar
     });
   </script>
 </Layout>
+
+<style>
+  .project-detail > :global(table) {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .project-detail > :global(table :is(th, td)) {
+    min-width: 9rem;
+    vertical-align: top;
+  }
+  .project-detail :global(code) {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+</style>

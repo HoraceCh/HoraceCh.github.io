@@ -1,4 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <style>
+    @media (prefers-color-scheme: dark) {
+      #golden-silhouette { fill: #E4EEFF; stroke: none; }
+      #dark-structure-1, #dark-structure-2 { fill: #A6C5ED; }
+    }
+  </style>
   <g id="micro-production-scale" transform="translate(512 512) scale(1.56) translate(-512 -512)">
   <g id="horace-structural-h">
     <polygon id="golden-silhouette" points="235.5,217.5 235.5,769.5 402.5,702.5 402.5,577.5 452.5,557.5 621.5,588.5 622.5,702.5 787.5,769.5 787.5,217.5 622.5,286.5 620.5,367.5 365.5,468.5 365.5,453.5 402.5,439.5 402.5,286.5" fill="#163960" stroke="#03050F" stroke-width="0.5" stroke-linejoin="miter"/>

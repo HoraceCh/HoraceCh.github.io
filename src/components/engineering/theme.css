@@ -36,5 +36,4 @@
 @media(prefers-color-scheme:dark){
   .fk-study .fk-joints .fk-reset{background:var(--surface);color:var(--text)}
   .filters input::placeholder{color:var(--muted)}
-  .brand img{background:white;padding:2px;border-radius:4px}
 }

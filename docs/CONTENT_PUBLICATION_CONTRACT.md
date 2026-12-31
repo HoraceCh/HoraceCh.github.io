@@ -89,7 +89,7 @@ git fetch origin main
 git diff --check origin/main...HEAD
 ```
 
-The PR validation workflow runs the first three commands on pull requests targeting `main`; deployment runs only from `main`. Record the exact proposed commit, command exit statuses, Project and Note route presence/absence for affected slugs, and the PR validation result. A passing build demonstrates the current Website consumer checks, including error-severity rejection. It does not replace the stricter HC-16 admission check for generated Note ownership, current registry state, and stable Project identities and slugs.
+The PR validation workflow runs the first three commands on pull requests targeting `main` and on pushes to `main`/ `dev`; deployment requires a separate explicit manual request on `main` and the exact successful push-main CI artifact. The commit recorded by Pages must equal both the dispatch SHA and artifact SHA. Record the exact proposed commit, command exit statuses, Project and Note route presence/absence for affected slugs, and the PR validation result. A passing build demonstrates the current Website consumer checks, including error-severity rejection. It does not replace the stricter HC-16 admission check for generated Note ownership, current registry state, and stable Project identities and slugs.
 
 ## Offline Content Health projection (HC-311, RC2-DG2)
 

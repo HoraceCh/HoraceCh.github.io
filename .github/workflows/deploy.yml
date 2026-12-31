@@ -1,78 +1,228 @@
 name: Deploy Astro site to GitHub Pages
 
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
+    inputs:
+      candidate_sha:
+        description: "Full SHA of the validated current main commit"
+        required: true
+        type: string
+      release_version:
+        description: "Release label (vX.Y.Z); does not create a tag"
+        required: true
+        type: string
+      ci_run_id:
+        description: "Successful PR Validation push-main run ID"
+        required: true
+        type: string
+      artifact_id:
+        description: "Validated Pages artifact ID (required for deploy)"
+        required: false
+        type: string
+      artifact_digest:
+        description: "Validated artifact SHA-256 including sha256: (required for deploy)"
+        required: false
+        type: string
+      deploy:
+        description: "Publish to production (unchecked = prepare only)"
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: ${{ github.ref == 'refs/heads/main' && 'pages' || format('pages-disabled-{0}', github.run_id) }}
-  cancel-in-progress: true
+  group: ${{ github.ref == 'refs/heads/main' && inputs.deploy && 'pages' || format('pages-prepare-{0}', github.run_id) }}
+  cancel-in-progress: false
 
 jobs:
   build:
-    if: github.ref == 'refs/heads/main'
+    name: Verify exact CI candidate
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
     outputs:
       deployed_sha: ${{ steps.candidate.outputs.sha }}
+      artifact_name: ${{ steps.stage.outputs.name }}
+      artifact_id: ${{ steps.upload.outputs.artifact-id }}
+      artifact_digest: ${{ steps.upload.outputs.artifact-digest }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.sha }}
-
-      - name: Identify deployment candidate
-        id: candidate
+      - name: Reject unauthorized or ambiguous release
+        env:
+          CANDIDATE_SHA: ${{ inputs.candidate_sha }}
+          RELEASE_VERSION: ${{ inputs.release_version }}
+          CI_RUN_ID: ${{ inputs.ci_run_id }}
+          ARTIFACT_ID: ${{ inputs.artifact_id }}
+          ARTIFACT_DIGEST: ${{ inputs.artifact_digest }}
+          DEPLOY: ${{ inputs.deploy }}
         run: |
-          sha="$(git rev-parse HEAD)"
-          test "$sha" = "$GITHUB_SHA"
-          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY_ID" = 1282829669
+          test "$GITHUB_REPOSITORY" = HoraceCh/HoraceCh.github.io
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_EVENT_NAME" = workflow_dispatch
+          test "$GITHUB_ACTOR_ID" = 53943698
+          test "$GITHUB_ACTOR" = HoraceCh
+          test "$GITHUB_TRIGGERING_ACTOR" = HoraceCh
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          [[ "$CANDIDATE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$CANDIDATE_SHA" = "$GITHUB_SHA"
+          [[ "$RELEASE_VERSION" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          [[ "$CI_RUN_ID" =~ ^[1-9][0-9]{0,19}$ ]]
+          [[ "$DEPLOY" = true || "$DEPLOY" = false ]]
+          if [ "$DEPLOY" = true ] || [ -n "$ARTIFACT_ID" ] || [ -n "$ARTIFACT_DIGEST" ]; then
+            [[ "$ARTIFACT_ID" =~ ^[1-9][0-9]{0,19}$ ]]
+            [[ "$ARTIFACT_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
+          fi
 
-      - name: Setup Node
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - name: Verify successful push-main CI for the exact SHA
+        id: candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE_SHA: ${{ inputs.candidate_sha }}
+          CI_RUN_ID: ${{ inputs.ci_run_id }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CI_RUN_ID" > "$RUNNER_TEMP/ci.json"
+          jq -e --arg sha "$CANDIDATE_SHA" --arg id "$CI_RUN_ID" '
+            (.id|tostring) == $id and .workflow_id == 329172217 and
+            .path == ".github/workflows/pr-ci.yml" and .event == "push" and
+            .head_branch == "main" and .head_sha == $sha and
+            .status == "completed" and .conclusion == "success" and
+            .repository.id == 1282829669 and .head_repository.id == 1282829669
+          ' "$RUNNER_TEMP/ci.json" >/dev/null
+          echo "sha=$CANDIDATE_SHA" >> "$GITHUB_OUTPUT"
+          echo "artifact_name=lab-pages-$CANDIDATE_SHA-$(jq -r .run_attempt "$RUNNER_TEMP/ci.json")" >> "$GITHUB_OUTPUT"
+
+      - name: Select and download the exact validated Pages archive
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE_SHA: ${{ inputs.candidate_sha }}
+          CI_RUN_ID: ${{ inputs.ci_run_id }}
+          SOURCE_NAME: ${{ steps.candidate.outputs.artifact_name }}
+          APPROVED_ID: ${{ inputs.artifact_id }}
+          APPROVED_DIGEST: ${{ inputs.artifact_digest }}
+          RELEASE_VERSION: ${{ inputs.release_version }}
+          DEPLOY: ${{ inputs.deploy }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CI_RUN_ID/artifacts?per_page=100" > "$RUNNER_TEMP/artifacts.json"
+          id="$(jq -er --arg name "$SOURCE_NAME" '
+            if .total_count > 100 then error("ambiguous artifact list") else .artifacts end |
+            map(select(.name == $name)) |
+            if length == 1 then .[0].id else error("missing or ambiguous CI artifact") end
+          ' "$RUNNER_TEMP/artifacts.json")"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id" > "$RUNNER_TEMP/source-artifact.json"
+          digest="$(jq -er --arg id "$id" --arg run "$CI_RUN_ID" --arg sha "$CANDIDATE_SHA" --arg name "$SOURCE_NAME" '
+            select((.id|tostring) == $id and .name == $name and .expired == false and
+              (.workflow_run.id|tostring) == $run and .workflow_run.head_sha == $sha and
+              .workflow_run.head_branch == "main" and .workflow_run.repository_id == 1282829669 and
+              .workflow_run.head_repository_id == 1282829669) |
+            .digest|select(test("^sha256:[0-9a-f]{64}$"))
+          ' "$RUNNER_TEMP/source-artifact.json")"
+          if [ -n "$APPROVED_ID" ]; then
+            test "$id" = "$APPROVED_ID"
+            test "$digest" = "$APPROVED_DIGEST"
+          fi
+          mkdir -p "$RUNNER_TEMP/verified-pages"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/source.zip"
+          printf '%s  %s\n' "${digest#sha256:}" "$RUNNER_TEMP/source.zip" | sha256sum --check --strict
+          test "$(unzip -Z1 "$RUNNER_TEMP/source.zip")" = artifact.tar
+          unzip -p "$RUNNER_TEMP/source.zip" artifact.tar > "$RUNNER_TEMP/verified-pages/artifact.tar"
+          test -s "$RUNNER_TEMP/verified-pages/artifact.tar"
+          tar -tf "$RUNNER_TEMP/verified-pages/artifact.tar" >/dev/null
+          tar_sha="$(sha256sum "$RUNNER_TEMP/verified-pages/artifact.tar" | cut -d' ' -f1)"
+          echo "tar_sha=$tar_sha" >> "$GITHUB_OUTPUT"
+          {
+            echo "## Verified release candidate (no automatic publication)"
+            printf -- '- Release: `%s`\n- SHA: `%s`\n- CI run: `%s`\n- Artifact ID: `%s`\n- Artifact digest: `%s`\n- Pages tar SHA-256: `%s`\n- Publish requested: %s\n' "$RELEASE_VERSION" "$CANDIDATE_SHA" "$CI_RUN_ID" "$id" "$digest" "$tar_sha" "$DEPLOY"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Plan immutable Pages handoff
+        if: inputs.deploy
+        id: stage
+        run: echo "name=github-pages-$GITHUB_RUN_ID" >> "$GITHUB_OUTPUT"
+
+      - name: Upload the original CI tar without rebuilding
+        if: inputs.deploy
+        id: upload
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          node-version: '24.24.0'
-          package-manager-cache: false
+          name: ${{ steps.stage.outputs.name }}
+          path: ${{ runner.temp }}/verified-pages/artifact.tar
+          retention-days: 1
+          if-no-files-found: error
 
-      - name: Setup npm
-        working-directory: ${{ runner.temp }}
-        run: npm install --global npm@12.2.3
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build Astro
-        run: npm run build
-
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v5
-        with:
-          path: ./dist
+      - name: Verify the staged Pages artifact byte for byte
+        if: inputs.deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STAGED_ID: ${{ steps.upload.outputs.artifact-id }}
+          STAGED_DIGEST: ${{ steps.upload.outputs.artifact-digest }}
+          STAGED_NAME: ${{ steps.stage.outputs.name }}
+          TAR_SHA: ${{ steps.source.outputs.tar_sha }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$STAGED_ID" > "$RUNNER_TEMP/staged.json"
+          # upload-artifact's output historically has no prefix; accept only the
+          # two known encodings of the same SHA-256 and require API equality.
+          digest="${STAGED_DIGEST#sha256:}"
+          [[ "$digest" =~ ^[0-9a-f]{64}$ ]]
+          jq -e --arg id "$STAGED_ID" --arg digest "sha256:$digest" --arg name "$STAGED_NAME" --arg run "$GITHUB_RUN_ID" --arg sha "$GITHUB_SHA" '
+            (.id|tostring) == $id and .name == $name and .digest == $digest and .expired == false and
+            (.workflow_run.id|tostring) == $run and .workflow_run.head_sha == $sha and
+            .workflow_run.repository_id == 1282829669
+          ' "$RUNNER_TEMP/staged.json" >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$STAGED_ID/zip" > "$RUNNER_TEMP/staged.zip"
+          printf '%s  %s\n' "$digest" "$RUNNER_TEMP/staged.zip" | sha256sum --check --strict
+          test "$(unzip -Z1 "$RUNNER_TEMP/staged.zip")" = artifact.tar
+          test "$(unzip -p "$RUNNER_TEMP/staged.zip" artifact.tar | sha256sum | cut -d' ' -f1)" = "$TAR_SHA"
+          printf '\n- Verified staged artifact ID: `%s`\n- Verified staged digest: `sha256:%s`\n' "$STAGED_ID" "$digest" >> "$GITHUB_STEP_SUMMARY"
 
   deploy:
-    if: github.ref == 'refs/heads/main'
+    if: ${{ github.event_name == 'workflow_dispatch' && github.repository_id == '1282829669' && github.ref == 'refs/heads/main' && github.actor_id == '53943698' && github.triggering_actor == 'HoraceCh' && github.run_attempt == 1 && inputs.deploy }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-24.04
     needs: build
+    permissions:
+      pages: write
+      id-token: write
+      actions: read
     steps:
+      - name: Verify staged archive is unique and active
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ID: ${{ needs.build.outputs.artifact_id }}
+          DIGEST: ${{ needs.build.outputs.artifact_digest }}
+          NAME: ${{ needs.build.outputs.artifact_name }}
+          SHA: ${{ needs.build.outputs.deployed_sha }}
+        run: |
+          set -euo pipefail
+          test "$SHA" = "$GITHUB_SHA"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" |
+            jq -e --arg id "$ID" --arg name "$NAME" --arg digest "sha256:${DIGEST#sha256:}" '
+              .total_count <= 100 and
+              ([.artifacts[]|select(.name == $name)] | length) == 1 and
+              any(.artifacts[]; (.id|tostring) == $id and .name == $name and .digest == $digest and .expired == false)
+            ' >/dev/null
+
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
+        with:
+          artifact_name: ${{ needs.build.outputs.artifact_name }}
 
     outputs:
       page_url: ${{ steps.deployment.outputs.page_url }}
 
   release_metadata:
     name: Linear metadata (separate from Pages deployment)
-    if: ${{ always() && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
+    if: ${{ always() && github.repository_id == '1282829669' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.deploy && github.actor_id == '53943698' && github.triggering_actor == 'HoraceCh' }}
     needs: [build, deploy]
     runs-on: ubuntu-24.04
     permissions:
@@ -85,6 +235,7 @@ jobs:
         with:
           ref: ${{ needs.build.outputs.deployed_sha }}
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Verify deployed SHA
         if: ${{ needs.deploy.result == 'success' }}
@@ -97,7 +248,7 @@ jobs:
       - name: Linear Release
         id: linear
         if: ${{ needs.deploy.result == 'success' }}
-        uses: linear/linear-release-action@v0.18.0
+        uses: linear/linear-release-action@d4af10092984f9bc6d5efa075b242bdf01333463 # v0.18.0
         with:
           access_key: ${{ secrets.LINEAR_ACCESS_KEY }}
           command: sync
@@ -126,6 +277,7 @@ jobs:
           BUILD_RESULT: ${{ needs.build.result }}
           PAGES_RESULT: ${{ needs.deploy.result }}
           DEPLOYED_SHA: ${{ needs.build.outputs.deployed_sha }}
+          RELEASE_LABEL: ${{ inputs.release_version }}
           LINEAR_OUTCOME: ${{ steps.linear.outcome }}
           RECEIPT_OUTCOME: ${{ steps.receipt.outcome }}
         run: |
@@ -142,6 +294,7 @@ jobs:
           {
             echo "## Production deployment accounting"
             printf '\n- Candidate SHA: `%s`\n' "$DEPLOYED_SHA"
+            printf -- '- Requested release label: %s\n' "$RELEASE_LABEL"
             printf -- '- CI/build: %s\n- Pages deployment: %s\n' "$BUILD_RESULT" "$PAGES_RESULT"
             printf -- '- Result: %s\n' "$status"
           } >> "$GITHUB_STEP_SUMMARY"

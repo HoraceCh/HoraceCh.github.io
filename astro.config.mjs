@@ -1,5 +1,7 @@
 import { satteri } from '@astrojs/markdown-satteri';
+import { safeBareUrlBoundaries } from './tools/satteri-bare-url-boundaries.mjs';
 import { taskLabels } from './tools/satteri-task-labels.mjs';
+import { redundantLinkIcon } from './tools/satteri-redundant-link-icon.mjs';
 import { mathMdast, mathHast } from './tools/satteri-katex.mjs';
 import { globSync, existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -268,7 +270,7 @@ const canvasPreflight = {
 };
 
 export default defineConfig({
-  markdown: { processor: satteri({ features: { math: { singleDollarTextMath: true } }, mdastPlugins: [mathMdast], hastPlugins: [mathHast, taskLabels] }) },
+  markdown: { processor: satteri({ features: { math: { singleDollarTextMath: true } }, mdastPlugins: [safeBareUrlBoundaries, redundantLinkIcon, mathMdast], hastPlugins: [mathHast, taskLabels] }) },
   site: 'https://horacech.github.io',
   output: 'static',
   prefetch: {

@@ -46,7 +46,7 @@ const description =
   `${node.title} groups ${node.ordinaryNoteCount} ordinary note${node.ordinaryNoteCount === 1 ? '' : 's'}.`;
 ---
 
-<Layout title={`${node.title} Notes`} description={description}>
+<Layout title={`${node.segments.join(" / ")} · Notes collection`} description={description}>
   <section class="article filter-hero notes-browse-hero">
     <nav class="note-breadcrumbs" aria-label="Collection breadcrumb">
       <ol>

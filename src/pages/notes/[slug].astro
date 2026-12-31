@@ -1,4 +1,5 @@
 ---
+import { formatCivilDate } from '../../utils/civilDate';
 import 'katex/dist/katex.min.css';
 import '../../styles/math.css';
 import { render } from 'astro:content';
@@ -58,13 +59,7 @@ const relatedNotes = note.data.related.map((slug: string) => ({
 const prerequisiteItems = note.data.prerequisites
   .map((slug: string) => routableBySlug.get(slug))
   .filter((item): item is EffectiveNote => Boolean(item));
-const formattedUpdated = note.data.updated
-  ? new Intl.DateTimeFormat('en', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    }).format(note.data.updated)
-  : undefined;
+const formattedUpdated = note.data.updated ? formatCivilDate(note.data.updated) : undefined;
 const essentialMetadata = [
   { label: 'Type', value: note.data.type },
   { label: 'Level', value: note.data.level },

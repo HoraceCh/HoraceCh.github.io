@@ -1,4 +1,5 @@
 ---
+import { formatCivilDate } from '../utils/civilDate';
 import IndexJumps from './IndexJumps.astro';
 import NoteCard from './NoteCard.astro';
 import TagList from './TagList.astro';
@@ -18,11 +19,7 @@ const archiveGroups = notes.reduce<Array<{ category: string; notes: EffectiveNot
   else groups.push({ category: note.data.category, notes: [note] });
   return groups;
 }, []);
-const formatDate = (date: Date) => new Intl.DateTimeFormat('en', {
-  year: 'numeric',
-  month: 'short',
-  day: 'numeric',
-}).format(date);
+const formatDate = formatCivilDate;
 ---
 
 {

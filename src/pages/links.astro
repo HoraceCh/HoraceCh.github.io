@@ -13,11 +13,12 @@ import Layout from '../layouts/Layout.astro';
     <h2>Friends | Links I Follow</h2>
     <div class="friend-links">
       <a class="friend-link" href="http://www.edwinjing-blog.com" target="_blank" rel="noopener noreferrer">
-        <span class="friend-link-avatar">
+        <span class="friend-link-avatar" aria-hidden="true">
+          <span class="friend-link-fallback">CJ</span>
           <img
             src="https://edwinjing.github.io/assets/images/avatar-edwin-portrait.webp"
             referrerpolicy="no-referrer"
-            alt="Chen Jing avatar"
+            alt="" loading="lazy" decoding="async" data-friend-avatar
             width="1536"
             height="1024"
           />
@@ -49,6 +50,15 @@ desc: One-sentence introduction.`}</code></pre>
     </p>
   </article>
 </Layout>
+
+<script>
+  for (const image of document.querySelectorAll<HTMLImageElement>('[data-friend-avatar]')) {
+    const sync = () => image.toggleAttribute('data-ready', image.complete && image.naturalWidth > 0);
+    image.addEventListener('load', sync);
+    image.addEventListener('error', sync);
+    sync();
+  }
+</script>
 
 <style>
   .friend-links {
@@ -86,6 +96,9 @@ desc: One-sentence introduction.`}</code></pre>
     background: var(--bg);
   }
 
+  .friend-link-fallback { display:grid; place-items:center; height:100%; font-weight:650; font-size:.85rem; color:var(--muted); }
+  .friend-link-avatar img { opacity:0; }
+  .friend-link-avatar img[data-ready] { opacity:1; }
   .friend-link-avatar img {
     /* Frame the face and shoulders instead of the full portrait. */
     position: absolute;

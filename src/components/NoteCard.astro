@@ -1,4 +1,5 @@
 ---
+import { formatCivilDate } from '../utils/civilDate';
 import StatusBadge from './StatusBadge.astro';
 import TagList from './TagList.astro';
 
@@ -15,11 +16,7 @@ interface Props {
 }
 
 const { title, description, date, category, status, type, tags, href, prefetch = false } = Astro.props;
-const formattedDate = new Intl.DateTimeFormat('en', {
-  year: 'numeric',
-  month: 'short',
-  day: 'numeric',
-}).format(date);
+const formattedDate = formatCivilDate(date);
 ---
 
 <article class="card note-card">

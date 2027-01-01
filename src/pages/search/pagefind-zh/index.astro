@@ -12,7 +12,8 @@ const language = 'zh-CN';
       let pagefind;
       try {
         pagefind = await import('/pagefind/pagefind.js');
-        await pagefind.init();
+        // Wait for actual language metadata and WASM before accepting a query.
+        await pagefind.preload('');
         window.parent.postMessage({ type: 'hc56:ready', language, attempt }, origin);
       } catch {
         window.parent.postMessage({ type: 'hc56:failure', language, attempt }, origin);

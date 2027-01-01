@@ -20,3 +20,5 @@ h1,h2,h3{letter-spacing:-.045em;line-height:1.08;font-weight:600}.intro h1{font-
 .cards:not(.list) .tile:not(:has(.thumb)){border-top:1px solid var(--line);padding-top:20px}
 .list .tile:not(:has(.thumb))>div{grid-column:1/-1}
 .list .project-role{display:block}
+
+@media(prefers-color-scheme:dark){.brand img{background:#f1f5fb;border-radius:20%}}

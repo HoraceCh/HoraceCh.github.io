@@ -10,7 +10,8 @@ import ProjectEvidence from '../../components/projects/ProjectEvidence.astro';
 import Study from './Study.astro';
 import Viewer from './Viewer.astro';
 import CloudflareWebAnalytics from '../CloudflareWebAnalytics.astro';
-import mark from './mark.svg?url';
+import mark from './lab-mark.png?url';
+import touch from './lab-touch.png?url';
 import socialCard from './social-card.png?url';
 import './gallery.css';
 import './refine.css';
@@ -44,14 +45,16 @@ const title=(project?.title || (isLab?'Six-axis arm':catalog?'Projects':archive?
 const description=project?.description ?? (home?'Robotics and engineering project records, documented contributions, and interactive studies.':isLab?'An independent synthetic six-axis forward kinematics study with joint controls, reference poses and tool-tip coordinates.':catalog?'Engineering projects, software tools, evidence, and project status.':archive?'An archive of public Engineering Lab project records.':'Search public Engineering Lab project documentation.');
 const previewMedia=project?.media ?? (home?hero:undefined);
 const socialImage=new URL(previewMedia?.src ?? socialCard,origin).href;
-const socialAlt=previewMedia?.alt ?? 'Horace Engineering Lab structural H mark.';
+const socialAlt=previewMedia?.alt ?? 'Horace Engineering Lab blue structural H with an orange dot.';
 const socialWidth=previewMedia?.width ?? 1200;
 const socialHeight=previewMedia?.height ?? 630;
 ---
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>{title}</title><link rel="icon" href={mark}/>
+<title>{title}</title><link rel="icon" type="image/png" sizes="144x144" media="(prefers-color-scheme: light)" href={mark}/>
+<link rel="icon" type="image/png" sizes="180x180" media="(prefers-color-scheme: dark)" href={touch}/>
+<link rel="apple-touch-icon" sizes="180x180" href={touch}/>
 {allowIndex?<><meta name="description" content={description}/>
 <link rel="canonical" href={canonical}/>
 <meta property="og:type" content="website"/><meta property="og:title" content={title}/>

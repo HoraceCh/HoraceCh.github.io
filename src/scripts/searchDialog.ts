@@ -54,6 +54,8 @@ export function installSearchDialog(dialog: HTMLDialogElement, openOnLoad: boole
   const caption = dialog.querySelector<HTMLElement>('[data-search-count-caption]');
   const announcement = dialog.querySelector<HTMLElement>('[data-search-announcement]');
   const countMotion = createSearchCount(dialog.querySelector<HTMLElement>('[data-search-count-value]'));
+  const initialTitle = messageTitle?.textContent ?? 'Find a project or a note';
+  const initialDetail = messageDetail?.textContent ?? 'Try VLA, \u4fe1\u606f\u68c0\u7d22, or a title.';
   let trigger: HTMLElement | null = null;
   let request = 0;
   let composing = false;
@@ -99,7 +101,7 @@ export function installSearchDialog(dialog: HTMLDialogElement, openOnLoad: boole
     results.replaceChildren();
     if (results.parentElement) results.parentElement.scrollTop = 0;
     publishStatus('');
-    showMessage('Find a project or a note', 'Try VLA, \u4fe1\u606f\u68c0\u7d22, or a title.');
+    showMessage(initialTitle, initialDetail);
   };
   const releaseScroll = () => {
     if (!scrollLocked) return;
@@ -119,10 +121,10 @@ export function installSearchDialog(dialog: HTMLDialogElement, openOnLoad: boole
     }
   };
   const placeSearch = () => {
-    const anchor = document.querySelector<HTMLElement>('.hc-header__search');
-    const bar = document.querySelector<HTMLElement>('.hc-header__bar')?.getBoundingClientRect();
-    const brand = document.querySelector<HTMLElement>('.hc-header__brand')?.getBoundingClientRect();
-    const nav = document.querySelector<HTMLElement>('.hc-header__desktop')?.getBoundingClientRect();
+    const anchor = document.querySelector<HTMLElement>('.hc-header__search, [data-search-command]');
+    const bar = document.querySelector<HTMLElement>('.hc-header__bar, [data-search-bar]')?.getBoundingClientRect();
+    const brand = document.querySelector<HTMLElement>('.hc-header__brand, [data-search-brand]')?.getBoundingClientRect();
+    const nav = document.querySelector<HTMLElement>('.hc-header__desktop, [data-search-nav]')?.getBoundingClientRect();
     const box = anchor?.getBoundingClientRect();
     if (!box?.width || !bar?.height || !brand?.width) return;
     const viewport = root.clientWidth;
@@ -130,9 +132,12 @@ export function installSearchDialog(dialog: HTMLDialogElement, openOnLoad: boole
     const end = Math.min(box.right, viewport - 16);
     const width = Math.min(704, Math.max(0, end - Math.max(bar.left + 8, availableFrom + 12)));
     const row = Number.parseFloat(getComputedStyle(dialog).getPropertyValue('--search-row-size')) || 50;
-    dialog.style.setProperty('--search-anchor-width', width + 'px');
-    dialog.style.setProperty('--search-anchor-top', Math.max(8, bar.top + (bar.height - row - 2) / 2) + 'px');
-    dialog.style.setProperty('--search-anchor-end', end + 'px');
+    const nextWidth = width + 'px';
+    const nextTop = Math.max(8, box.top + (box.height - row - 2) / 2) + 'px';
+    const nextEnd = end + 'px';
+    if (dialog.style.getPropertyValue('--search-anchor-width') !== nextWidth) dialog.style.setProperty('--search-anchor-width', nextWidth);
+    if (dialog.style.getPropertyValue('--search-anchor-top') !== nextTop) dialog.style.setProperty('--search-anchor-top', nextTop);
+    if (dialog.style.getPropertyValue('--search-anchor-end') !== nextEnd) dialog.style.setProperty('--search-anchor-end', nextEnd);
     return box;
   };
   const isCompact = () => window.innerWidth <= 720;
@@ -148,6 +153,9 @@ export function installSearchDialog(dialog: HTMLDialogElement, openOnLoad: boole
     if (modal !== isCompact()) close();
     else placeSearch();
   });
+  window.addEventListener('scroll', () => {
+    if (dialog.open && !modal) placeSearch();
+  }, { passive: true });
   const open = (nextTrigger: HTMLElement | null) => {
     if (!dialog.open) {
       // Search cannot take focus from Study, PhotoSwipe, or a loading viewer.
@@ -163,11 +171,23 @@ export function installSearchDialog(dialog: HTMLDialogElement, openOnLoad: boole
         const anchor = placeSearch();
         if (anchor) commandMotion.open(anchor.left, dialog.getBoundingClientRect().left);
       }
+    } else {
+      if (nextTrigger && typeof dialog.contains === 'function' && !dialog.contains(nextTrigger)) trigger = nextTrigger;
+      if (!modal) placeSearch();
     }
     input.focus();
   };
 
+  let triggering = false;
+  document.addEventListener('pointerdown', (event) => {
+    const source = event.target instanceof Element ? event.target : null;
+    triggering = Boolean(source?.closest('[data-search-trigger]'));
+  }, true);
+  for (const type of ['pointerup', 'pointercancel']) {
+    window.addEventListener(type, () => { triggering = false; });
+  }
   document.addEventListener('click', (event) => {
+    triggering = false;
     const source = event.target instanceof Element ? event.target : null;
     const target = source?.closest<HTMLElement>('[data-search-trigger]');
     if (target && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
@@ -180,7 +200,7 @@ export function installSearchDialog(dialog: HTMLDialogElement, openOnLoad: boole
   });
   document.addEventListener('focusin', event => {
     if (dialog.open && !modal && event.target instanceof Element &&
-        !dialog.contains(event.target) && !event.target.closest('[data-search-trigger]')) close(false);
+        !dialog.contains(event.target) && !triggering) close(false);
   });
   document.addEventListener('keyup', event => commandMotion.key(event, false));
   document.addEventListener('keydown', (event) => {
@@ -214,7 +234,12 @@ export function installSearchDialog(dialog: HTMLDialogElement, openOnLoad: boole
     if (dialog.open) return; // Reopened before the queued close event.
     if (input.value || status.hidden === false || composing) resetSearch();
     releaseScroll();
-    if (restoreTrigger) trigger?.focus({ preventScroll: true });
+    if (restoreTrigger) {
+      const fallback = trigger
+        ?? document.querySelector<HTMLElement>('[data-search-reopen]:not([hidden]) [data-search-trigger]')
+        ?? document.querySelector<HTMLElement>('[data-search-command]');
+      fallback?.focus({ preventScroll: true });
+    }
   });
   // Native same-tab navigation should not snapshot an open dialog or keep a
   // frozen page scroll-locked. Modified/new-tab activations leave search open.
@@ -326,5 +351,14 @@ export function installSearchDialog(dialog: HTMLDialogElement, openOnLoad: boole
     if (document.activeElement === retry) input.focus();
     void runSearch(true);
   });
-  if (openOnLoad) open(null);
+  if (openOnLoad) {
+    open(null);
+    if (dialog.dataset.searchReadQuery === 'true') {
+      const initialQuery = new URLSearchParams(window.location.search).get('q')?.trim();
+      if (initialQuery) {
+        input.value = initialQuery;
+        void runSearch(true);
+      }
+    }
+  }
 }

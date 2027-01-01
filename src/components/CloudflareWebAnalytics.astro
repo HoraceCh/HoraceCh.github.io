@@ -1,0 +1,13 @@
+---
+const token = '9c7b8bc530a549818ff56411cb66d279';
+const beaconConfig = JSON.stringify({ token });
+---
+
+{import.meta.env.PROD && (
+  <script
+    is:inline
+    type="module"
+    src="https://static.cloudflareinsights.com/beacon.min.js"
+    data-cf-beacon={beaconConfig}
+  ></script>
+)}

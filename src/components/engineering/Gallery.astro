@@ -9,13 +9,18 @@ import ProjectFigure from '../../components/projects/ProjectFigure.astro';
 import ProjectEvidence from '../../components/projects/ProjectEvidence.astro';
 import Study from './Study.astro';
 import Viewer from './Viewer.astro';
-import mark from './mark.svg?url';
+import CloudflareWebAnalytics from '../CloudflareWebAnalytics.astro';
+import SearchCommandButton from '../SearchCommandButton.astro';
+import SearchDialog from '../SearchDialog.astro';
+import mark from './lab-mark.png?url';
+import touch from './lab-touch.png?url';
 import socialCard from './social-card.png?url';
 import './gallery.css';
 import './refine.css';
 import {scene} from './drawing.mjs';
 import {FK,HOME} from '../../lab-preview/fk/fk.mjs';
 import './theme.css';
+import './search.css';
 const {view, detail}=Astro.props;
 const home=view==='home', catalog=view==='projects', archive=view==='archive', search=view==='search';
 const {listed,routable}=await loadProjectPublicationModel();
@@ -43,14 +48,16 @@ const title=(project?.title || (isLab?'Six-axis arm':catalog?'Projects':archive?
 const description=project?.description ?? (home?'Robotics and engineering project records, documented contributions, and interactive studies.':isLab?'An independent synthetic six-axis forward kinematics study with joint controls, reference poses and tool-tip coordinates.':catalog?'Engineering projects, software tools, evidence, and project status.':archive?'An archive of public Engineering Lab project records.':'Search public Engineering Lab project documentation.');
 const previewMedia=project?.media ?? (home?hero:undefined);
 const socialImage=new URL(previewMedia?.src ?? socialCard,origin).href;
-const socialAlt=previewMedia?.alt ?? 'Horace Engineering Lab structural H mark.';
+const socialAlt=previewMedia?.alt ?? 'Horace Engineering Lab blue structural H with an orange dot.';
 const socialWidth=previewMedia?.width ?? 1200;
 const socialHeight=previewMedia?.height ?? 630;
 ---
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>{title}</title><link rel="icon" href={mark}/>
+<title>{title}</title><link rel="icon" type="image/png" sizes="144x144" media="(prefers-color-scheme: light)" href={mark}/>
+<link rel="icon" type="image/png" sizes="180x180" media="(prefers-color-scheme: dark)" href={touch}/>
+<link rel="apple-touch-icon" sizes="180x180" href={touch}/>
 {allowIndex?<><meta name="description" content={description}/>
 <link rel="canonical" href={canonical}/>
 <meta property="og:type" content="website"/><meta property="og:title" content={title}/>
@@ -62,14 +69,14 @@ const socialHeight=previewMedia?.height ?? 630;
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header><nav class="wrap">
-<a class="brand" href="/"><img src={mark} width="36" height="36" alt=""/>Horace <span>Engineering Lab</span></a>
-<div class="local"><a href="/" aria-current={home?'page':undefined}>Home</a><a href="/projects/" aria-current={project||view==='projects'?'page':undefined}>Projects</a><a href="/lab/" aria-current={view==='lab'?'page':undefined}>Lab</a></div>
-<div class="external"><a href="https://horacech.com/">Portal ↗</a><a href="https://blog.horacech.com/">Blog ↗</a></div>
+<header><nav class="wrap" data-search-bar>
+<a class="brand" data-search-brand href="/"><img src={mark} width="36" height="36" alt=""/>Horace <span>Engineering Lab</span></a>
+<div class="local" data-search-nav><a href="/" aria-current={home?'page':undefined}>Home</a><a href="/projects/" aria-current={project||view==='projects'?'page':undefined}>Projects</a><a href="/lab/" aria-current={view==='lab'?'page':undefined}>Lab</a></div>
+<div class="nav-end"><div class="external"><a href="https://horacech.com/">Portal ↗</a><a href="https://blog.horacech.com/">Blog ↗</a></div><SearchCommandButton /></div>
 </nav></header>
 <main id="main" class="wrap">
 {home&&featured&&hero&&<section class="exhibit">
-<div class="photo"><img src={hero.src} srcset={hero.srcset} sizes="(max-width:760px) 100vw, 64vw" alt={hero.alt} fetchpriority="high"/><div class="inspection" hidden><button data-part="1">Chassis</button><button data-part="2">Wheel assembly</button></div></div>
+<div class="photo"><img width={hero.width} height={hero.height} src={hero.src} srcset={hero.srcset} sizes="(max-width:760px) 100vw, 64vw" alt={hero.alt} fetchpriority="high"/><div class="inspection" hidden><button data-part="1">Chassis</button><button data-part="2">Wheel assembly</button></div></div>
 <div class="intro"><div class="kicker"><i></i>Featured build · Robotics</div>
 <h1>RoboMaster <br/>2026</h1>
 <h2>Engineering Robot</h2>
@@ -82,7 +89,7 @@ const socialHeight=previewMedia?.height ?? 630;
 <div class="spread"><div><div class="kicker">{project.category} / {project.status.replaceAll('-',' ')}</div><h1>{project.title}</h1>
 <p class="lead">{project.description}</p>
 <dl>{[['Role',project.role],['Period',project.timeframe],['Tools',(project.tools.length?project.tools:project.stack).join(' · ')]].map(([k,v])=>v&&<div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-<div class="actions"><a class="primary" href="#documentation">Read project ↓</a>{source(project)&&<a href={source(project)}>Source ↗</a>}{project.evidence.length>0&&<a href="#evidence">Evidence ↓</a>}</div></div>
+<div class="actions"><a class="primary" href="#documentation">Read project ↓</a>{project.id===robot&&<a href="#simulation">Synthetic arm study ↓</a>}{source(project)&&<a href={source(project)}>Source ↗</a>}{project.evidence.length>0&&<a href="#evidence">Evidence ↓</a>}</div></div>
 {project.media?<ProjectFigure media={project.media} plate={project.id===robot?'hardware':'software'}/>:<aside><h2>Personal contribution</h2><p>{project.contribution}</p></aside>}</div>
 <div class="docs" id="documentation"><aside class="toc" aria-label="On this page"><strong>On this page</strong>
 <a href="#overview">Overview</a>
@@ -97,32 +104,48 @@ const socialHeight=previewMedia?.height ?? 630;
 {project.id===robot&&<section id="simulation"><Study embedded/><a class="lablink" href="/lab/">Open standalone study and reference poses →</a></section>}<Viewer/></article>}
 {isLab&&<><a class="back" href={featured?'/projects/'+featured.slug+'/':'/projects/'}>← {featured?'RoboMaster project':'All projects'}</a><Study/><details><summary>Model specification and reference poses</summary><p>Each step applies a local rotation followed by translation. Offsets in mm are +Z 120, then +X 180, 160, 45, 40 and 45. The tool centre point is the origin transformed by the six steps.</p><p>Zero pose → (470, 0, 120) mm. Shoulder −90° with other angles zero → (0, 0, 590) mm. Compare the coordinates after changing a single joint.</p></details></>}
 {(home||catalog)&&<section class="index">
-{catalog&&<a class="lablink" href="/search/">Search project documentation →</a>}
+{catalog&&<a class="lablink" href="/search/" data-search-trigger>Search project documentation →</a>}
 <div class="heading">{catalog?<h1>Project index</h1>:<h2>Selected work</h2>}{!catalog&&<a href="/projects/">All projects →</a>}</div>
-{catalog&&<form hidden class="filters">
+{catalog&&<form hidden id="project-filters" class="filters">
 <input name="q" type="search" placeholder="Search projects" aria-label="Search projects"/>
 <select name="category" aria-label="Category"><option value="">All categories</option>{categories.map(c=><option>{c}</option>)}</select>
 <select name="tech" aria-label="Technology"><option value="">All technologies</option>{tools.map(c=><option>{c}</option>)}</select>
 <button type="reset">Clear</button><button type="button" id="mode">List view</button><output aria-live="polite"></output></form>}
 <div class="cards">
-{rows.map((p,i)=><a class="tile" href={'/projects/'+p.slug+'/'} data-category={p.category} data-tech={JSON.stringify(tech(p))} data-search={[p.title,p.description,p.role,p.category,...tech(p)].join(' ')}>
-<div class="thumb">{p.media?<img loading="lazy" decoding="async" src={p.media.src} srcset={p.media.srcset} sizes="(max-width:720px) 90vw, 400px" alt={p.media.alt}/>:p.id==='linear-graph-explorer'?<svg viewBox="0 0 400 210" aria-label="Illustrative dependency graph" role="img"><g fill="none" stroke="#7895bf" stroke-width="1.7"><path d="M-10 103H90 C145 103 118 50 181 50 H270 S308 106 358 106H410 M90 103 C145 103 128 157 190 157 H254 Q280 157 307 90 M190 50V157" /></g>{[[88,103],[190,50],[190,157],[270,50],[254,157],[352,106]].map(([x,y],j)=><g><circle cx={x} cy={y} r="17" fill="#fff" stroke="#acc3de"/><circle cx={x} cy={y} r="8" fill={j%3?'#688cb9':'#164ccd'}/></g>)}<text x="18" y="191" fill="#48535c" font-size="11">Illustrative graph</text></svg>:<span>No public image</span>}</div>
-<div><small>{p.category}{!catalog&&p.id==='ai-retrieval-tool'&&' · Offline lookup reproduced'}</small><h3>{p.title} <span>↗</span></h3>{catalog&&<><p>{p.description}</p><div class="meta">{p.status.replaceAll('-',' ')} · {p.evidence.length} {p.evidence.length===1?"reference":"references"} {source(p)&&' · Code'} {p.evidence.some(e=>e.type==='demo')&&' · Demo'} · {p.id==='ai-retrieval-tool'?'Offline lookup reproduced':'Reproduction not assessed'}</div></>}</div></a>)}
+{rows.map((p,i)=><a class="tile" href={'/projects/'+p.slug+'/'} data-category={p.category} data-tech={JSON.stringify(tech(p))} data-search={[p.title,p.description,p.role,p.contribution,p.problem,p.status.replaceAll('-',' '),p.category,...p.evidence.map(e=>e.type),...tech(p)].join(' ')}>
+{(p.media||p.id==='linear-graph-explorer')&&<div class="thumb">{p.media?<img loading="lazy" decoding="async" width={p.media.width} height={p.media.height} src={p.media.src} srcset={p.media.srcset} sizes="(max-width:720px) 90vw, 400px" alt={p.media.alt}/>:<svg viewBox="0 0 400 210" aria-label="Illustrative dependency graph" role="img"><g fill="none" stroke="#7895bf" stroke-width="1.7"><path d="M-10 103H90 C145 103 118 50 181 50 H270 S308 106 358 106H410 M90 103 C145 103 128 157 190 157 H254 Q280 157 307 90 M190 50V157" /></g>{[[88,103],[190,50],[190,157],[270,50],[254,157],[352,106]].map(([x,y],j)=><g><circle cx={x} cy={y} r="17" fill="#fff" stroke="#acc3de"/><circle cx={x} cy={y} r="8" fill={j%3?'#688cb9':'#164ccd'}/></g>)}<text x="18" y="191" fill="#48535c" font-size="11">Illustrative graph</text></svg>}</div>}
+<div><small>{p.category}{!catalog&&p.id==='ai-retrieval-tool'&&' · Offline lookup reproduced'}</small><h3>{p.title} <span>↗</span></h3>{catalog&&<><p>{p.description}</p>{p.role&&<p class="project-role"><strong>Role</strong> · {p.id===robot?'Wheel design, assembly and integration (team build)':p.role}</p>}<div class="meta">{p.status.replaceAll('-',' ')} · {p.evidence.length ? p.evidence.length+(p.evidence.length===1?" reference":" references") : "No public references"} {source(p)&&' · Code'} {p.evidence.some(e=>e.type==='demo')&&' · Demo'} · {p.id==='ai-retrieval-tool'?'Offline lookup reproduced':'Reproduction not assessed'}</div></>}</div></a>)}
 {!catalog&&!isLab&&<a class="tile" href="/lab/"><div class="thumb study"><svg viewBox="0 0 660 320" aria-hidden="true" set:html={scene(FK(HOME))}/></div><div><small>Interactive lab · Synthetic</small><h3>Six-axis kinematics <span>↗</span></h3></div></a>}
-</div><p id="empty" hidden>No projects match. Clear the filters or try the <a href="/lab/">synthetic arm study</a>.</p>
+</div><p id="empty" hidden>No projects match these filters. <button type="reset" form="project-filters">Show all projects</button></p>
 {catalog&&<a class="lablink" href="/lab/">Interactive lab · Six-axis kinematics (synthetic) →</a>}
 </section>}
 
 {(archive||search)&&<section class="index">
 <div class="heading"><h1>{archive?'Engineering archive':'Search documentation'}</h1></div>
-{search&&<div id="lookup" hidden><label>Full-text search <input type="search" id="query" /></label><p role="status"></p><ul></ul></div>}
+{search&&<div class="search-fallback"><p>Search opens automatically when JavaScript is available. Without it, browse all Engineering Lab project records below.</p><p data-search-reopen hidden><button type="button" class="primary" data-search-trigger>Open search</button></p></div>}
 <h2>{archive?'Project records by date':'Browse all projects'}</h2>
 {[...listed].sort((a,b)=>b.entry.data.date.getTime()-a.entry.data.date.getTime()).map(p=><p class="archive-row"><time>{p.entry.data.date.toISOString().slice(0,10)}</time><a href={'/projects/'+p.slug+'/'}>{p.entry.data.title}</a></p>)}
 <a class="lablink" href="https://blog.horacech.com/notes/">Browse research notes ↗</a></section>}
 {home&&<nav class="aliases" aria-label="Personal pages">{['home-v2-title','plotter-heading','recent-news-heading','selected-works-heading','home-research-label','mdesk-title','honors-heading'].map(id=><a id={id} href="https://horacech.com/">Visit Horace Portal →</a>)}</nav>}
 {catalog&&<nav class="aliases">{['featured-projects','learning-projects','engineering-projects','secondary-projects'].map(id=><a id={id} href="#main">Browse all projects ↑</a>)}</nav>}
 </main>
-<footer class="wrap"><span>Horace Chan / Engineering Lab</span><a href="/archive/">Archive</a><a href="/search/">Search documentation</a></footer>
+<footer class="wrap"><span>Horace Chan / Engineering Lab</span><a href="/archive/">Archive</a><a href="/search/" data-search-trigger>Search documentation</a></footer>
+<SearchDialog
+  openOnLoad={search}
+  readUrlQuery={search}
+  searchLabel="Search Engineering Lab"
+  placeholder="Search project documentation"
+  emptyTitle="Find a project record"
+  emptyDetail="Try RoboMaster, Linear, 检索力, or a title."
+  browseLabel="Browse Engineering Lab"
+  browseLinks={[
+    { href: '/projects/', label: 'Projects' },
+    { href: '/lab/', label: 'Lab' },
+    { href: '/archive/', label: 'Archive' },
+    { href: 'https://blog.horacech.com/notes/', label: 'Notes ↗' },
+  ]}
+/>
 <script src="./gallery.mjs"></script>
 <script src="./lookup.mjs"></script>
+{!Astro.url.pathname.startsWith('/search/pagefind-') && <CloudflareWebAnalytics />}
 </body></html>

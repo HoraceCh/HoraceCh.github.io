@@ -73,13 +73,16 @@ export function connectFk(root) {
     update();
   }
   function fallback(label) {
+    const restoreFocus=document.activeElement===button||document.activeElement===canvas||views.contains(document.activeElement);
     flat(label);
     button.hidden=true;
-    knobs[selected].focus({preventScroll:true});
+    if(restoreFocus)knobs[selected].focus();
   }
   button.onclick=async()=>{
     if(mode){flat();return}
-    button.disabled=true;
+    if(button.hasAttribute('aria-busy'))return;
+    button.setAttribute('aria-busy','true');
+    status.textContent='LOADING 3D';
     try {
       if(!draw3d){
         const m=await import('./render.mjs');
@@ -95,7 +98,7 @@ export function connectFk(root) {
       button.textContent='Back to drawing';
       update();
     }catch{fallback('3D UNAVAILABLE · 2D')}
-    finally{button.disabled=false}
+    finally{button.removeAttribute('aria-busy')}
   };
   update();
 }

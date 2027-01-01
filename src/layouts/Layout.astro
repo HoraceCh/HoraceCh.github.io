@@ -6,6 +6,7 @@ import LocaleTransitionHead from '../components/LocaleTransitionHead.astro';
 import LocaleMotion from '../components/LocaleMotion.astro';
 import Footer from '../components/Footer.astro';
 import BackToTop from '../components/home/BackToTop.astro';
+import CloudflareWebAnalytics from '../components/CloudflareWebAnalytics.astro';
 import SearchDialog from '../components/SearchDialog.astro';
 import { locales } from '../i18n/locales';
 import { alternateLinks, otherLocale, pairAt } from '../i18n/routing';
@@ -137,5 +138,6 @@ const localeMeta = pilot ? {
     </script>}
     {pilot?.id === 'about' && <span id="about-first-frame" hidden></span>}
     {pilot && <LocaleMotion />}
+    <CloudflareWebAnalytics />
   </body>
 </html>

@@ -48,7 +48,9 @@ export type PagefindSearchCoordinator = {
 
 const languages = ['en', 'zh-CN'] as const;
 const perLanguageLimit = 12;
-const readyTimeout = 8_000;
+// Cold startup includes the frames, worker, language metadata and WASM.
+// Share one cold-start budget across initialization and the first query.
+const readyTimeout = 26_000;
 const searchTimeout = 8_000;
 
 const isLanguage = (value: unknown): value is SearchLanguage => value === 'en' || value === 'zh-CN';
@@ -179,11 +181,11 @@ export function createPagefindSearchCoordinator(
     });
   };
 
-  const searchLanguage = (instance: Instance, query: string, id: number) => new Promise<readonly WorkerResult[]>((resolve, reject) => {
+  const searchLanguage = (instance: Instance, query: string, id: number, deadline: number) => new Promise<readonly WorkerResult[]>((resolve, reject) => {
     const key = messageKey(instance.language, id);
     const timeout = schedule(() => {
       settlePending(key, (request) => request.reject(new Error(`${instance.language} search timed out.`)));
-    }, requestDeadline);
+    }, Math.min(requestDeadline, Math.max(0, deadline - performance.now())));
     pending.set(key, {
       language: instance.language,
       timeout,
@@ -200,11 +202,12 @@ export function createPagefindSearchCoordinator(
   });
 
   const search = async (query: string): Promise<readonly SearchResult[]> => {
+    const deadline = performance.now() + readinessDeadline;
     await initialize();
     const id = ++queryId;
     const groups = await Promise.all(instances.map(async (instance) => ({
       language: instance.language,
-      results: await searchLanguage(instance, query, id),
+      results: await searchLanguage(instance, query, id, deadline),
     })));
     const weights = languageWeights(query);
     const exactTitle = normalizeTitle(query);

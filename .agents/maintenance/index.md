@@ -9,6 +9,12 @@ This is a deterministic discovery view generated from canonical event files. It 
 
 | Event ID | Occurred | Kind | Category | Status | Risk | Summary |
 | --- | --- | --- | --- | --- | --- | --- |
+| [WEB-20270101-0003](events/WEB-20270101-0003.md) | 2027-01-01T09:29:22Z | change | site-structure | completed | low | Bring the Engineering Lab search into the local release candidate and keep its first query usable during cold index loading. |
+| [WEB-20270101-0002](events/WEB-20270101-0002.md) | 2027-01-01T06:33:50.230Z | change | site-structure | completed | low | Pair project outline text and surfaces with theme tokens and keep historical wordmark bytes stable across checkouts. |
+| [WEB-20270101-0001](events/WEB-20270101-0001.md) | 2027-01-01T02:02:56.509Z | change | site-structure | completed | low | Apply the approved blue structural H and orange dot to Engineering Lab navigation, icons and fallback sharing cards. |
+| [WEB-20261231-0008](events/WEB-20261231-0008.md) | 2026-12-31T13:28:57.129Z | change | site-structure | completed | low | Show project roles, compact records without images, preserve gallery navigation and keep the synthetic arm clear of camera controls. |
+| [WEB-20261231-0007](events/WEB-20261231-0007.md) | 2026-12-31T11:19:29.594Z | change | site-structure | completed | medium | Integrate the shared `SearchCommandButton`, `SearchDialog`, Pagefind dual-language search coordinator (`searchDialog.ts`, `pagefindSearch.ts`, `pagefindExcerpt.ts`), and search motion scripts into Engineering Lab (`dist-engineering/`), styled to fuse with the Engineering Lab Design D surface tokens and responsive header. |
+| [WEB-20261231-0006](events/WEB-20261231-0006.md) | 2026-12-31T09:44:13.736Z | change | site-structure | completed | low | Install a shared production-only Cloudflare Web Analytics beacon component across the active Website and Engineering Lab Astro layouts while preserving script-free legacy migration handoff pages and Pagefind indexing stubs. |
 | [WEB-20261231-0005](events/WEB-20261231-0005.md) | 2026-12-31T07:37:30.426Z | change | site-structure | in-progress | low | Keep long evidence cells within the project reading column. |
 | [WEB-20261231-0004](events/WEB-20261231-0004.md) | 2026-12-31T07:35:08.886Z | change | site-structure | in-progress | low | Keep long evidence cells within the project reading column. |
 | [WEB-20261231-0003](events/WEB-20261231-0003.md) | 2026-12-31T07:29:34.764Z | change | site-structure | in-progress | low | Integrate the approved Design D as an independent static target. |

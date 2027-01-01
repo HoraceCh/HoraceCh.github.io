@@ -13,3 +13,12 @@ h1,h2,h3{letter-spacing:-.045em;line-height:1.08;font-weight:600}.intro h1{font-
 #simulation{border-top:1px solid var(--line);padding:32px 0}.fk-study .study-title{font-size:clamp(28px,4vw,52px)}.thumb img{min-width:0}.thumb{grid-template-rows:100%}.thumb img[src*=ai-retrieval]{object-position:top}.photo[data-zoom] img{object-fit:cover}.photo[data-zoom="0"] img{object-fit:cover}@media(min-width:801px) and (max-width:1050px){.photo img{object-fit:cover;object-position:48% 50%}}
 .thumb img[src*="rm26"]{object-position:50% 65%}.list .thumb img[src*="rm26"]{object-fit:contain;background:#e3dfeb}
 @media(max-width:560px){.photo{padding-bottom:28px;aspect-ratio:1.32;background:#e0dcea}.lens{bottom:8px}.intro h1{font-size:12vw}.lens button{min-height:40px}}
+
+.tile .project-role{font-size:.9rem;color:var(--text)}
+#empty button{font:inherit;color:inherit;background:transparent;border:0;text-decoration:underline;text-underline-offset:.2em;min-height:44px;cursor:pointer}
+
+.cards:not(.list) .tile:not(:has(.thumb)){border-top:1px solid var(--line);padding-top:20px}
+.list .tile:not(:has(.thumb))>div{grid-column:1/-1}
+.list .project-role{display:block}
+
+@media(prefers-color-scheme:dark){.brand img{background:#f1f5fb;border-radius:20%}}

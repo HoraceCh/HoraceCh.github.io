@@ -9,6 +9,7 @@ This is a deterministic discovery view generated from canonical event files. It 
 
 | Event ID | Occurred | Kind | Category | Status | Risk | Summary |
 | --- | --- | --- | --- | --- | --- | --- |
+| [WEB-20270101-0002](events/WEB-20270101-0002.md) | 2027-01-01T06:33:50.230Z | change | site-structure | completed | low | Pair project outline text and surfaces with theme tokens and keep historical wordmark bytes stable across checkouts. |
 | [WEB-20270101-0001](events/WEB-20270101-0001.md) | 2027-01-01T02:02:56.509Z | change | site-structure | completed | low | Apply the approved blue structural H and orange dot to Engineering Lab navigation, icons and fallback sharing cards. |
 | [WEB-20261231-0008](events/WEB-20261231-0008.md) | 2026-12-31T13:28:57.129Z | change | site-structure | completed | low | Show project roles, compact records without images, preserve gallery navigation and keep the synthetic arm clear of camera controls. |
 | [WEB-20261231-0006](events/WEB-20261231-0006.md) | 2026-12-31T09:44:13.736Z | change | site-structure | completed | low | Install a shared production-only Cloudflare Web Analytics beacon component across the active Website and Engineering Lab Astro layouts while preserving script-free legacy migration handoff pages and Pagefind indexing stubs. |

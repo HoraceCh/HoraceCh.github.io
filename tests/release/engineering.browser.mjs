@@ -1,4 +1,5 @@
 // Dedicated Engineering build acceptance; legacy Website suites remain separate.
+import { checkProjectNavigation } from './projectNavigation.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -76,6 +77,11 @@ try {
   }
   const context=await browser.newContext({viewport:{width:1440,height:900},colorScheme:'dark',reducedMotion:'reduce'});
   await context.route('**/*',r=>r.request().url().startsWith(origin+'/')||r.request().url().startsWith('data:')?r.continue():r.abort());
+  const navigation = await context.newPage();
+  const projects = fs.readdirSync(path.join(root,'projects'),{withFileTypes:true}).filter(entry=>entry.isDirectory()).map(entry=>'/projects/'+entry.name+'/');
+  assert.equal(projects.length,6);
+  await checkProjectNavigation(navigation,origin,projects);
+  await navigation.close();
   const page=await context.newPage(), faults=[];
   page.on('pageerror',e=>faults.push(e.message));
   for(const route of ['/','/projects/','/lab/','/archive/','/search/','/projects/ai-retrieval-tool/']){

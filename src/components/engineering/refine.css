@@ -32,8 +32,9 @@
 }
 .docs .toc{gap:0;align-content:start}
 .toc strong,.credit strong,.jump small{font:500 12px/1.5 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:18px}
-.toc a{padding:10px 16px;line-height:1.42;border-left:2px solid var(--line);font-size:15px;color:#475569}
-.toc a[aria-current],.toc a:hover{border-color:var(--accent);color:var(--accent);background:#eaf0fc}
+.toc a{padding:10px 16px;line-height:1.42;border-left:2px solid var(--line);font-size:15px;color:var(--muted)}
+.toc a[aria-current],.toc a:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.toc a:focus-visible{outline-offset:-3px}
 .toc .to-top{border:0;padding-left:0;margin-top:16px}
 .prose{font:18px/1.74 Instrument,Arial,"Microsoft YaHei",sans-serif;letter-spacing:.002em;min-width:0}
 .prose h2{letter-spacing:-.033em;font-size:clamp(26px,2.2vw,34px);line-height:1.25;margin:0 0 18px}
@@ -53,7 +54,7 @@
 .prose td,.prose th{border-bottom:1px solid var(--line);text-align:left;padding:10px}
 .prose code{font: .88em var(--mono);background:#e7edf4;border-radius:4px;padding:2px 4px}
 @media(max-width:1199px){.inspection{display:none}.record .actions{gap:12px}}
-@media(max-width:800px){.docs{padding-top:26px;margin-top:36px}.docs .toc{display:flex;flex-wrap:wrap;gap:6px}.toc strong{width:100%;margin:0 0 8px}.toc a{font-size:14px;border:1px solid var(--line);background:white;border-radius:7px;padding:10px}.toc .to-top{display:none}.prose{font-size:17px}.prose .jump{display:block}.jump svg{width:100%;max-width:none;margin-bottom:10px}.record h1{font-size:clamp(36px,8vw,48px)}}
+@media(max-width:800px){.docs{padding-top:26px;margin-top:36px}.docs .toc{display:flex;flex-wrap:wrap;gap:6px}.toc strong{width:100%;margin:0 0 8px}.toc a{font-size:14px;border:1px solid var(--line);background:var(--surface);border-radius:7px;padding:10px}.toc .to-top{display:none}.prose{font-size:17px}.prose .jump{display:block}.jump svg{width:100%;max-width:none;margin-bottom:10px}.record h1{font-size:clamp(36px,8vw,48px)}}
 
 .inspection [data-part="1"]:before{width:118px;transform:rotate(147deg)}.inspection [data-part="1"]:after{left:-105px;top:80px}.inspection [data-part="2"]:before{width:80px}.inspection [data-part="2"]:after{right:-81px;top:-11px}
 
